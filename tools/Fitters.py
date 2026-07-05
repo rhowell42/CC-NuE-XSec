@@ -114,7 +114,7 @@ class FluxFitter():
         data = np.array(self.dataHist)[1:-1]
         mc = np.array(self.mcHist)[1:-1]
         universes = self.hist.GetFluxUniverses()
-        invCov = self.hist.GetInverseCovarianceMatrix(sansFlux=True)
+        cov = self.hist.GetCovarianceMatrix(sansFlux=True)
         A = self.hist.GetAMatrix()
 
         sliceInds = GetSliceIndices("HIST_CONFIG.json",self.exclude,self.hist.keys)
@@ -122,7 +122,8 @@ class FluxFitter():
         data = slicer(data,sliceInds)
         mc   = slicer(mc,sliceInds)
         A    = slicer(A,sliceInds,axis=1)
-        V    = slicer(invCov,sliceInds)
+        V    = slicer(cov,sliceInds)
+        V    = np.linalg.inv(V)
         C = data - mc
         I = np.identity(len(universes))
 
