@@ -305,7 +305,7 @@ def RebinPrepareStack(data_hists,mc_hists,Grouping = None):
 
 def CategoryHist(data_hists,mc_hists,category):
     if not(mc_hists.valid):
-        raise KeyError("No MC histogram to plot migration")
+        raise KeyError("No MC histogram to plot category for")
     if mc_hists.valid and category:
         hist = mc_hists.GetHist().Clone()
         hist.Reset()
