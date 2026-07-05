@@ -62,6 +62,13 @@ def ThrowSystematics(histogram,throwFlux=False,useDataSubMCCov=True,n_samples=50
         flux_cov_matrix = histogram.GetCovarianceMatrix() - histogram.GetCovarianceMatrix(sansFlux=True)
 
         # Get flux Cholesky factor (Lower triangular matrix 'L')
+        # First checks for any negative eigenvalues, then ridge regularize with the largest negative eigenvalule to make the matrix
+        # positive definite.
+        eigVals, eigVecs = np.linalg.eigh(flux_cov_matrix)
+        if (eigVals < 0).any():
+            minEigVal = np.min(eigVals)
+            flux_cov_matrix += -minEigVal * np.identity(flux_cov_matrix.shape[0])
+
         L_flux = linalg.cholesky(flux_cov_matrix, lower=True)
 
         # Get the non-flux systematic covariance and its Cholesky factor

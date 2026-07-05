@@ -145,13 +145,13 @@ if __name__ in "__main__":
     if ans == 'y':
         asimovs = MergeAsimovs()
 
-        if False:
-            # Plot a histogram of the asimov delta chi2s with the critical levels marked
-            # First fit to data and use that for the critical chi2s
-            filename = "rootfiles/NuE_stitched_hists.root"
-            
-            file_path = "{}/oscillations/{}".format(ccnueroot,filename)
+        # Plot a histogram of the asimov delta chi2s with the critical levels marked
+        # First fit to data and use that for the critical chi2s
+        filename = "rootfiles/NuE_stitched_hists.root"
+        
+        file_path = "{}/oscillations/{}".format(ccnueroot,filename)
 
+        if os.path.isdir(file_path):
             sample_histogram = StitchedHistogram("sample")
             sample_histogram.Load(file_path)
 
@@ -171,23 +171,23 @@ if __name__ in "__main__":
             print("   U_mu4^2   = {:.5f}    +- {:.4f}".format(res['umu4'],0))
             print("   U_tau4^2  = {:.3f}      +- {:.4f}".format(res['utau4'],0))
 
-        delta_chi2 = 1.097
-        #plt.figure(figsize=(8,6))
-        n, bins, patches = plt.hist(asimovs,bins=100,range=(0,100),alpha=0.5,label='Null Hypothesis\nPseudo Experiments',density=True)
-        plt.plot((delta_chi2,delta_chi2),(0,np.max(n)),label='Data $\Delta\chi^2={:.2f}$'.format(delta_chi2))
-        for i in [68,90,95,99]:
-            for j in np.linspace(0,50,1000):
-                c = asimovs[asimovs<j].shape[0]
-                if 100*c/asimovs.shape[0] > i:
-                    plt.plot((j,j),(0,np.max(n)),label="{}% at $\Delta\chi^2={:.2f}$".format(i,j),linestyle='--')
-                    break
-            
-        plt.title("$\Delta\chi^2s$ for Null Hypothesis Pseudo Experiments\n"+"{} Experiments".format(asimovs.shape[0]),fontsize=20)
-        plt.xlabel(r"$\Delta\chi^2=\chi^2(null) - \chi^2_{min}(best\ osc.)$",fontsize=16)
-        plt.ylabel("Frequency",fontsize=16)
-        plt.yscale('log')
-        plt.xlim(0,100)
-        plt.xticks(fontsize=14)
-        plt.yticks(fontsize=14)
-        plt.legend(fontsize=14)
+            delta_chi2 = 1.097
+            #plt.figure(figsize=(8,6))
+            n, bins, patches = plt.hist(asimovs,bins=100,range=(0,100),alpha=0.5,label='Null Hypothesis\nPseudo Experiments',density=True)
+            plt.plot((delta_chi2,delta_chi2),(0,np.max(n)),label='Data $\Delta\chi^2={:.2f}$'.format(delta_chi2))
+            for i in [68,90,95,99]:
+                for j in np.linspace(0,50,1000):
+                    c = asimovs[asimovs<j].shape[0]
+                    if 100*c/asimovs.shape[0] > i:
+                        plt.plot((j,j),(0,np.max(n)),label="{}% at $\Delta\chi^2={:.2f}$".format(i,j),linestyle='--')
+                        break
+                
+            plt.title("$\Delta\chi^2s$ for Null Hypothesis Pseudo Experiments\n"+"{} Experiments".format(asimovs.shape[0]),fontsize=20)
+            plt.xlabel(r"$\Delta\chi^2=\chi^2(null) - \chi^2_{min}(best\ osc.)$",fontsize=16)
+            plt.ylabel("Frequency",fontsize=16)
+            plt.yscale('log')
+            plt.xlim(0,100)
+            plt.xticks(fontsize=14)
+            plt.yticks(fontsize=14)
+            plt.legend(fontsize=14)
         plt.savefig('histogram_plot.png', dpi=300, bbox_inches='tight')
