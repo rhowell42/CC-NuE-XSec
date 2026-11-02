@@ -382,16 +382,16 @@ def getFilesAndPOTScale(playlist, type_path_map, ntuple_tag,raw_pot = False):
         return files[0],files[1],pot_scale
 
 def getSwapFilesAndPOTScale(type_path_map):
-    pots = [None,None]
-    files = [None,None]
-    for i,t in enumerate(["swap","data"]):
+    pots = [None,None,None]
+    files = [None,None,None]
+    for i,t in enumerate(["data","mc","swap"]):
         try:
             path = type_path_map[t]
         except KeyError:
             continue
         pots[i]= getPOTFromFile(path)
         files[i]=ROOT.TFile(path) or None
-    print("Swap:",pots[0], "Data:",pots[1]) 
-    pot_scale = pots[0]/pots[1] if pots.count(None) == 0 else 1.0
+    print("Data:",pots[0],"MC:",pots[1],"Swap:",pots[2]) 
+    pot_scale = pots[0]/pots[2] 
     
-    return files[0],files[1],pot_scale,pots[0],pots[1]
+    return files[0],files[2],pot_scale,pots[0],pots[2]

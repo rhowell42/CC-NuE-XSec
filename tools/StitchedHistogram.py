@@ -163,9 +163,11 @@ class StitchedHistogram:
             print("{} has already been added to swapped sample dictionary. Doing nothing.".format(name))
         else:
             beam = name[:3]
-            scaleIntegral = self.numu_hists[beam+"_numu_selection"].Integral()
-            swapIntegral = hist.Integral()
-            hist.Scale(scaleIntegral/swapIntegral)
+            normal_flavor_name = beam+"_numu_selection"
+            #scaleIntegral = self.numu_hists[beam+"_numu_selection"].Integral()
+            #swapIntegral = hist.Integral()
+            #print("{} has scale {}".format(name,scaleIntegral/swapIntegral))
+            #hist.Scale(scaleIntegral/swapIntegral)
             self.swap_hists[name] = hist.Clone()
 
     def SetDataHistogram(self,hist):
@@ -496,6 +498,20 @@ class StitchedHistogram:
 
 
     def Stitch(self):
+        for sample in self.keys:
+            beam = sample[:3]
+            if beam == "fhc":
+                rhc_sample = "rhc"+sample[3:]
+                if self.mc_hists[rhc_sample].Integral() > 0:
+                    ratio = self.mc_hists[sample].Integral()/self.mc_hists[rhc_sample].Integral()
+                    print("{} fhc/rhc normal flavor mc integral ratio = {}".format(sample[4:],ratio))
+                if self.data_hists[rhc_sample].Integral() > 0:
+                    ratio = self.data_hists[sample].Integral()/self.data_hists[rhc_sample].Integral()
+                    print("{} fhc/rhc data integral ratio = {}".format(sample[4:],ratio))
+                if self.swap_hists[rhc_sample].Integral() > 0:
+                    ratio = self.swap_hists[sample].Integral()/self.swap_hists[rhc_sample].Integral()
+                    print("{} fhc/rhc swap flavor mc integral ratio = {}".format(sample[4:],ratio))
+
         # ----- Create empty ROOT histograms to fill with stitched content ----- #
         n_bins_new = self.TranslateBins()
 
