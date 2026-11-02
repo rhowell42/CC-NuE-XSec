@@ -34,7 +34,7 @@ ROOT.TH1.AddDirectory(False)
 
 binwidthScale = False
 
-def addSignalHists(hist,cates):
+def addSignalHists(hist,cates,debug=False):
     h_tot = hist.hists["Total"]
     if (h_tot):
         h_tot.Reset()
@@ -42,6 +42,8 @@ def addSignalHists(hist,cates):
             if group in cates:
                 if hist.hists[group]:
                     h_tot.Add(hist.hists[group])
+                    if debug:
+                        print("Adding {} with integral {}".format(group,hist.hists[group].Integral()))
 
     return(h_tot)
 
@@ -63,11 +65,13 @@ def loadSwapFiles(sample,numuSample,sampleName):
     AnalysisConfig.selection_tag = numuSample["selection_tag"]
     AnalysisConfig.playlist = numuSample["playlist"]
 
+    type_path_map["mc"] = AnalysisConfig.SelectionHistoPath(AnalysisConfig.playlist,False,False)
     type_path_map["data"] = AnalysisConfig.SelectionHistoPath(AnalysisConfig.playlist,True,False)
     print("Loading swap files for {}".format(sampleName)) 
-    swap_file,mc_file,pot_scale,swap_pot,data_pot = Utilities.getSwapFilesAndPOTScale(type_path_map)
+    data_file,swap_file,pot_scale,data_pot,swap_pot = Utilities.getSwapFilesAndPOTScale(type_path_map)
     swap_hist = HistHolder(sample["selection_variable"],swap_file,"Signal",True,swap_pot,data_pot)
     swap_template = HistHolder(sample["selection_template"],swap_file,"Signal",True,swap_pot,data_pot)
+    print("Scaling {} POT with {}".format(swap_file,data_file))
 
     preservation_hists  = {}
     for plotName in sample["preservation_templates"]:
@@ -75,10 +79,10 @@ def loadSwapFiles(sample,numuSample,sampleName):
         temp.POTScale(binwidthScale)
         temp = addSignalHists(temp, cates)
         preservation_hists[plotName] = temp
-
+    
     swap_hist.POTScale(binwidthScale)
-    swap_hist = addSignalHists(swap_hist,cates)
-    print(sampleName, "integral: {}".format(swap_hist.Integral()))
+    print("Adding hists for {}".format(sampleName))
+    swap_hist = addSignalHists(swap_hist,cates,True)
     swap_template = addSignalHists(swap_template,cates)
     return swap_hist, swap_template, preservation_hists 
 
@@ -121,7 +125,6 @@ def loadFiles(sample,sampleName=""):
 
     data_hist = data_hist.GetHist()
     mc_hist = addSignalHists(mc_hist,cates)
-    print(sampleName, "integral: {}".format(mc_hist.Integral()))
     template_hist = addSignalHists(template_hist,cates)
     #print("data:",data_hist)
     #print("mc:",mc_hist)
@@ -169,7 +172,7 @@ def CreateFromSamples(sampleJson):
 
     fhc_nue_selection_swap, fhc_nue_selection_swap_template, fhc_nue_swap_preservation_dict = loadSwapFiles(selectionSamples["fhc_ccnue"],selectionSamples["fhc_ccnumu"],"fhc_ccnue_swap")
     rhc_nue_selection_swap, rhc_nue_selection_swap_template, rhc_nue_swap_preservation_dict = loadSwapFiles(selectionSamples["rhc_ccnue"],selectionSamples["rhc_ccnumu"],"rhc_ccnue_swap")
- 
+
     fhc_elastic_template_nue = ROOT.TFile(selectionSamples["fhc_elastic"]["mc"]["template_file"]).Get(selectionSamples["fhc_elastic"]["mc"]["template_hist_prefix"]+"nue")
     fhc_elastic_template_numu = ROOT.TFile(selectionSamples["fhc_elastic"]["mc"]["template_file"]).Get(selectionSamples["fhc_elastic"]["mc"]["template_hist_prefix"]+"numu")
     fhc_elastic_template_anue = ROOT.TFile(selectionSamples["fhc_elastic"]["mc"]["template_file"]).Get(selectionSamples["fhc_elastic"]["mc"]["template_hist_prefix"]+"antinue")
@@ -373,8 +376,8 @@ def CreateFromSamples(sampleJson):
 
 if __name__ == "__main__":
     sample_histogram = CreateFromSamples("SAMPLE_CONFIG.json")
-    sample_histogram.WriteCSVs()
     exit()
+    sample_histogram.WriteCSVs()
 
     filename = "{}/oscillations/rootfiles/NuE_stitched_hists.root".format(ccnueroot)
     sample_histogram.Write(filename)
