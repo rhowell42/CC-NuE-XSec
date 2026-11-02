@@ -78,11 +78,11 @@ IsPC = lambda event: event.mc_processType ==5
 IsUnknown  = lambda event : event.mc_intType == 10
 
 
+IsNue = lambda event: event.mc_incoming == 12
+IsNueBar = lambda event: event.mc_incoming == -12
 IsNuE = lambda event: abs(event.mc_incoming) == 12
 IsNuMu = lambda event: abs(event.mc_incoming) == 14
 IsAntiNu = lambda event: event.mc_incoming < 0 # assuming only neutrino incomes
-IsNue = lambda event: event.mc_incoming == 12
-IsNueBar = lambda event: event.mc_incoming == -12
 IsNumu = lambda event: event.mc_incoming == 14
 IsNumuBar = lambda event: event.mc_incoming == -14
 IsPi0InFinalState = lambda event: 111 in event.mc_FSPartPDG
@@ -107,11 +107,11 @@ TRUTH_CATEGORIES["NuEElastic"] = lambda event: IsElastic(event)
 TRUTH_CATEGORIES["NonPhaseSpace"] = lambda event: IsCC(event) and (IsNuE(event) or IsNueBar(event)) and not IsInKinematicPhaseSpace(event)
 
 TRUTH_CATEGORIES["CCNuEWrongSign"] = lambda event: IsCC(event) and IsNueBar(event)
-TRUTH_CATEGORIES["CCNuEQE"] = lambda event: IsCC(event) and IsNuE(event) and IsQE(event)
-TRUTH_CATEGORIES["CCNuEDelta"] = lambda event: IsCC(event) and IsNuE(event) and IsDelta(event)
-TRUTH_CATEGORIES["CCNuEDIS"] = lambda event: IsCC(event) and IsNuE(event) and IsDIS(event)
-TRUTH_CATEGORIES["CCNuE2p2h"] = lambda event: IsCC(event) and IsNuE(event) and Is2p2h(event)
-TRUTH_CATEGORIES["CCNuE"] = lambda event: IsCC(event) and IsNuE(event)
+TRUTH_CATEGORIES["CCNuEQE"] = lambda event: IsCC(event) and IsNue(event) and IsQE(event)
+TRUTH_CATEGORIES["CCNuEDelta"] = lambda event: IsCC(event) and IsNue(event) and IsDelta(event)
+TRUTH_CATEGORIES["CCNuEDIS"] = lambda event: IsCC(event) and IsNue(event) and IsDIS(event)
+TRUTH_CATEGORIES["CCNuE2p2h"] = lambda event: IsCC(event) and IsNue(event) and Is2p2h(event)
+TRUTH_CATEGORIES["CCNuE"] = lambda event: IsCC(event) and IsNue(event)
 
 #TRUTH_CATEGORIES["CCPi0Proton"] = lambda event: IsCC(event) and IsPi0InFinalState(event) and IsNotNue(event) and IsProtonInFinalState(event)
 TRUTH_CATEGORIES["CCPi0"] = lambda event: IsCC(event) and IsPi0InFinalState(event) and IsNotNue(event)

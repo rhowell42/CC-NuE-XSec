@@ -127,6 +127,12 @@ parser.add_argument("--tarball",
                     help = "reuse tarball in given path",
                     default=None)
 
+parser.add_argument("--playlist",
+  dest="playlist",
+  help="Use reverse horn current mode (RHC) instead of forward horn current (FHC).  FHC is the default.  If you supply both --FHC and --RHC, the trailing argument is the one that takes precedence.", 
+  type=str
+)
+
 gridargs, anaargs = parser.parse_known_args()
 
 if gridargs.playlists is None:
