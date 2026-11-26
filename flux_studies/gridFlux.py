@@ -57,15 +57,11 @@ def submitJob( tupleName):
   my_wrapper.write( "cd $CCNUEROOT/flux_studies\n")
   my_wrapper.write( "export USER=$(whoami)\n")
 
-  if gridargs.helicity == "RHC":
-      current = "RHC"
-  else:
-      current = "FHC"
-
-  my_wrapper.write( "python compute_flux.py  --%s  --nu_flavor e  --nu_helicity 1  --filelist ../file_option/P8_Playlist%s_BigGenie.txt  --use_meta_tree  --calc_errors  --n_universes 1000  -o $CONDOR_DIR_HISTS/ME%s_12.root > $CONDOR_DIR_LOGS/%s_e_1-${PROCESS}.log\n" % (current,gridargs.playlist,gridargs.playlist,gridargs.playlist) )
-  my_wrapper.write( "python compute_flux.py  --%s  --nu_flavor e  --nu_helicity -1  --filelist ../file_option/P8_Playlist%s_BigGenie.txt  --use_meta_tree  --calc_errors  --n_universes 1000  -o $CONDOR_DIR_HISTS/ME%s_-12.root > $CONDOR_DIR_LOGS/%s_e_-1-${PROCESS}.log\n" % (current,gridargs.playlist,gridargs.playlist,gridargs.playlist) )
-  my_wrapper.write( "python compute_flux.py  --%s  --nu_flavor mu  --nu_helicity 1  --filelist ../file_option/P8_Playlist%s_MC.txt  --use_meta_tree  --calc_errors  --n_universes 1000  -o $CONDOR_DIR_HISTS/ME%s_14.root > $CONDOR_DIR_LOGS/%s_mu_1-${PROCESS}.log\n" % (current,gridargs.playlist,gridargs.playlist,gridargs.playlist) )
-  my_wrapper.write( "python compute_flux.py  --%s  --nu_flavor mu  --nu_helicity -1  --filelist ../file_option/P8_Playlist%s_MC.txt  --use_meta_tree  --calc_errors  --n_universes 1000  -o $CONDOR_DIR_HISTS/ME%s_-14.root > $CONDOR_DIR_LOGS/%s_mu_-1-${PROCESS}.log\n" % (current,gridargs.playlist,gridargs.playlist,gridargs.playlist) )
+  # my_wrapper.write( "python compute_flux.py  --%s  --nu_flavor e  --nu_helicity 1  --filelist ../file_option/playlist_mc%s_BigGeniep8.txt  --use_meta_tree  --calc_errors  --n_universes 1000  -o $CONDOR_DIR_HISTS/ME%s_12.root > $CONDOR_DIR_LOGS/%s_e_1-${PROCESS}.log\n" % (current,gridargs.playlist,gridargs.playlist,gridargs.playlist) )
+  my_wrapper.write( "./run_compute_flux.sh %s mu -1 $CONDOR_DIR_HISTS > $CONDOR_DIR_LOGS/%s-mu-hel-1-${PROCESS}.log\n" % (gridargs.playlist,gridargs.playlist) )
+  my_wrapper.write( "./run_compute_flux.sh %s mu 1 $CONDOR_DIR_HISTS > $CONDOR_DIR_LOGS/%s-mu-hel1-${PROCESS}.log\n" % (gridargs.playlist,gridargs.playlist) )
+  my_wrapper.write( "./run_compute_flux.sh %s e 1 $CONDOR_DIR_HISTS > $CONDOR_DIR_LOGS/%s-e-hel1-${PROCESS}.log\n" % (gridargs.playlist,gridargs.playlist) )
+  my_wrapper.write( "./run_compute_flux.sh %s e -1 $CONDOR_DIR_HISTS > $CONDOR_DIR_LOGS/%s-e-hel-1-${PROCESS}.log\n" % (gridargs.playlist,gridargs.playlist) )
   my_wrapper.write("exit $?\n")
   my_wrapper.close()
   
@@ -77,7 +73,7 @@ def submitJob( tupleName):
 
 if __name__ == '__main__':
   PNFS_switch = gridargs.PNFS_switch
-  processingID = '%s_%s-%s' % ("CCNUE_generate_flux", dt.date.today() , dt.datetime.today().strftime("%H%M%S") )
+  processingID = '%s_%s-%s' % ("generate_flux", dt.date.today() , dt.datetime.today().strftime("%H%M%S") )
   outdir_hists = "/pnfs/minerva/%s/users/%s/%s_hists" % (PNFS_switch,os.environ["USER"],processingID)
   os.system( "mkdir -p %s" % outdir_hists )
   outdir_logs = "/pnfs/minerva/%s/users/%s/%s_logs" % (PNFS_switch,os.environ["USER"],processingID)

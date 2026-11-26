@@ -23,7 +23,9 @@ namespace
  *
  * beamUniverseOffset:
  *   Cyclically shifts only the BeamFocus universe index while leaving
- *   the PPFX universe ordering unchanged.
+ *   the PPFX universe ordering unchanged. POT-counting weights are
+ *   corrected by the ratio of each output universe's original weight
+ *   to its shifted source universe's weight.
  *
  * beamFocusMode:
  *   Selects the BeamFocus source:
@@ -522,19 +524,18 @@ void FluxCalculatorLoop::EventLoop(
           (outputUniverse + normalizedBeamOffset) %
           nCombinedUniv;
 
+        double relativeWeight = 1.0;
 
         /*
          * Flat LE wrong-sign BeamFocus.
          */
         if (beamFocusMode == kBeamFocusFlat) {
-          return flatBeamFocusWeights[sourceUniverse];
+          relativeWeight = flatBeamFocusWeights[sourceUniverse];
         }
-
-
         /*
          * Energy-dependent LE right-sign electron BeamFocus.
          */
-        if (beamFocusMode == kBeamFocusResponse) {
+        else if (beamFocusMode == kBeamFocusResponse) {
 
           const int energyBin =
             getBeamFocusEnergyBin(energyGeV);
@@ -542,21 +543,17 @@ void FluxCalculatorLoop::EventLoop(
           /*
            * The regenerated response covers 0--100 GeV.
            * If an event nevertheless falls outside that range,
-           * leave its BeamFocus weight unchanged.
+           * leave its BeamFocus response unchanged.
            */
-          if (energyBin < 0) {
-            return 1.0;
+          if (energyBin >= 0) {
+            const unsigned long long responseIndex =
+              static_cast<unsigned long long>(energyBin) *
+              static_cast<unsigned long long>(nCombinedUniv) +
+              sourceUniverse;
+
+            relativeWeight = beamFocusResponseWeights[responseIndex];
           }
-
-          const unsigned long long responseIndex =
-            static_cast<unsigned long long>(energyBin) *
-            static_cast<unsigned long long>(nCombinedUniv) +
-            sourceUniverse;
-
-          return beamFocusResponseWeights[responseIndex];
         }
-
-
         /*
          * Native tuple BeamFocus.
          *
@@ -564,9 +561,19 @@ void FluxCalculatorLoop::EventLoop(
          * Convert them to relative weights using the corresponding
          * BeamFocus CV component.
          */
-        return
-          universeWeights["Flux_BeamFocus"][sourceUniverse] /
-          beamCVContr;
+        else {
+          relativeWeight =
+            universeWeights["Flux_BeamFocus"][sourceUniverse] /
+            beamCVContr;
+        }
+
+        const double potCountingCorrection =
+          normalizedBeamOffset == 0
+            ? 1.0
+            : potCountingWeights[outputUniverse] /
+              potCountingWeights[sourceUniverse];
+
+        return relativeWeight * potCountingCorrection;
       };
 
     /*

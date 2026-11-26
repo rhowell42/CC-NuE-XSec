@@ -11,19 +11,19 @@ RHC_OFFSET=811
 ME_FHC_OFFSET=0
 ME_RHC_OFFSET=677
 
-FHC_FLAT="/exp/minerva/data/users/$USER/flux_studies/flat_beamfocus_outputs_FV/FHC/flat_beamfocus_FHC.csv"
-RHC_FLAT="/exp/minerva/data/users/$USER/flux_studies/flat_beamfocus_outputs_FV/RHC/flat_beamfocus_RHC.csv"
+FHC_FLAT="flat_beamfocus_outputs_FV/FHC/flat_beamfocus_FHC.csv"
+RHC_FLAT="flat_beamfocus_outputs_FV/RHC/flat_beamfocus_RHC.csv"
 
-BEAMFOCUS_RESPONSE="/exp/minerva/app/users/$USER/FluxAna/LE_BeamFocus_universes_nue.root"
+BEAMFOCUS_RESPONSE="LE_BeamFocus_universes_nue.root"
 
-ME_BEAMFOCUS_WEIGHTS="/exp/minerva/data/users/$USER/flux_studies/ME_BeamFocus_dial_pulls_1000.csv"
-LE_BEAMFOCUS_WEIGHTS="/exp/minerva/data/users/$USER/flux_studies/LE_BeamFocus_dial_pulls_1000.csv"
+ME_BEAMFOCUS_WEIGHTS="ME_BeamFocus_dial_pulls_1000.csv"
+LE_BEAMFOCUS_WEIGHTS="LE_BeamFocus_dial_pulls_1000.csv"
 
 FILEDIR="../file_option"
 
 usage() {
     echo "Usage:"
-    echo "  $0 PLAYLIST FLAVOR HELICITY"
+    echo "  $0 PLAYLIST FLAVOR HELICITY OUTDIR"
     echo
     echo "PLAYLIST: LE1, LE5, LE13C, ME1*, ME5*, ME6*"
     echo "FLAVOR  : mu, e"
@@ -38,6 +38,7 @@ fi
 PLAYLIST="$1"
 FLAVOR="$2"
 HELICITY="$3"
+OUTDIR="$4"
 
 # ============================================================
 # Playlist configuration
@@ -54,7 +55,6 @@ case "${PLAYLIST}" in
         MODE_FLAG="--FHC"
         OFFSET="${FHC_OFFSET}"
         FLAT_CSV="${FHC_FLAT}"
-        OUTDIR="/exp/minerva/data/users/$USER/flux_studies/producedFluxes_p8_LE_newElectronResponse"
         ;;
 
     # -------------------------
@@ -66,7 +66,6 @@ case "${PLAYLIST}" in
         MODE_FLAG="--RHC"
         OFFSET="${RHC_OFFSET}"
         FLAT_CSV="${RHC_FLAT}"
-        OUTDIR="/exp/minerva/data/users/$USER/flux_studies/producedFluxes_p8_LE_newElectronResponse"
         ;;
 
     # -------------------------
@@ -78,7 +77,6 @@ case "${PLAYLIST}" in
         MODE_FLAG="--FHC"
         OFFSET="${ME_FHC_OFFSET}"
         FLAT_CSV=""
-        OUTDIR="/exp/minerva/data/users/$USER/flux_studies/producedFluxes_p8_ME_BFoffset137_677"
         ;;
 
     ME5*|ME6*)
@@ -87,7 +85,6 @@ case "${PLAYLIST}" in
         MODE_FLAG="--RHC"
         OFFSET="${ME_RHC_OFFSET}"
         FLAT_CSV=""
-        OUTDIR="/exp/minerva/data/users/$USER/flux_studies/producedFluxes_p8_ME_BFoffset137_677"
         ;;
 
     *)
@@ -95,26 +92,6 @@ case "${PLAYLIST}" in
         exit 1
         ;;
 esac
-
-mkdir -p "${OUTDIR}"
-
-
-# ============================================================
-# Filelist
-# ============================================================
-
-FILELIST=$(find "${FILEDIR}" \
-    -maxdepth 1 \
-    -type f \
-    -iname "playlist_mc${PLAYLIST}p8.txt" \
-    -print -quit)
-
-if [ -z "${FILELIST}" ]; then
-    echo "ERROR: could not find filelist for ${PLAYLIST}"
-    exit 1
-fi
-
-
 
 # ============================================================
 # Flavor/helicity -> PDG
@@ -139,6 +116,29 @@ elif [ "${HELICITY}" -eq 1 ]; then
     PDG="-$ABS_PDG"
 else
     echo "ERROR: HELICITY must be -1 or +1"
+    exit 1
+fi
+
+# ============================================================
+# Filelist
+# ============================================================
+
+if [ "${ERA}" = "ME" ] && [ "${ABS_PDG}" = 12 ]; then
+    FILELIST=$(find "${FILEDIR}" \
+        -maxdepth 1 \
+        -type f \
+        -iname "playlist_mc${PLAYLIST}_BigGeniep8.txt" \
+        -print -quit)
+else
+    FILELIST=$(find "${FILEDIR}" \
+        -maxdepth 1 \
+        -type f \
+        -iname "playlist_mc${PLAYLIST}p8.txt" \
+        -print -quit)
+fi  
+
+if [ -z "${FILELIST}" ]; then
+    echo "ERROR: could not find filelist for ${PLAYLIST}"
     exit 1
 fi
 
@@ -291,11 +291,11 @@ CMD=(
 
 if [ "${ERA}" = "ME" ]; then
     CMD+=(
-        --beamfocus_response_file "${ME_BEAMFOCUS_WEIGHTS}"
+        --beamfocus_weights_csv "${ME_BEAMFOCUS_WEIGHTS}"
     )
 else
     CMD+=(
-        --beamfocus_response_file "${LE_BEAMFOCUS_WEIGHTS}"
+        --beamfocus_weights_csv "${LE_BEAMFOCUS_WEIGHTS}"
         )
 fi
 
@@ -360,10 +360,7 @@ printf ' %q' "${CMD[@]}"
 echo
 echo
 
-LOGDIR="${OUTDIR}/logs"
-mkdir -p "${LOGDIR}"
-
-LOG="${LOGDIR}/${PLAYLIST}_${SPECIES}.log"
+LOG="${OUTDIR}/${PLAYLIST}_${SPECIES}.log"
 
 echo "Log: ${LOG}"
 echo
