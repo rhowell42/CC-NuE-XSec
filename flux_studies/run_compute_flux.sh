@@ -31,7 +31,7 @@ usage() {
     exit 1
 }
 
-if [ "$#" -ne 3 ]; then
+if [ "$#" -ne 4 ]; then
     usage
 fi
 
