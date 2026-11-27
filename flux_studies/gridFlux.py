@@ -1,5 +1,5 @@
 import datetime as dt
-import os, time, sys, math
+import os, time, sys, math, subprocess
 from config.GRIDConfig import gridargs,anaargs
 from tools import Utilities
 import optparse
@@ -69,7 +69,15 @@ def submitJob( tupleName):
   
   avoidReqs = "--append_condor_requirements='(regexp(\".*fnpc7.*\",Machine) == FALSE)'"
   cmd = "jobsub_submit --group=minerva %s -l '+SingularityImage=\\\"/cvmfs/singularity.opensciencegrid.org/fermilab/fnal-wn-el9:latest\\\"' -c has_avx2==True --resource-provides=usage_model=DEDICATED,OPPORTUNISTIC --role=Analysis --memory %dMB -f %s -d HISTS %s -d LOGS %s -N 1 --expected-lifetime=%dh  file://%s/%s" % (avoidReqs , gridargs.memory , outdir_tarball , outdir_hists , outdir_logs , 36, os.environ["PWD"] , wrapper_name )
-  os.system(cmd)
+  result = subprocess.run(cmd, shell=True, text=True, stdout=subprocess.PIPE, stderr=subprocess.STDOUT)
+  print(result.stdout, end="")
+  failure_messages = (
+    "Error: condor_submit exited with failed status code",
+    "Failed to process job credential requests",
+  )
+  if result.returncode != 0 or any(message in result.stdout for message in failure_messages):
+    print("jobsub_submit failed", file=sys.stderr)
+    sys.exit(1)
 
 if __name__ == '__main__':
   PNFS_switch = gridargs.PNFS_switch
