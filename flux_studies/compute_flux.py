@@ -10,6 +10,7 @@
    Original author: J. Wolcott (jwolcott@fnal.gov)
                     November 2012
 """
+from itertools import chain
 import sys
 import array
 import numbers
@@ -18,6 +19,7 @@ import optparse
 import csv
 import math
 import ROOT
+import numpy as np
 ROOT.gSystem.Load("libFluxLoop.so")
 # import PyCintex
 import PlotUtils.LoadPlotUtilsLib
@@ -590,6 +592,17 @@ class FluxCalculator(object):
                 sign = -1 if self._nu_helicity == NeutrinoHelicity.ANTIPARTICLE else 1
                 return sign * self._nu_flavor
 
+        def GetNSubruns(self):
+                """ Counts the unique entries in the mc_subrun branch and returns that 
+                as the number of subruns.  This is used to calculate the POT for BigGenie 
+                samples. 
+                """                        
+                df = ROOT.RDataFrame(self._ntuple_chain)
+                subruns = df.AsNumpy(["mc_subrun"])["mc_subrun"]
+                n_subruns = np.unique(subruns).size
+                print("Found {} unique subruns in the input filelist.".format(n_subruns))
+                return n_subruns
+
         def CalculateFlux(self):
                 """ Actually calculates the flux.
                 
@@ -1025,7 +1038,7 @@ class FluxCalculator(object):
                         
                 if self._use_meta_tree:
                         if self._is_biggenie:
-                            self._params["total_POT"] = self.GetNSubRuns() * 2e17
+                            self._params["total_POT"] = self.GetNSubruns() * 2e17
                             print("Setting POT for BigGenie sample to {}".format(self._params["total_POT"]))
                         else:
                             self._params["total_POT"] = self.GetPOTFromMetaTree()
