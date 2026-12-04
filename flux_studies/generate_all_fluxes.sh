@@ -5,7 +5,7 @@ RHC_PLAYLISTS=("ME5A" "ME6A" "ME6B" "ME6C" "ME6D" "ME6E" "ME6F" "ME6G" "ME6H" "M
 LE_PLAYLISTS=("LE1" "LE5" "LE13C")
 
 TARBALL="$1"
-MAX_ATTEMPTS=2
+MAX_ATTEMPTS=5
 FAILED_SUBMISSIONS="failed_flux_submissions.sh"
 submission_failed=0
 
