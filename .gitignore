@@ -14,3 +14,17 @@ oscillations/**/*.txt
 oscillations/**/*.npy
 oscillations/py3env
 oscillations/csvs
+runningNotes/
+*.npz
+*.csv
+*.pdf
+
+# Generated FSI study outputs and legacy bundles.
+/fsi_*
+/studies/fsi/results/
+/studies/fsi/**/*.json
+/studies/fsi/**/*.jsonl
+/studies/fsi/**/*.gz
+/studies/fsi/**/*.zip
+/studies/fsi/**/*.diff
+/studies/fsi/**/calculator_clone.C

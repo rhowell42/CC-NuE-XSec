@@ -25,7 +25,7 @@ BLUEARC = "/exp/minerva/data/users/{}/nu_mu".format(os.environ["USER"])
 GIRDOUTPUT ="/pnfs/minerva/persistent/"
 
 
-SIDEBANDS=["dEdX"]
+SIDEBANDS=[]
 
 class _AnalysisConfig(object):
     Defaults = {
@@ -356,6 +356,11 @@ if options.grid:
     #override start variable by $PROCESS variable
     nth_job = int(os.environ["PROCESS"])
     options.count[0]=nth_job*options.count[1]+options.count[0]
+# if options.grid:
+#     # For grid jobs, the wrapper already passes the correct starting offset:
+#     #   --count <count_start> <count_n>
+#     # so do not apply PROCESS again here.
+#     pass
 
 if options.testing:
     options.count = [0,1]

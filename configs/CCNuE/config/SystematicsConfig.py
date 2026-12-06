@@ -18,6 +18,7 @@ NUM_UNIVERSE = 100
 USE_NUE_CONSTRAINT = False
 AnaNuPDG=12
 USE_SWAPPED=False
+ELASTIC_MODE = False
 NUM_FLUX_UNIVERSE = 1000
 # detector mass uncertainty
 MASS_UNCERTAINTY = 0.014  # = 1.4% (it's fractional).  Laura (Doc7615) says she got this from Ron (Doc6016).
@@ -34,7 +35,8 @@ EM_ENERGY_SCALE_UNCERTAINTY = {
     "HCAL"   : 0.05,
 }
 
-BEAM_ANGLE = math.radians(-3.3)
+# BEAM_ANGLE = math.radians(-3.3)
+BEAM_ANGLE = -0.05887  # rad, MinervaUnits::numi_beam_angle_rad
 BEAM_XANGLE_UNCERTAINTY = 1*1e-3 #radians
 BEAM_YANGLE_UNCERTAINTY = 0.9*1e-3
 
@@ -235,23 +237,43 @@ GEANT_PARTICLES = [
 
 ################################# Error summary plot config ############################
 
+# DETECTOR_RESPONSE_ERROR_GROUPS = {
+#     "Angular resolution": ["eltheta",],
+#     "Beam Angle": ["beam_angle",],
+#     "EM energy scale": ["elE_ECAL","elE_HCAL"],
+#     "Birk's Constant" : ["birks"],
+#     "Particle Response":["response_"+i for i in RESPONSE_BRANCHES],
+#     "Leakage Estimation" : ["Leakage_Uncertainty"],
+#     "Target Mass" : ["Target_Mass_CH"]
+# }
+
 DETECTOR_RESPONSE_ERROR_GROUPS = {
-    "Angular resolution": ["eltheta",],
-    "Beam Angle": ["beam_angle",],
-    "EM energy scale": ["elE_ECAL","elE_HCAL"],
-    "Birk's Constant" : ["birks"],
-    "Particle Response":["response_"+i for i in RESPONSE_BRANCHES],
-    "Leakage Estimation" : ["Leakage_Uncertainty"],
-    "Target Mass" : ["Target_Mass_CH"]
+    "Angular resolution": ["eltheta"],
+    "Beam Angle": ["beam_angle"],
+
+    # EM calorimetric energy scale pieces
+    "EM energy scale": ["elE_ECAL", "elE_HCAL"],
+
+    # Global electron reconstructed energy/momentum scale
+    "Electron energy scale": ["electron_scale"],
+
+    "Birk's Constant": ["birks"],
+    "Particle Response": ["response_" + i for i in RESPONSE_BRANCHES],
+    "Leakage Estimation": ["Leakage_Uncertainty"],
+    "Target Mass": ["Target_Mass_CH"],
 }
 
 MINERVA_TUNNING_ERROR_GROUPS = {
     "RPA" : ["RPA_"+i for i in RPA_UNIVERSES],
     "Low Recoil 2p2h Tune" : ["Low_Recoil_2p2h_Tune"],
-    "Low Q2 Pion": ["LowQ2Pi"],
+    # "Low Q2 Pion": ["LowQ2Pi"],
     "FSI bugfix" : ["fsi_weight"],
     "SuSA 2p2h" : ["SuSA_Valencia_Weight"],
     "MK model" : ["MK_model"],
+}
+
+LOWQ2PI_ERROR_GROUP = {
+    "Low Q2 Pion": ["LowQ2Pi"],
 }
 
 MINERVA_TUNNING_ERROR_GROUPS2 = {
@@ -282,7 +304,8 @@ CONSOLIDATED_ERROR_GROUPS_CONFIG = {
     "Detector model": [DETECTOR_RESPONSE_ERROR_GROUPS,GEANT_ERROR_GROUPS],
     "Interaction model": [GENIE_ERROR_GROUPS,FSI_ERROR_GROUPS],
     "MnvTunes" :[MINERVA_TUNNING_ERROR_GROUPS],
-    "Muon Reconstruction" :[{"Muon Energy":["Muon_Energy_MINERvA","Muon_Energy_MINOS","Muon_Energy_Resolution"]}],
+    "Electron Reconstruction": [{"Electron Energy/Angle": ["eltheta", "elE_ECAL", "elE_HCAL"]}],
+    # "Muon Reconstruction" :[{"Muon Energy":["Muon_Energy_MINERvA","Muon_Energy_MINOS","Muon_Energy_Resolution"]}],
     "Alternative Tunning methods" : [BKG_TUNNING_ERROR_GROUPS]
    # "Others":[DETECTOR_RESPONSE_ERROR_GROUPS,GEANT_ERROR_GROUPS,GENIE_ERROR_GROUPS,FSI_ERROR_GROUPS,MINERVA_TUNNING_ERROR_GROUPS],
 }
@@ -361,3 +384,4 @@ DETAILED_ERROR_GROUPS.update(GEANT_ERROR_GROUPS)
 # for err_name, strategy in ERROR_CONSTRAINT_STRATEGIES.iteritems():
 # 	constrainer.SetSpectatorCorrectionStrategy(err_name, strategy)
 
+ERROR_GROUPS_CONFIG = CONSOLIDATED_ERROR_GROUPS

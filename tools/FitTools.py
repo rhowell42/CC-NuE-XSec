@@ -3,7 +3,10 @@ import time
 import logging, sys
 import argparse
 import math
-import psutil
+try:
+    import psutil
+except ImportError:
+    psutil = None
 
 from array import array
 

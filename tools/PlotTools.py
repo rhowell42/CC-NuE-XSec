@@ -9,13 +9,13 @@ from functools import partial
 
 
 from config.AnalysisConfig import AnalysisConfig
-from config.SignalDef import SIGNAL_DEFINATION
+from config.SignalDef import SIGNAL_DEFINITION
 from config.SystematicsConfig import CONSOLIDATED_ERROR_GROUPS 
 from tools.PlotLibrary import TranslateSettings, PLOT_SETTINGS
 
 MNVPLOTTER = PlotUtils.MnvPlotter()
 #config MNVPLOTTER:
-MNVPLOTTER.draw_normalized_to_bin_width=False
+MNVPLOTTER.draw_normalized_to_bin_width=True
 MNVPLOTTER.legend_text_size = 0.02
 MNVPLOTTER.extra_top_margin = -0.035# go slightly closer to top of pad
 MNVPLOTTER.mc_bkgd_color = 46 
@@ -32,7 +32,7 @@ MNVPLOTTER.legend_n_columns = 1
 
 CANVAS = ROOT.TCanvas("c2","c2",1200,1000)
 from config.SystematicsConfig import CONSOLIDATED_ERROR_GROUPS 
-MNVPLOTTER.error_summary_group_map.clear();
+MNVPLOTTER.error_summary_group_map.clear()
 for k,v in CONSOLIDATED_ERROR_GROUPS.items():
     vec = ROOT.vector("std::string")()
     for vs in v :
@@ -169,9 +169,9 @@ def PrepareBkgRatio(data_hists,mc_hists):
     for group in mc_hists.hists:
         if group == "Total":
                 continue
-        elif group not in SIGNAL_DEFINATION and mc_hists.hists[group]:
+        elif group not in SIGNAL_DEFINITION and mc_hists.hists[group]:
             out_bkg.Add(mc_hists.hists[group])
-        elif group in SIGNAL_DEFINATION and mc_hists.hists[group]:
+        elif group in SIGNAL_DEFINITION and mc_hists.hists[group]:
             out_sig.Add(mc_hists.hists[group])
             #print("SIGNAL ",group, out_sig.Integral())
 
@@ -245,30 +245,144 @@ def Prepare2DStack(data_hists,mc_hists,Grouping = None):
     hists.extend(mc_list)
     return plotfunction,hists
 
-def PrepareStack(data_hists,mc_hists,Grouping = None):
+
+# def PrepareStack(data_hists, mc_hists, Grouping=None, width_scale_to=None):
+#     if not mc_hists.valid:
+#         raise KeyError("Doesn't make sense to plot stacked histogram without MC")
+
+#     # MC: return clones, optionally width-scaled
+#     mc_list, color, title, yields = mc_hists.GetCateList(
+#         Grouping, with_yield=True, width_scale_to=width_scale_to
+#     )
+
+#     if data_hists.valid:
+#         data_hist = data_hists.GetHist()
+
+#         # DATA: match MC width scaling (plot-time only)
+#         if width_scale_to is not None:
+#             data_hist_plot = mc_hists.WidthScaleHist(data_hist, target_width=width_scale_to)
+#         else:
+#             data_hist_plot = data_hist
+
+#         plotfunction = lambda mnvplotter, data_hist_in, *mc_ints: partial(
+#             MakeDataMCStackedPlot,
+#             color=color, title=title, pot_scale=1.0, raw_counts=yields, legend="TR"
+#         )(data_hist_in, mc_ints)
+
+#         # Use the plot-scaled data hist in the returned list
+#         hists = [data_hist_plot]
+
+#         if "frontdedx" in data_hist_plot.GetName():
+#             data_hist_plot.GetYaxis().SetTitle("dNEvents/d(dE/dx)")
+
+#     else:
+#         plotfunction = lambda mnvplotter, mc_hist, *mc_ints: partial(
+#             MakeDataMCStackedPlot,
+#             color=color, title=title, pot_scale=1.0, raw_counts=yields, legend="TR"
+#         )(mc_hist, mc_ints)
+
+#     # Axis titles for MC hists
+#     for hist in mc_list:
+#         if hist and "frontdedx" in hist.GetName():
+#             hist.GetYaxis().SetTitle("dNEvents/d(dE/dx)")
+
+#     hists.extend(mc_list)
+#     return plotfunction, hists
+
+
+def PrepareStack(data_hists, mc_hists, Grouping=None, width_scale_to=None):
     if not mc_hists.valid:
         raise KeyError("Doesn't make sense to plot stacked histogram without MC")
-    mc_list,color,title = mc_hists.GetCateList(Grouping)
+
+    # Normalize the displayed histograms to one unit of the X axis.
+    # For energy axes in GeV, this gives events/GeV.
+    for holder in (data_hists, mc_hists):
+        if holder is not None and holder.valid:
+            for h in holder.hists.values():
+                if h is not None:
+                    h.SetNormBinWidth(1.0)
+
+    # Always get un-width-scaled MC histograms.
+    # MnvPlotter will handle bin-width normalization internally.
+    mc_list, color, title, yields = mc_hists.GetCateList(
+        Grouping, with_yield=True, width_scale_to=None
+    )
+
+    hists = []
+
     if data_hists.valid:
-        plotfunction =  lambda mnvplotter, data_hist, *mc_ints: partial(MakeDataMCStackedPlot, color=color,title=title, legend="TR")(data_hist,mc_ints)
-        if "frontdedx" in data_hists.GetHist().GetName():
-            hist = data_hists.GetHist()
-            #hist.GetXaxis().SetTitle("dE/dx (MeV/cm)")
-            hist.GetYaxis().SetTitle("dNEvents/d(dE/dx)")
-        hists = [data_hists.GetHist()]
+        data_hist = data_hists.GetHist()
+
+        # Do NOT manually width-scale data
+        data_hist_plot = data_hist
+
+        plotfunction = lambda mnvplotter, data_hist_in, *mc_ints: partial(
+            MakeDataMCStackedPlot,
+            color=color,
+            title=title,
+            pot_scale=1.0,
+            raw_counts=yields,
+            legend="TR"
+        )(data_hist_in, mc_ints)
+
+        hists = [data_hist_plot]
+
+        if "frontdedx" in data_hist_plot.GetName():
+            data_hist_plot.GetYaxis().SetTitle("dNEvents/d(dE/dx)")
+
     else:
-        plotfunction =  lambda mnvplotter, mc_hist, *mc_ints: partial(MakeDataMCStackedPlot, color=color,title=title, legend = "TR")(mc_hist,mc_ints)
-        tmp = mc_hists.GetHist().Clone()
-        tmp.Reset()
-        hists =[tmp]
+        frame_hist = mc_list[0].Clone(f"{mc_list[0].GetName()}_frame")
+        frame_hist.Reset()
+
+        xtitle = mc_list[0].GetXaxis().GetTitle()
+        ytitle = mc_list[0].GetYaxis().GetTitle()
+        frame_hist.SetTitle(f";{xtitle};{ytitle}")
+        frame_hist.SetDirectory(0)
+
+        hists = [frame_hist]
+
+        plotfunction = lambda mnvplotter, frame_hist_in, *mc_ints: partial(
+            MakeDataMCStackedPlot,
+            color=color,
+            title=title,
+            pot_scale=1.0,
+            raw_counts=yields,
+            legend="TR"
+        )(frame_hist_in, mc_ints)
+
     for hist in mc_list:
-        if "frontdedx" in hist.GetName():
-            #hist.GetXaxis().SetTitle("dE/dx (MeV/cm)")
+        if hist and "frontdedx" in hist.GetName():
             hist.GetYaxis().SetTitle("dNEvents/d(dE/dx)")
-        if hist == None:
-            del hist
+
     hists.extend(mc_list)
-    return plotfunction,hists
+    return plotfunction, hists
+
+
+# def PrepareStack(data_hists,mc_hists,Grouping = None):
+#     if not mc_hists.valid:
+#         raise KeyError("Doesn't make sense to plot stacked histogram without MC")
+#     # mc_list,color,title,raw_counts = mc_hists.GetCateList(Grouping, with_raw=True)
+#     mc_list, color, title, yields = mc_hists.GetCateList(Grouping, with_yield=True, width_scale_to=None)
+#     if data_hists.valid:
+#         plotfunction =  lambda mnvplotter, data_hist, *mc_ints: partial(MakeDataMCStackedPlot, color=color,title=title, pot_scale=1.0, raw_counts=yields, legend="TR")(data_hist,mc_ints)
+#         if "frontdedx" in data_hists.GetHist().GetName():
+#             hist = data_hists.GetHist()
+#             #hist.GetXaxis().SetTitle("dE/dx (MeV/cm)")
+#             hist.GetYaxis().SetTitle("dNEvents/d(dE/dx)")
+#         hists = [data_hists.GetHist()]
+#     else:
+#         plotfunction =  lambda mnvplotter, mc_hist, *mc_ints: partial(MakeDataMCStackedPlot, color=color,title=title, pot_scale=1.0, raw_counts=yields, legend = "TR")(mc_hist,mc_ints)
+#         tmp = mc_hists.GetHist().Clone()
+#         tmp.Reset()
+#         hists =[tmp]
+#     for hist in mc_list:
+#         if "frontdedx" in hist.GetName():
+#             #hist.GetXaxis().SetTitle("dE/dx (MeV/cm)")
+#             hist.GetYaxis().SetTitle("dNEvents/d(dE/dx)")
+#         if hist == None:
+#             del hist
+#     hists.extend(mc_list)
+#     return plotfunction,hists
 
 def PrepareStackNew(data_hists,mc_hists,Grouping = None):
     if not mc_hists.valid:
@@ -305,7 +419,12 @@ def RebinPrepareStack(data_hists,mc_hists,Grouping = None):
 
 def CategoryHist(data_hists,mc_hists,category):
     if not(mc_hists.valid):
+<<<<<<< HEAD
         raise KeyError("No MC histogram to plot category for")
+=======
+        raise KeyError("No MC histogram to plot migration")
+    print(category)
+>>>>>>> copied-quinn-main
     if mc_hists.valid and category:
         hist = mc_hists.GetHist().Clone()
         hist.Reset()
@@ -330,6 +449,487 @@ def MakeCategoryHist(mc_hist):
     #tcanvas = ROOT.TCanvas()
     #SetMargin(tcanvas)
     mc_hist.DrawCopy("colz")
+
+
+
+def _iter_cate_names(category):
+    # single-category form
+    if isinstance(category, dict) and "cate" in category:
+        return category["cate"]
+    # grouped form: {"Signal": {"cate": {...}}, "Background": {"cate": {...}}}
+    if isinstance(category, dict):
+        out = set()
+        for sub in category.values():
+            if isinstance(sub, dict) and "cate" in sub:
+                out |= set(sub["cate"])
+        return out
+    return []
+
+def CategoryProfileX(data_hists, mc_hists, category, option=""):
+    if not mc_hists.valid:
+        raise KeyError("No MC histogram to profile")
+
+    # Expect single-group form here: {"cate": {...}, "title": ..., "color": ...}
+    if not (isinstance(category, dict) and "cate" in category):
+        raise KeyError(f"CategoryProfileX expected a dict with key 'cate', got: {type(category)}")
+
+    # Sum TH2 over the cate list
+    base = mc_hists.GetHist()
+    hist2d = base.Clone(f"{base.GetName()}_{category.get('title','cat')}_sum2d")
+    hist2d.SetDirectory(0)
+    hist2d.Reset()
+
+    for cate in category["cate"]:
+        if cate in mc_hists.hists:
+            # print("Adding {} category to hist2d plot".format(cate)) # add this line!
+            hist2d.Add(mc_hists.hists[cate])
+
+    # Make profile
+    prof = hist2d.ProfileX(f"{hist2d.GetName()}_pfx", 1, -1, option)
+    prof.SetDirectory(0)
+
+    # Title
+    prof.SetTitle(
+        # f'{category.get("title","")}; {hist2d.GetXaxis().GetTitle()}; <{hist2d.GetYaxis().GetTitle()}>'
+        f'{hist2d.GetTitle()}; {hist2d.GetXaxis().GetTitle()}; <{hist2d.GetYaxis().GetTitle()}>'
+    )
+
+    # Color (optional)
+    if "color" in category:
+        prof.SetLineColor(category["color"])
+        prof.SetMarkerColor(category["color"])
+
+    hists = [prof]
+    plotfunction = lambda mnvplotter, h, *args: MakeProfile1D(h)
+    return plotfunction, hists
+
+def _masked_profile_by_error(p, err_max=None):
+    h = p.Clone(p.GetName() + "_fitmask")
+    h.SetDirectory(0)
+    nb = h.GetNbinsX()
+    for i in range(1, nb + 1):
+        y = h.GetBinContent(i)
+        e = h.GetBinError(i)
+
+        # remove bins with no info
+        if not math.isfinite(y) or not math.isfinite(e) or e <= 0:
+            h.SetBinContent(i, 0.0)
+            h.SetBinError(i, 0.0)
+            continue
+
+        # optional: remove super-noisy bins
+        if err_max is not None and e > err_max:
+            h.SetBinContent(i, 0.0)
+            h.SetBinError(i, 0.0)
+
+    return h
+
+def _median_err(p):
+    errs = []
+    for i in range(1, p.GetNbinsX()+1):
+        e = p.GetBinError(i)
+        if e > 0 and math.isfinite(e):
+            errs.append(e)
+    errs.sort()
+    return errs[len(errs)//2] if errs else None
+
+def _auto_fit_range_from_profile(p, err_scale=3.0, trim_frac=0.05):
+    """
+    Choose [xmin, xmax] automatically from bins that have valid (and not crazy) errors.
+    - err_scale: keep bins with error <= err_scale * median_error
+    - trim_frac: after finding good bins, trim this fraction of the span off each end
+    """
+    med = _median_err(p)
+    err_max = (err_scale * med) if med is not None else None
+
+    good_x = []
+    for i in range(1, p.GetNbinsX() + 1):
+        y = p.GetBinContent(i)
+        e = p.GetBinError(i)
+        if not math.isfinite(y) or not math.isfinite(e) or e <= 0:
+            continue
+        if err_max is not None and e > err_max:
+            continue
+        good_x.append(p.GetXaxis().GetBinCenter(i))
+
+    if len(good_x) < 2:
+        # fallback to full axis range
+        return p.GetXaxis().GetXmin(), p.GetXaxis().GetXmax(), err_max
+
+    xmin = min(good_x)
+    xmax = max(good_x)
+
+    # trim ends a bit
+    span = xmax - xmin
+    if span > 0 and trim_frac is not None and trim_frac > 0:
+        xmin += trim_frac * span
+        xmax -= trim_frac * span
+
+    return xmin, xmax, err_max
+
+
+def FitProfileLine(prof, xmin=None, xmax=None, fit_opts="QS"):
+    """
+    Fit a TProfile with a straight line (pol1).
+    fit_opts: ROOT fit options, e.g.
+      Q = quiet, S = return TFitResultPtr, R = use function range, 0 = don't draw
+    """
+    # Define fit function
+    f = ROOT.TF1(f"{prof.GetName()}_pol1", "pol1",
+                 xmin if xmin is not None else prof.GetXaxis().GetXmin(),
+                 xmax if xmax is not None else prof.GetXaxis().GetXmax())
+
+    # If user gave a range, include "R"
+    opts = fit_opts
+    if (xmin is not None) or (xmax is not None):
+        if "R" not in opts:
+            opts += "R"
+
+    res = prof.Fit(f, opts)  # returns TFitResultPtr if "S" in opts
+    return f, res
+
+def profile_to_graph(p, xmin=None, xmax=None, err_max=None):
+    g = ROOT.TGraphErrors()
+    g.SetName(p.GetName() + "_gr")
+
+    n = 0
+    for i in range(1, p.GetNbinsX() + 1):
+        x = p.GetXaxis().GetBinCenter(i)
+        if xmin is not None and x < xmin:
+            continue
+        if xmax is not None and x > xmax:
+            continue
+
+        y  = p.GetBinContent(i)
+        ey = p.GetBinError(i)
+
+        if not math.isfinite(y) or not math.isfinite(ey) or ey <= 0:
+            continue
+        if err_max is not None and ey > err_max:
+            continue
+
+        ex = 0.5 * p.GetXaxis().GetBinWidth(i)
+        g.SetPoint(n, x, y)
+        g.SetPointError(n, ex, ey)
+        n += 1
+
+    return g
+
+
+# Keep python-owned ROOT objects alive (critical in PyROOT)
+_ROOT_KEEP = []
+
+
+
+def MakeProfile1D(prof, xmin=None, xmax=None, err_scale=3.0, trim_frac=0.05, unweighted=False):
+# def MakeProfile1D(prof, xmin=None, xmax=None, err_scale=3.0, trim_frac=0.05, unweighted=True):
+    # decide whether to draw "same"
+    drawopt = "E1"
+    if ROOT.gPad and ROOT.gPad.GetListOfPrimitives() and ROOT.gPad.GetListOfPrimitives().GetSize() > 0:
+        drawopt = "E1 same"
+
+    drawn = prof.DrawCopy(drawopt)
+    if drawn is None:
+        return
+    drawn.SetErrorOption("")   # or " " (empty) → default = error on mean (RMS/sqrt(N or Neff))
+    # print("Error option:", drawn.GetErrorOption())
+    # drawn.SetTitleSize(0.02)
+    # print("Title size:", drawn.GetTitleSize())
+    # print("Y title size:", drawn.GetYaxis().GetTitleSize())
+
+    # Auto-pick fit range unless user provided one
+    if xmin is None or xmax is None:
+        xlo_auto, xhi_auto, err_max = _auto_fit_range_from_profile(
+            drawn, err_scale=err_scale, trim_frac=trim_frac
+        )
+        xlo = xlo_auto if xmin is None else xmin
+        xhi = xhi_auto if xmax is None else xmax
+    else:
+        xlo, xhi = xmin, xmax
+        med = _median_err(drawn)
+        err_max = (err_scale * med) if med is not None else None
+
+    # Build graph from (good) profile bins and fit that instead of TProfile::Fit
+    g = profile_to_graph(drawn, xmin=xlo, xmax=xhi, err_max=err_max)
+
+    f = ROOT.TF1(f"{drawn.GetName()}_pol1", "pol1", xlo, xhi)
+
+    # Fit options: Q quiet, S save, R use range, 0 don't draw
+    # If your errors are unreliable (weighted profiles), try unweighted=True (adds W)
+    fitopt = "QSR0W" if unweighted else "QSR0"
+    res = g.Fit(f, fitopt)
+
+    f.SetLineColor(ROOT.kRed)
+    f.SetLineWidth(2)
+    f.Draw("same")
+
+    # Force pad update before placing text
+    if ROOT.gPad:
+        ROOT.gPad.Modified()
+        ROOT.gPad.Update()
+
+    # Parameters
+    p0, e0 = f.GetParameter(0), f.GetParError(0)
+    p1, e1 = f.GetParameter(1), f.GetParError(1)
+    chi2 = f.GetChisquare()
+    ndf  = f.GetNDF()
+    chi2ndf = (chi2 / ndf) if ndf > 0 else float("nan")
+
+    box = ROOT.TPaveText(0.55, 0.72, 0.88, 0.88, "NDC")
+    box.SetFillStyle(0)
+    box.SetBorderSize(1)
+    box.SetTextAlign(12)
+    box.SetTextSize(0.03)
+    box.AddText(f"p0 = {p0:.4g} #pm {e0:.2g}")
+    box.AddText(f"p1 = {p1:.4g} #pm {e1:.2g}")
+    box.AddText(f"#chi^{{2}}/ndf = {chi2ndf:.3g}")
+    box.Draw("same")
+
+    _ROOT_KEEP.extend([box, f, g])
+
+    if ROOT.gPad:
+        ROOT.gPad.Modified()
+        ROOT.gPad.Update()
+
+
+
+def MakeProfile1DNoFit(prof):
+    drawopt = "E1"
+    if ROOT.gPad and ROOT.gPad.GetListOfPrimitives() and ROOT.gPad.GetListOfPrimitives().GetSize() > 0:
+        drawopt = "E1 same"
+
+    drawn = prof.DrawCopy(drawopt)
+    if drawn:
+        drawn.SetErrorOption("")
+
+    if ROOT.gPad:
+        ROOT.gPad.Modified()
+        ROOT.gPad.Update()
+
+
+def CategoryProfileXNoFit(data_hists, mc_hists, category, option="", *args, **kwargs):
+    if not mc_hists.valid:
+        raise KeyError("No MC histogram to profile")
+
+    cate_names = _iter_cate_names(category)
+
+    if cate_names:
+        hist2d = mc_hists.GetHist().Clone(f"{mc_hists.GetHist().GetName()}_sum2d_nofit")
+        hist2d.SetDirectory(0)
+        hist2d.Reset()
+        for cate in cate_names:
+            if cate in mc_hists.hists:
+                hist2d.Add(mc_hists.hists[cate])
+    else:
+        hist2d = mc_hists.GetHist().Clone(f"{mc_hists.GetHist().GetName()}_base2d_nofit")
+        hist2d.SetDirectory(0)
+
+    prof = hist2d.ProfileX(f"{hist2d.GetName()}_pfx", 1, -1, option)
+    prof.SetDirectory(0)
+    prof.SetErrorOption("")
+    prof.SetTitle(
+        hist2d.GetTitle() + "; " + hist2d.GetXaxis().GetTitle()
+        + "; <" + hist2d.GetYaxis().GetTitle() + ">"
+    )
+
+    hists = [prof]
+    plotfunction = lambda mnvplotter, h, *args: MakeProfile1DNoFit(h)
+    return plotfunction, hists
+
+
+
+
+
+
+
+
+
+
+
+
+
+def MakeProjection1DNoFit(h1):
+    drawopt = "HIST"
+    if ROOT.gPad and ROOT.gPad.GetListOfPrimitives() and ROOT.gPad.GetListOfPrimitives().GetSize() > 0:
+        drawopt = "HIST same"
+
+    drawn = h1.DrawCopy(drawopt)
+
+    if ROOT.gPad:
+        ROOT.gPad.Modified()
+        ROOT.gPad.Update()
+
+
+def CategoryProjectionXNoFit(data_hists, mc_hists, category, *args, **kwargs):
+    if not mc_hists.valid:
+        raise KeyError("No MC histogram to project")
+
+    cate_names = _iter_cate_names(category)
+
+    if cate_names:
+        hist2d = mc_hists.GetHist().Clone(f"{mc_hists.GetHist().GetName()}_sum2d_projx")
+        hist2d.SetDirectory(0)
+        hist2d.Reset()
+        for cate in cate_names:
+            if cate in mc_hists.hists:
+                hist2d.Add(mc_hists.hists[cate])
+    else:
+        hist2d = mc_hists.GetHist().Clone(f"{mc_hists.GetHist().GetName()}_base2d_projx")
+        hist2d.SetDirectory(0)
+
+    # Counts vs X, summing over all Y bins
+    proj = hist2d.ProjectionX(f"{hist2d.GetName()}_px", 1, -1)
+    proj.SetDirectory(0)
+
+    proj.SetTitle(
+        hist2d.GetTitle() + "; " + hist2d.GetXaxis().GetTitle() + "; Events"
+    )
+
+    if "color" in category:
+        proj.SetLineColor(category["color"])
+        proj.SetMarkerColor(category["color"])
+
+    hists = [proj]
+    plotfunction = lambda mnvplotter, h, *args: MakeProjection1DNoFit(h)
+    return plotfunction, hists
+
+
+
+
+
+
+
+
+def MakeProjectionY1DNoFit(h1):
+    drawopt = "E1"
+    if ROOT.gPad and ROOT.gPad.GetListOfPrimitives() and ROOT.gPad.GetListOfPrimitives().GetSize() > 0:
+        drawopt = "E1 same"
+
+    drawn = h1.DrawCopy(drawopt)
+    if not drawn:
+        return
+
+    n = drawn.GetEntries()
+    mean = drawn.GetMean()
+    rms = drawn.GetRMS()
+    skew = drawn.GetSkewness()
+
+    box = ROOT.TPaveText(0.58, 0.70, 0.88, 0.88, "NDC")
+    box.SetFillStyle(0)
+    box.SetBorderSize(1)
+    box.SetTextAlign(12)
+    box.SetTextSize(0.03)
+    box.AddText(f"N = {n:.0f}")
+    box.AddText(f"Mean = {mean:.4g}")
+    box.AddText(f"RMS = {rms:.4g}")
+    box.AddText(f"Skewness = {skew:.4g}")
+    box.Draw("same")
+
+    _ROOT_KEEP.extend([box])
+
+    if ROOT.gPad:
+        ROOT.gPad.Modified()
+        ROOT.gPad.Update()
+
+
+def CategoryProjectionYNoFit(data_hists, mc_hists, category, *args, **kwargs):
+    if not mc_hists.valid:
+        raise KeyError("No MC histogram to project")
+
+    cate_names = _iter_cate_names(category)
+
+    if cate_names:
+        hist2d = mc_hists.GetHist().Clone(f"{mc_hists.GetHist().GetName()}_sum2d_projy")
+        hist2d.SetDirectory(0)
+        hist2d.Reset()
+        for cate in cate_names:
+            if cate in mc_hists.hists:
+                hist2d.Add(mc_hists.hists[cate])
+    else:
+        hist2d = mc_hists.GetHist().Clone(f"{mc_hists.GetHist().GetName()}_base2d_projy")
+        hist2d.SetDirectory(0)
+
+    # Y distribution, summing over all X bins
+    proj = hist2d.ProjectionY(f"{hist2d.GetName()}_py", 1, -1)
+    proj.SetDirectory(0)
+
+    proj.SetTitle(
+        hist2d.GetTitle() + "; " + hist2d.GetYaxis().GetTitle() + "; Events"
+    )
+
+    if "color" in category:
+        proj.SetLineColor(category["color"])
+        proj.SetMarkerColor(category["color"])
+
+    hists = [proj]
+    plotfunction = lambda mnvplotter, h, *args: MakeProjectionY1DNoFit(h)
+    return plotfunction, hists
+
+
+
+def CategoryProjectionYPerXBin(data_hists, mc_hists, category, *args, **kwargs):
+    if not mc_hists.valid:
+        raise KeyError("No MC histogram to project")
+
+    cate_names = _iter_cate_names(category)
+
+    if cate_names:
+        base = mc_hists.GetHist()
+        hist2d = base.Clone(f"{base.GetName()}_sum2d_projy_perx")
+        hist2d.SetDirectory(0)
+        hist2d.Reset()
+        for cate in cate_names:
+            if cate in mc_hists.hists:
+                hist2d.Add(mc_hists.hists[cate])
+    else:
+        base = mc_hists.GetHist()
+        hist2d = base.Clone(f"{base.GetName()}_base2d_projy_perx")
+        hist2d.SetDirectory(0)
+
+    hists = []
+    xax = hist2d.GetXaxis()
+
+    for ix in range(1, xax.GetNbins() + 1):
+        xlo = xax.GetBinLowEdge(ix)
+        xhi = xax.GetBinUpEdge(ix)
+
+        proj = hist2d.ProjectionY(f"{hist2d.GetName()}_py_bin{ix}", ix, ix)
+        proj.SetDirectory(0)
+        # proj.SetTitle(
+        #     f"{hist2d.GetTitle()} | {xax.GetTitle()} in [{xlo:.3g}, {xhi:.3g}]; "
+        #     f"{hist2d.GetYaxis().GetTitle()}; Events"
+        # )
+        proj.SetTitle(f"{xax.GetTitle()} [{xlo:.3g}, {xhi:.3g}]; {hist2d.GetYaxis().GetTitle()}; Events")
+
+        if "color" in category:
+            proj.SetLineColor(category["color"])
+            proj.SetMarkerColor(category["color"])
+
+        hists.append(proj)
+
+        print(
+            f"X bin {ix}: [{xlo:.4g}, {xhi:.4g}]  "
+            f"N={proj.GetEntries():.0f}  Mean={proj.GetMean():.6g}  RMS={proj.GetRMS():.6g}"
+        )
+
+    plotfunction = lambda mnvplotter, h, *args: MakeProjectionY1DNoFit(h)
+    return plotfunction, hists
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
 
 def PrepareDiff(data_hists,mc_hists):
     if not (data_hists.valid and mc_hists.valid):
@@ -377,22 +977,73 @@ def PrepareMigration(data_hists,mc_hists,Grouping):
     plotfunction = lambda mnvplotter,mc_hist: mnvplotter.DrawNormalizedMigrationHistogram(mc_hist,False,False,True,True)
     return plotfunction,hists
 
-def PrepareHist2D(data_hists,mc_hists,Grouping):
+
+
+def Make2DPlot(hist, mnvplotter=MNVPLOTTER, canvas=CANVAS):
+    if canvas:
+        canvas.Clear()
+        canvas.Divide(1, 1)   # important: undo any previous canvas.Divide(...)
+        canvas.cd(1)
+
+    def plotfunction(mnvplotter, mc_hist):
+        # Force a plain TH2 draw (avoids PlotUtils slice-like drawing quirks)
+        if hasattr(mc_hist, "GetCVHistoWithStatError"):
+            mc_hist.GetCVHistoWithStatError().DrawCopy("colz")
+        else:
+            mc_hist.DrawCopy("colz")
+
+    return plotfunction, [hist]
+
+
+def PrepareHist2D(data_hists, mc_hists, Grouping):
     def ReSumHists(h_list):
         if len(h_list) == 0:
             return None
         hnew = h_list[0].Clone()
-        for i in range(1,len(h_list)):
+        for i in range(1, len(h_list)):
             hnew.Add(h_list[i])
         return hnew
+<<<<<<< HEAD
     if not(mc_hists.valid):
         raise KeyError("No MC histogram to plot 2d histogram for {}".format(Grouping.keys()))
     mc_list,color,title = mc_hists.GetCateList(Grouping)
     totalHist = ReSumHists(mc_list)
     totalHist.SetTitle(mc_hists.title)
+=======
+
+    if not mc_hists.valid:
+        raise KeyError("No MC histogram to plot 2D")
+
+    mc_list, color, title = mc_hists.GetCateList(Grouping)
+    totalHist = ReSumHists(mc_list)
+    totalHist.SetTitle("Combined Signal")
+
+>>>>>>> copied-quinn-main
     hists = [totalHist]
-    plotfunction = lambda mnvplotter,mc_hist: mc_hist.DrawCopy("colz")
-    return plotfunction,hists
+
+    def plotfunction(mnvplotter, mc_hist):
+        # Force plain TH2 draw for a normal heatmap
+        h2 = mc_hist.GetCVHistoWithStatError() if hasattr(mc_hist, "GetCVHistoWithStatError") else mc_hist
+        h2.DrawCopy("colz")
+
+    return plotfunction, hists
+
+# def PrepareHist2D(data_hists,mc_hists,Grouping):
+#     def ReSumHists(h_list):
+#         if len(h_list) == 0:
+#             return None
+#         hnew = h_list[0].Clone()
+#         for i in range(1,len(h_list)):
+#             hnew.Add(h_list[i])
+#         return hnew
+#     if not(mc_hists.valid):
+#         raise KeyError("No MC histogram to plot migration")
+#     mc_list,color,title = mc_hists.GetCateList(Grouping)
+#     totalHist = ReSumHists(mc_list)
+#     totalHist.SetTitle("Combined Signal")
+#     hists = [totalHist]
+#     plotfunction = lambda mnvplotter,mc_hist: mc_hist.DrawCopy("colz")
+#     return plotfunction,hists
 
 def updatePlotterErrorGroup(group,mnvplotter=MNVPLOTTER):
     mnvplotter.error_summary_group_map.clear();
@@ -442,7 +1093,12 @@ def Make2DSlice(hist2D_o, X_slice=True, bin_start = 1 , bin_end = 0,interval = 1
     Nbins = axis.GetNbins()
     start = max(0,bin_start)
     end = Nbins - bin_end + 1 if bin_end <=0 else bin_end
+
     for i in range(start,end,interval):
+        # # If this isn't a 2D histogram (e.g., TProfile), don't try to slice it.
+        # if not hasattr(hist2D, "ProjectionX") or not hasattr(hist2D, "ProjectionY"):
+        #     slicing_hists.append(hist2D.Clone(hist2D.GetName() + "_noslice"))
+        #     continue
         slicing_hists.append(hist2D.ProjectionX(hist2D.GetName()+str(i),i,i+interval-1,"o") if not X_slice else hist2D.ProjectionY(hist2D.GetName()+str(i),i,i+interval-1,"o"))
         slicing_hists[-1].SetTitle("%.2f<%s<%.2f"%(axis.GetBinLowEdge(i),axis.GetTitle(),axis.GetBinUpEdge(i+interval-1)))
         slicing_hists[-1].GetYaxis().SetTitle(hist2D.GetZaxis().GetTitle())
@@ -477,23 +1133,29 @@ def MakeModelVariantPlot(data_hist, mc_hists, color=None, title=None,legend ="TR
     #mnvplotter.DrawDataMCVariations(data_hist,TArray,pot_scale,legend,True,True,False,False,False)
     mnvplotter.DrawDataMCVariations(data_hist,TArray,pot_scale,legend,True,True,False,False)
 
-def MakeDataMCStackedPlot(data_hist, mc_hists, legend = "TR", pot_scale=1, mnvplotter=MNVPLOTTER,canvas=CANVAS):
-    if not mc_hists:
-        raise KeyError("Doesn't make sense to plot stacked histogram without MC")
-    TArray = ROOT.TObjArray()
-    for i in range(len(mc_hists)):
-        if color:
-            mc_hists[i].SetFillColor(color[i])
-        if title:
-            mc_hists[i].SetTitle(title[i])
 
-        if mc_hists[i]:
-            TArray.Add(mc_hists[i])
-    if data_hist is not None:
-        mnvplotter.DrawDataStackedMC(data_hist,TArray,pot_scale,legend,"Data",0,0,1001)
-    #else:
-    elif TArray is not None:
-        mnvplotter.DrawStackedMC(TArray,pot_scale,legend,0,0,1001)
+#============================================================================
+## THIS IS DUPLICATE FUNCTION
+# def MakeDataMCStackedPlot(data_hist, mc_hists, legend = "TR", pot_scale=1, mnvplotter=MNVPLOTTER,canvas=CANVAS):
+#     if not mc_hists:
+#         raise KeyError("Doesn't make sense to plot stacked histogram without MC")
+#     TArray = ROOT.TObjArray()
+#     for i in range(len(mc_hists)):
+#         if color:
+#             mc_hists[i].SetFillColor(color[i])
+#         if title:
+#             mc_hists[i].SetTitle(title[i])
+
+#         if mc_hists[i]:
+#             TArray.Add(mc_hists[i])
+#     if data_hist is not None:
+#         mnvplotter.DrawDataStackedMC(data_hist,TArray,pot_scale,legend,"Data",0,0,1001)
+#     #else:
+#     elif TArray is not None:
+#         mnvplotter.DrawStackedMC(TArray,pot_scale,legend,0,0,1001)
+#============================================================================
+
+
 
 def MakeSignalDecomposePlot(data_hist, mc_hist, mc_hists, title, color, pot_scale = 1.0, mnvplotter=MNVPLOTTER,canvas=CANVAS):
     #if data_hist is not None:
@@ -657,6 +1319,7 @@ def MakeGridPlot(MakingSlice,MakingEachPlot,input_hists,CanvasConfig=lambda canv
     N_plots = len(slices)
     #if N_plots > 1:
     #    N_plots = 9
+    TITLE_SIZE = 0.05  # tune this
     canvas.Divide(*CalMXN(N_plots+int(draw_seperate_legend)))
     for i in range(N_plots):
         canvas.cd(i+1)
@@ -671,9 +1334,9 @@ def MakeGridPlot(MakingSlice,MakingEachPlot,input_hists,CanvasConfig=lambda canv
             #i+=34
         MakingEachPlot(mnvplotter,*slices[i])
         if title:
-            mnvplotter.AddHistoTitle(title)
+            mnvplotter.AddHistoTitle(title, TITLE_SIZE)
         else:
-            mnvplotter.AddHistoTitle(slices[i][0].GetTitle())
+            mnvplotter.AddHistoTitle(slices[i][0].GetTitle(), TITLE_SIZE)
 
         #code.interact(local=locals())
     if draw_seperate_legend:
@@ -686,14 +1349,92 @@ def MakeGridPlot(MakingSlice,MakingEachPlot,input_hists,CanvasConfig=lambda canv
             Tleg.SetX2(0.98)
             Tleg.SetY1(0.08)
             Tleg.SetY2(0.92)
-            Tleg.SetTextSize(2*MNVPLOTTER.legend_text_size);
+            Tleg.SetTextSize(2*MNVPLOTTER.legend_text_size)
             Tleg.Draw()
     if outname:
         mnvplotter.MultiPrint(canvas,outname,"png")
 
 
-def Print(outname,mnvplotter=MNVPLOTTER,canvas=CANVAS):
-    mnvplotter.MultiPrint(canvas,outname)
+# def Print(outname,mnvplotter=MNVPLOTTER,canvas=CANVAS):
+#     mnvplotter.MultiPrint(canvas,outname)
+WORK_IN_PROGRESS = False
+
+PLOT_BEAM_LABEL = ""
+PLOT_DATA_POT = None
+
+
+def SetPlotExposure(playlist, data_pot):
+    global PLOT_BEAM_LABEL, PLOT_DATA_POT
+
+    PLOT_BEAM_LABEL = {
+        "lefhc": "LE FHC",
+        "lerhc": "LE RHC",
+        "le5":   "LE RHC",
+        "le5_p8": "LE RHC",
+    }.get(str(playlist).lower(), str(playlist))
+
+    PLOT_DATA_POT = (
+        float(data_pot) if data_pot is not None else None
+    )
+
+    print(
+        f"Plot exposure: {PLOT_BEAM_LABEL}, "
+        f"data POT = {PLOT_DATA_POT}"
+    )
+
+
+def AddWorkInProgress(mnvplotter=MNVPLOTTER, show_exposure=True):
+    pad = ROOT.gPad
+    if not pad:
+        return
+
+    x = pad.GetLeftMargin()
+
+    # First line: experiment and status.
+    mnvplotter.AddPlotLabel(
+        "MINER#nuA Work In Progress",
+        x, 0.975, 0.040,
+        ROOT.kRed + 1, 112, 12,
+    )
+
+    if not show_exposure:
+        return
+
+    # Second line: beam configuration and data exposure.
+    exposure = PLOT_BEAM_LABEL
+
+    if PLOT_DATA_POT is not None and PLOT_DATA_POT > 0:
+        mantissa, exponent = f"{PLOT_DATA_POT:.2e}".split("e")
+        pot_text = (
+            f"{mantissa} #times 10^{{{int(exponent)}}} POT"
+        )
+        exposure = (
+            f"{exposure}  #bullet  {pot_text}"
+            if exposure else pot_text
+        )
+
+    if exposure:
+        mnvplotter.AddPlotLabel(
+            exposure,
+            x, 0.940, 0.026,
+            ROOT.kBlack, 42, 12,
+        )
+
+def Print(outname, mnvplotter=MNVPLOTTER, canvas=CANVAS):
+    if WORK_IN_PROGRESS:
+        # Grid plots draw their axes inside the first pad.
+        pad = canvas.GetPad(1)
+        if pad:
+            pad.cd()
+        else:
+            canvas.cd()
+
+        AddWorkInProgress(mnvplotter)
+        canvas.Modified()
+        canvas.Update()
+
+    mnvplotter.MultiPrint(canvas, outname)
+
 
 def SetMargin(pad):
     pad.SetRightMargin(0.15)
@@ -703,6 +1444,8 @@ def SetMargin(pad):
     ROOT.TGaxis.SetExponentOffset(0.04,-0.1,"y")
 
 def SetMarginMulti(pad):
+    if not pad:
+        return
     pad.SetRightMargin(0.1)
     pad.SetLeftMargin(0.1)
     pad.SetTopMargin(0.08)
@@ -718,23 +1461,62 @@ def GetTLegend(pad):
             return i
     return None
 
-def MakeDataMCStackedPlot(data_hist, mc_hists, color=None, title=None, legend = "TR", pot_scale=1, mnvplotter=MNVPLOTTER,canvas=CANVAS):
+# def MakeDataMCStackedPlot(data_hist, mc_hists, color=None, title=None, legend = "TR", pot_scale=1, mnvplotter=MNVPLOTTER,canvas=CANVAS):
+#     TArray = ROOT.TObjArray()
+#     for i in range(len(mc_hists)):
+#         if not mc_hists[i] or mc_hists[i].Integral() <= 0:
+#             continue
+#         if color is not None:
+#             mc_hists[i].SetFillColor(color[i])
+#         if title is not None:
+#             mc_hists[i].SetTitle(title[i])
+#         TArray.Add(mc_hists[i])
+#     if data_hist.Integral() > 0:
+#         try:
+#             mnvplotter.DrawDataStackedMC(data_hist,TArray,pot_scale,legend,"Data",0,0,1001)
+#         except:
+#             pass
+#     else:
+#         mnvplotter.DrawStackedMC(TArray,pot_scale,legend,0,0,1001)
+
+
+def MakeDataMCStackedPlot(data_hist, mc_hists, color=None, title=None, legend = "TR", pot_scale=1, raw_counts=None, mnvplotter=MNVPLOTTER,canvas=CANVAS):
+    if not mc_hists:
+        raise KeyError("Doesn't make sense to plot stacked histogram without MC")
+
     TArray = ROOT.TObjArray()
-    for i in range(len(mc_hists)):
-        if not mc_hists[i] or mc_hists[i].Integral() <= 0:
+
+    for i, h in enumerate(mc_hists):
+        if not h:
             continue
-        if color is not None:
-            mc_hists[i].SetFillColor(color[i])
-        if title is not None:
-            mc_hists[i].SetTitle(title[i])
-        TArray.Add(mc_hists[i])
-    if data_hist.Integral() > 0:
+
+        # ---- NEW: skip tiny raw-count components ----
+        if raw_counts is not None:
+            if i >= len(raw_counts) or raw_counts[i] is None or raw_counts[i] < 0.1:
+                continue
+        # --------------------------------------------
+
+        if color is not None and i < len(color):
+            h.SetFillColor(color[i])
+
+        if title is not None and i < len(title):
+            if raw_counts is not None and i < len(raw_counts):
+                h.SetTitle(f"{title[i]} ({raw_counts[i]:.1f})")
+            else:
+                h.SetTitle(f"{title[i]}")
+
+        TArray.Add(h)
+
+    if data_hist is not None and data_hist.Integral() > 0:
         try:
-            mnvplotter.DrawDataStackedMC(data_hist,TArray,pot_scale,legend,"Data",0,0,1001)
-        except:
-            pass
+            mnvplotter.DrawDataStackedMC(
+                data_hist, TArray, pot_scale, legend, "Data", 0, 0, 1001
+            )
+        except Exception as e:
+            print("DrawDataStackedMC failed:", e)
     else:
-        mnvplotter.DrawStackedMC(TArray,pot_scale,legend,0,0,1001)
+        mnvplotter.DrawStackedMC(TArray, pot_scale, legend, 0, 0, 1001)
+
 
 
 def MakeMigrationPlots(hist, output, no_text = False, fix_width = True, mnvplotter= MNVPLOTTER, canvas = CANVAS):
@@ -749,12 +1531,12 @@ def MakeMigrationPlots(hist, output, no_text = False, fix_width = True, mnvplott
     mnvplotter.DrawNormalizedMigrationHistogram(hist,False,False,True,no_text)
     mnvplotter.MultiPrint(canvas,output)
 
-def Make2DPlot(hist,output,mnvplotter= MNVPLOTTER, canvas = CANVAS):
-    if canvas is CANVAS:
-        canvas.Clear()
+# def Make2DPlot(hist,output,mnvplotter= MNVPLOTTER, canvas = CANVAS):
+#     if canvas is CANVAS:
+#         canvas.Clear()
 
-    plotfunction = lambda mnvplotter,mc_hist: mc_hist.DrawCopy("colz")
-    return plotfunction,hists
+#     plotfunction = lambda mnvplotter,mc_hist: mc_hist.DrawCopy("colz")
+#     return plotfunction,hists
 
 def CalChi2(data_hist,mc_hist,pot_scale=1.0):
     chi2 = 0

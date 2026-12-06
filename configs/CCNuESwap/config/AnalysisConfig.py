@@ -21,12 +21,12 @@ import sys
 import pprint
 import re
 
-BLUEARC = "/exp/minerva/data/users/{}/nu_e_swap".format(os.environ["USER"])
+BLUEARC = "/exp/minerva/data/users/{}/nu_e_swapped".format(os.environ["USER"])
 GIRDOUTPUT ="/pnfs/minerva/persistent/"
 
 
 #SIDEBANDS=["dEdX","Excess_High_Inline","Excess_Low_Inline","High_PsiEe_and_dEdX"]
-SIDEBANDS = [""]
+SIDEBANDS=["dEdX"]
 
 class _AnalysisConfig(object):
     Defaults = {

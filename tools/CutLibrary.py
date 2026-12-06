@@ -66,6 +66,81 @@ def CalcApothem(x,y):
     else:
         return x
 
+def CalTheta2Hybrid(x,y):
+    return x*x+y*y
+
+def PassQEBlobSelection(vals):
+    n, z_positions, energies, hits = vals
+
+    selected = [
+        i for i in range(n)
+        if z_positions[i] > 4750.0
+    ]
+
+    if len(selected) <= 1:
+        return True
+
+    total_energy = sum(energies[i] for i in selected)
+    total_hits = sum(hits[i] for i in selected)
+
+    return total_energy >= 10.0 * total_hits
+
+
+def PassMuonCurvature(used_curvature, eqp_qp):
+    # Range-reconstructed muons bypass the curvature requirement.
+    if used_curvature != 1:
+        return True
+
+    # Reject invalid curvature significance.
+    if not math.isfinite(eqp_qp) or eqp_qp == 0:
+        return False
+
+    significance = 1.0 / eqp_qp
+    threshold = CutConfig.MIN_MINOS_CURVE
+    helicity = CutConfig.HELICITY
+
+    if helicity is None:
+        return abs(significance) >= threshold
+
+    if helicity not in (-1, 1):
+        raise ValueError("HELICITY must be -1, +1, or None")
+
+    return significance * helicity >= threshold
+
+
+def DebugHasMINOSMatch(event, nprong):
+    raw = event.GetInt("isMinosMatchTrack")
+    inclusive = raw == 1
+
+    try:
+        direct = event.IsMinosMatchMuon()
+    except Exception as exc:
+        print(
+            "[MINOS METHOD ERROR]",
+            type(exc).__name__,
+            str(exc),
+            "raw =", raw,
+        )
+        raise
+
+    if not hasattr(DebugHasMINOSMatch, "count"):
+        DebugHasMINOSMatch.count = 0
+
+    if DebugHasMINOSMatch.count < 30:
+        print(
+            "[MINOS DEBUG]",
+            "raw =", raw,
+            "inclusive =", inclusive,
+            "direct =", direct,
+        )
+        DebugHasMINOSMatch.count += 1
+
+    return direct
+
+# print("[MINOS DEBUG] CutLibrary loaded from:", __file__)
+# print("[MINOS DEBUG] DebugHasMINOSMatch registered")
+
+
 def FHC_Cut(available_energy,lepton_energy):
     if lepton_energy < 1.00:
         return(0 < available_energy < 2.00)
@@ -151,7 +226,7 @@ def passHybridProtonNodeCut(event, cutval):
     else:
         passes=passPrimaryProtonNodeCut(event)
         if passes:
-            chi2=0;
+            chi2=0
         else:
             chi2=75
     return chi2<cutval
@@ -321,6 +396,12 @@ CUT_CONFIGS = {
         "variable_range": list(range(0,6))
     },
 
+    # "NuEVertexTrackMultiplicity": {
+    #     "value_getter": lambda event: event.VertexTrackMultiplicity,
+    #     "cut_fn": lambda val: val < CutConfig.MIN_VERTEX_TRACK_MULTIPLICITY,
+    #     "variable_range": list(range(0,2))
+    # },
+
     "HasNoNonEMExitingTracks": {
         "cut_fn": REQUIRE_POSITIVE_INT,
         "variable_range": VARIABLE_RANGE_01,
@@ -354,9 +435,47 @@ CUT_CONFIGS = {
         "cut_fn": lambda val: CutConfig.RECO_PT_RANGE[0] <= val < CutConfig.RECO_PT_RANGE[1],
         "variable_range": [0.1*i for i in range(0,21)]
     },
+
+    "Ppar": {
+        "value_getter": lambda event, nprong:
+            event.kin_cal.reco_P_lep
+            * math.cos(event.kin_cal.reco_theta_lep_rad),
+
+        "cut_fn": lambda val:
+            CutConfig.RECO_PPAR_RANGE[0] < val
+            < CutConfig.RECO_PPAR_RANGE[1],
+
+        "variable_range": [0.5 * i for i in range(0, 21)],
+    },
+
     "Etheta": {
         "value_getter": lambda event, nprong: event.kin_cal.reco_E_lep * (event.kin_cal.reco_theta_lep_rad)**2,
+        # "value_getter": lambda event, nprong: event.kin_cal.reco_E_lep * CalTheta2Hybrid(event.kin_cal.reco_thetaX_lep_rad, event.kin_cal.true_thetaY_lep_rad),
         "cut_fn": lambda vals: vals >= CutConfig.Ethetasquared_CUT,
+    },
+    "EthetaSideband": {
+        "value_getter": lambda event, nprong: event.kin_cal.reco_E_lep * (event.kin_cal.reco_theta_lep_rad)**2,
+        "cut_fn": lambda vals: CutConfig.Ethetasquared_SIDEBAND_LOW <= vals <= CutConfig.Ethetasquared_SIDEBAND_HIGH,
+    },
+    "Eavail": {
+        "value_getter": lambda event, nprong: event.kin_cal.reco_visE,
+        "cut_fn": lambda val: CutConfig.visE_RANGE[0] <= val < CutConfig.visE_RANGE[1]
+    },
+    "EavailSideband": {
+        "value_getter": lambda event, nprong: event.kin_cal.reco_visE,
+        "cut_fn": lambda val: val >= CutConfig.visE_RANGE[1]
+    },
+    "LeptonAngle": {
+        "value_getter": lambda event,nprong: event.kin_cal.reco_theta_lep,
+        "cut_fn": lambda val: CutConfig.LEPTON_ANGLE_RANGE[0] <= val < CutConfig.LEPTON_ANGLE_RANGE[1],
+    },
+    "LeptonEnergy": {
+        "value_getter": lambda event,nprong: event.kin_cal.reco_E_lep,
+        "cut_fn": lambda val: val > CutConfig.ELECTRON_ENERGY_CUT
+    },
+    "Q2": {
+        "value_getter": lambda event,nprong: event.kin_cal.reco_q2_cal,
+        "cut_fn": lambda val: val < CutConfig.Q2_CUT
     },
     "OpeningAngle": {
         "value_getter": lambda event, nprong: event.ElectronProtonAngle(),
@@ -417,6 +536,41 @@ CUT_CONFIGS = {
         "value_getter": lambda event, nprong: event.MasterAnaDev_proton_endPointZ,
         "cut_fn": lambda val: val <= CutConfig.RECO_PROTON_END,
     },
+    
+    #"HasNoMichelElectrons": {
+    #"value_getter": lambda event, nprong: (event.michel_digits, event.michel_energy, event.michel_slice_energy),
+    #   "cut_fn": lambda vals: all([not(vals[0][i] < 35 and vals[1][i] < 55 and vals[2][i] < 100 and vals[1][i]/vals[0][i] > 0.8) for i in range(len(vals[0]))])
+    #},#Better way for this?
+
+    "HasNoImprovedMichelElectrons": {
+        "value_getter": lambda event, nprong:
+            event.improved_michel_vertex_type_sz,
+        "cut_fn": lambda val: val == 0,
+    },
+
+    "ExtraTracksAreProtons": {
+        "value_getter": lambda event, nprong: (
+            event.event_extra_track_PID_sz,
+            event.event_extra_track_PID,
+        ),
+        "cut_fn": lambda vals: all(
+            vals[1][i] >= 0.25
+            for i in range(vals[0])
+        ),
+    },
+
+    "PassQEBlobSelection": {
+        "value_getter": lambda event, nprong: (
+            event.nonvtx_iso_blobs_start_position_z_in_prong_sz,
+            event.nonvtx_iso_blobs_start_position_z_in_prong,
+            event.nonvtx_iso_blobs_energy_in_prong,
+            event.nonvtx_iso_blobs_n_hits_in_prong,
+        ),
+        "cut_fn": PassQEBlobSelection,
+    },
+
+
+
     "DeadTime": {
         "value_getter": lambda event, nprong: event.phys_n_dead_discr_pair_upstream_prim_track_proj,
         "cut_fn": lambda val: val >= 0 and val <= 1,
@@ -456,7 +610,24 @@ CUT_CONFIGS = {
         "value_getter": lambda event,nprong: event.IsMinosMatchMuon(),
         "cut_fn": lambda val: val,
         "variable_range": [-1.1,0,1.1]
-    }
+    },
+    # "HasMINOSMatch": {
+    #     "value_getter": DebugHasMINOSMatch,
+    #     "cut_fn": lambda val: val,
+    #     "variable_range": [-1.1, 0, 1.1],
+    # },
+    "IsNeutrino": {
+        "value_getter": lambda event, nprong: event.GetMuonQP(),
+        "cut_fn": lambda val: val < 0,
+    },
+    "MuonCurvature": {
+        "value_getter": lambda event, nprong: (
+            event.GetDouble("MasterAnaDev_minos_used_curvature"),
+            event.GetDouble("MasterAnaDev_minos_trk_eqp_qp"),
+        ),
+        "cut_fn": lambda val: PassMuonCurvature(*val),
+    },
+
 
 }  # CUT_CONFIGS
 

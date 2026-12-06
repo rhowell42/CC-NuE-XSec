@@ -5,6 +5,10 @@ import json
 import ROOT
 import PlotUtils
 import numpy as np
+<<<<<<< HEAD
+=======
+from array import array
+>>>>>>> copied-quinn-main
 
 from itertools import compress
 from config.SystematicsConfig import CONSOLIDATED_ERROR_GROUPS, ERROR_GROUPS_CONFIG
@@ -37,14 +41,31 @@ errorbandDict = { #keys are the errorbands that need to be renamed, values are w
 sample_pdgs = ["numu","nue","anumu","anue"]
 
 class StitchedHistogram:
+<<<<<<< HEAD
     def __init__(self,name,dirty=False):
         self.name = name
         self.dirty = dirty
+=======
+    ME_ELASTIC_JOINT_COVARIANCE_SUPPORTED = True
+
+    def __init__(self,name,dirty=False,*,include_shared_ratio_stats=False):
+        self.name = name
+        self.dirty = dirty
+        self.include_shared_ratio_stats = include_shared_ratio_stats
+>>>>>>> copied-quinn-main
 
         self.keys = ["fhc_elastic","fhc_imd","fhc_numu_selection","fhc_nue_selection","rhc_elastic","rhc_imd","rhc_numu_selection","rhc_nue_selection"]
         self.titles = {"fhc_elastic":"FHC #nu+e","fhc_imd":"FHC IMD","fhc_numu_selection":"FHC CC #nu_{#mu}","fhc_nue_selection":"FHC CC #nu_{e}",
                 "rhc_elastic":"RHC #nu+e","rhc_imd":"RHC IMD","rhc_numu_selection":"RHC CC anti #nu_{#mu}","rhc_nue_selection":"RHC CC anti #nu_{e}"}
 
+<<<<<<< HEAD
+=======
+        self.keys.extend(["fhc_elastic_me", "rhc_elastic_me"])
+        self.titles.update({
+            "fhc_elastic_me": "ME FHC #nu+e",
+            "rhc_elastic_me": "ME RHC #nu+e",
+        })
+>>>>>>> copied-quinn-main
         self.stitchKeys = self.keys.copy()
 
         self.data_hists = OrderedDict()
@@ -76,6 +97,13 @@ class StitchedHistogram:
         self.inv_covariance_sans_flux = None
         self.covariance = None
         self.covariance_sans_flux = None
+<<<<<<< HEAD
+=======
+        self.external_covariances = {}
+        # Per-bin joint statistics from the SR/sideband background solve.
+        # Saved independently of histogram errors so Cov(data_sub, MC) survives I/O.
+        self.joint_stat_inputs = {}
+>>>>>>> copied-quinn-main
 
         self.mc_hist = None
         self.data_hist = None
@@ -97,9 +125,17 @@ class StitchedHistogram:
 
         self.is_processed = False
 
+<<<<<<< HEAD
         self.n_flux_universes = 100
 
         self.use_1000_flux_universes = True
+=======
+        self.n_flux_universes = 1000
+
+        self.hist_config = "HIST_CONFIG.json"
+
+        # self.use_1000_flux_universes = True
+>>>>>>> copied-quinn-main
 
     def __del__(self):
         self.data_hists = {}
@@ -115,6 +151,12 @@ class StitchedHistogram:
         self.data_hist = None
         self.pseudo_hist = None
 
+<<<<<<< HEAD
+=======
+    def SetHistConfig(self, hist_config):
+        self.hist_config = hist_config
+
+>>>>>>> copied-quinn-main
     def SetNFluxUniverses(self,n):
         self.n_flux_universes = n
 
@@ -158,6 +200,7 @@ class StitchedHistogram:
         else:
             self.nueel_flavors[name] = hist.Clone()
 
+<<<<<<< HEAD
     def AddSwappedSample(self,name,hist):
         if name in self.swap_hists.keys():
             print("{} has already been added to swapped sample dictionary. Doing nothing.".format(name))
@@ -169,6 +212,94 @@ class StitchedHistogram:
             #print("{} has scale {}".format(name,scaleIntegral/swapIntegral))
             #hist.Scale(scaleIntegral/swapIntegral)
             self.swap_hists[name] = hist.Clone()
+=======
+    # def AddSwappedSample(self, name, hist):
+    #     if name in self.swap_hists.keys():
+    #         print("{} has already been added to swapped sample dictionary. Doing nothing.".format(name))
+    #         return
+
+    #     beam = name[:3]
+    #     numu_key = beam + "_numu_selection"
+
+    #     if numu_key not in self.numu_hists:
+    #         raise KeyError(
+    #             "Cannot add swapped sample {} before {} exists in self.numu_hists. "
+    #             "Call AddHistograms('{}', ...) before AddSwappedSample('{}', ...)."
+    #             .format(name, numu_key, numu_key, name)
+    #         )
+
+    #     scaleIntegral = self.numu_hists[numu_key].Integral()
+    #     swapIntegral = hist.Integral()
+
+    #     if swapIntegral == 0 or not np.isfinite(swapIntegral):
+    #         raise ValueError(
+    #             "Bad swapped-sample integral for {}: {}".format(name, swapIntegral)
+    #         )
+
+    #     if not np.isfinite(scaleIntegral):
+    #         raise ValueError(
+    #             "Bad numu scale integral for {}: {}".format(numu_key, scaleIntegral)
+    #         )
+
+    #     print("\n===== AddSwappedSample diagnostic =====")
+    #     print("sample                 =", name)
+    #     print("numu reference         =", numu_key)
+    #     print("numu integral          =", scaleIntegral)
+    #     print("raw swap integral      =", swapIntegral)
+    #     print("applied scale          =", scaleIntegral / swapIntegral)
+
+    #     for i in range(1, min(hist.GetNbinsX(), 12) + 1):
+    #         print(
+    #             "bin {:2d}: numu={:12.6g} rawSwap={:12.6g} scaledSwap={:12.6g}".format(
+    #                 i,
+    #                 self.numu_hists[numu_key].GetBinContent(i),
+    #                 hist.GetBinContent(i),
+    #                 hist.GetBinContent(i) * scaleIntegral / swapIntegral,
+    #             )
+    #         )
+
+    #     h = hist.Clone()
+    #     h.Scale(scaleIntegral / swapIntegral)
+    #     self.swap_hists[name] = h
+    def AddSwappedSample(self, name, hist):
+        if name in self.swap_hists:
+            print(
+                "{} has already been added to swapped sample dictionary. "
+                "Doing nothing.".format(name)
+            )
+            return
+
+        swap_integral = hist.Integral()
+
+        if swap_integral == 0 or not np.isfinite(swap_integral):
+            raise ValueError(
+                "Bad swapped-sample integral for {}: {}".format(
+                    name,
+                    swap_integral,
+                )
+            )
+
+        # The swapped sample has already been normalized to the analysis POT
+        # in stitch.py. Preserve that normalization.
+        h = hist.Clone()
+        h.SetDirectory(0)
+
+        self.swap_hists[name] = h
+
+        print("\n===== AddSwappedSample =====")
+        print("sample             =", name)
+        print("stored swap integral =", h.Integral())
+        print("additional scale     = none")
+    # def AddSwappedSample(self,name,hist):
+    #     if name in self.swap_hists.keys():
+    #         print("{} has already been added to swapped sample dictionary. Doing nothing.".format(name))
+    #     else:
+    #         beam = name[:3]
+    #         scaleIntegral = self.numu_hists[beam+"_numu_selection"].Integral()
+    #         swapIntegral = hist.Integral()
+    #         hist.Scale(scaleIntegral/swapIntegral)
+    #         self.swap_hists[name] = hist.Clone()
+>>>>>>> copied-quinn-main
 
     def SetDataHistogram(self,hist):
         self.data_hist = hist.Clone()
@@ -190,6 +321,7 @@ class StitchedHistogram:
             cv = np.array(self.mc_hist)[1:-1]
             self.A = self.mc_flux_universes - np.array([cv for i in range(nhists)])
 
+<<<<<<< HEAD
     def SetCovarianceMatrices(self):
         if type(self.mc_hist) == type(self.data_hist) and type(self.mc_hist) == type(self.pseudo_hist) and type(self.mc_hist) == PlotUtils.MnvH1D:
             h_test = self.data_hist.Clone()
@@ -198,14 +330,445 @@ class StitchedHistogram:
             covariance = TMatrix_to_Numpy(h_test.GetTotalErrorMatrix(True,False,False))[1:-1,1:-1]
             flux_covariance = TMatrix_to_Numpy(h_test.GetSysErrorMatrix("Flux"))[1:-1,1:-1]
             cov_sans_flux = covariance - flux_covariance
+=======
+    def LoadExternalCovariances(self, root_file):
+        """Restore independent LE and joint ME measurement covariance blocks."""
+        self.external_covariances = {}
+        for name in ("fhc_elastic", "rhc_elastic", "me_elastic"):
+            covariance = root_file.Get(name + "_paper_covariance_matrix")
+            if covariance:
+                self.external_covariances[name] = covariance.Clone(
+                    name + "_paper_covariance_matrix_loaded"
+                )
+                print("Loaded external covariance:", name)
+
+    def GetExternalCovarianceSelection(self, sample_name, hist_config=None):
+        """Return stitched indices and corresponding original covariance indices.
+
+        The joint ME matrix is ordered FHC[0:6], RHC[6:12]. In BOTH
+        mode these refer to the *_elastic_me samples, not LE fhc_elastic.
+        Honor the existing minBinCont selection without shifting matrix rows.
+        """
+        hist_config = self.hist_config if hist_config is None else hist_config
+        if sample_name == "me_elastic":
+            suffix = "_me" if "fhc_elastic_me" in self.mc_hists else ""
+            samples = [("fhc_elastic" + suffix, 0), ("rhc_elastic" + suffix, 6)]
+        else:
+            samples = [(sample_name, 0)]
+
+        global_indices, covariance_indices = [], []
+        for name, offset in samples:
+            # Excluded samples have no stitched bins.
+            if name not in self.stitchKeys:
+                continue
+            indices = GetSliceIndices(hist_config, "", [name])
+            hist = self.mc_hists[name]
+            if sample_name == "me_elastic" and hist.GetNbinsX() != 6:
+                raise RuntimeError("Joint ME covariance requires six bins per polarity")
+            kept = [i for i in range(1, hist.GetNbinsX() + 1)
+                    if hist.GetBinContent(i) > minBinCont]
+            if len(indices) != len(kept):
+                raise RuntimeError(
+                    "External covariance mapping mismatch for {}: {} indices, {} bins".format(
+                        name, len(indices), len(kept)
+                    )
+                )
+            global_indices.extend(indices)
+            covariance_indices.extend(offset + i - 1 for i in kept)
+        return global_indices, covariance_indices
+
+    def GetExternalCovarianceBinIndices(self, sample_name, hist_config=None):
+        return self.GetExternalCovarianceSelection(sample_name, hist_config)[0]
+
+    def ApplyExternalCovariances(self, covariance, label="covariance"):
+        """
+        Replace selected blocks of the stitched covariance matrix with
+        externally supplied covariance matrices.
+
+        Important: this REPLACES the existing block, not adds to it,
+        to avoid double-counting the paper uncertainties.
+        """
+        cov_out = np.array(covariance, copy=True)
+
+        for sample_name, root_cov in self.external_covariances.items():
+            inds, original_bins = self.GetExternalCovarianceSelection(sample_name)
+
+            if len(inds) == 0:
+                print("WARNING: no stitched bins found for external covariance sample:", sample_name)
+                continue
+
+            ext_cov = TMatrix_to_Numpy(root_cov)
+            ext_cov = ext_cov[np.ix_(original_bins, original_bins)]
+
+            if ext_cov.shape[0] != len(inds) or ext_cov.shape[1] != len(inds):
+                raise RuntimeError(
+                    "External covariance shape {} does not match stitched bins {} for sample {}".format(
+                        ext_cov.shape, len(inds), sample_name
+                    )
+                )
+
+            print("\nApplying external covariance to", label)
+            print("  sample      =", sample_name)
+            print("  global bins =", [i + 1 for i in inds])
+            print("  shape       =", ext_cov.shape)
+
+            for a, ia in enumerate(inds):
+                for b, ib in enumerate(inds):
+                    cov_out[ia, ib] = ext_cov[a, b]
+
+            print("  external covariance block:")
+            print(ext_cov)
+
+        return cov_out
+
+    def ApplyExternalCovarianceErrorsToHist(self, hist, fractional=False):
+        """
+        For plotting only.
+
+        Overwrite the displayed bin errors for bins covered by external
+        covariance matrices using sqrt(diag(cov)).
+
+        If fractional=True, set bin errors to sqrt(cov_ii)/CV_i and
+        bin contents to 1, suitable for Data/MC ratio error bands.
+        """
+        h_out = hist.Clone(hist.GetName() + "_external_cov_errors")
+        h_out.SetDirectory(0)
+
+        for sample_name, root_cov in self.external_covariances.items():
+            inds, original_bins = self.GetExternalCovarianceSelection(sample_name)
+            if len(inds) == 0:
+                continue
+
+            cov = TMatrix_to_Numpy(root_cov)
+            cov = cov[np.ix_(original_bins, original_bins)]
+
+            if cov.shape[0] != len(inds):
+                raise RuntimeError(
+                    "External covariance shape {} does not match {} bins for {}".format(
+                        cov.shape, len(inds), sample_name
+                    )
+                )
+
+            for a, idx0 in enumerate(inds):
+                # numpy idx0 is zero-based, ROOT bin is one-based
+                ibin = idx0 + 1
+                sigma = np.sqrt(max(cov[a, a], 0.0))
+
+                if fractional:
+                    cv = self.mc_hist.GetBinContent(ibin)
+                    frac = sigma / cv if cv != 0 else 0.0
+                    h_out.SetBinContent(ibin, 1.0)
+                    h_out.SetBinError(ibin, frac)
+                else:
+                    h_out.SetBinError(ibin, sigma)
+
+        return h_out
+
+
+    def AddJointStatistics(self, sample, inputs):
+        """Register per-bin (data_sub, signal_MC) statistics, in events^2.
+
+        These are linearized diagnostics from independent per-bin SR/SB solves;
+        they do not describe non-Gaussian tails or an unprovided inter-bin fit.
+        """
+        if sample not in self.mc_hists or sample not in self.data_hists:
+            raise ValueError("Joint statistics require source histograms for " + sample)
+        data, mc = self.data_hists[sample], self.mc_hists[sample]
+        n = mc.GetNbinsX()
+        clean = copy.deepcopy(inputs)
+        edges = np.asarray(clean["edges"], dtype=float)
+        expected = np.array([mc.GetBinLowEdge(i) for i in range(1, n + 2)])
+        data_edges = np.array([data.GetBinLowEdge(i) for i in range(1, n + 2)])
+        if (edges.shape != (n + 1,) or data.GetNbinsX() != n
+                or not np.allclose(edges, expected, rtol=0, atol=1e-9)
+                or not np.allclose(edges, data_edges, rtol=0, atol=1e-9)):
+            raise ValueError("Joint-stat bin edges do not match " + sample)
+        for key in ("var_data", "var_mc", "cov_data_mc", "var_residual"):
+            arr = np.asarray(clean[key], dtype=float)
+            if arr.shape != (n,) or not np.all(np.isfinite(arr)):
+                raise ValueError("Invalid joint-stat " + key + " for " + sample)
+            if key != "cov_data_mc" and np.any(arr < 0):
+                raise ValueError("Negative joint-stat variance for " + sample)
+            clean[key] = arr.tolist()
+        vd, vm, cross, residual = (
+            np.asarray(clean[key]) for key in
+            ("var_data", "var_mc", "cov_data_mc", "var_residual")
+        )
+        if not np.allclose(residual, vd + vm - 2 * cross, rtol=1e-7, atol=1e-8):
+            raise ValueError("Joint-stat residual identity failed for " + sample)
+        if np.any(cross**2 > vd * vm + 1e-7 * np.maximum(1., vd * vm)):
+            raise ValueError("Non-positive-semidefinite joint statistics for " + sample)
+        for hist, variance in ((data, vd), (mc, vm)):
+            errors2 = np.array([hist.GetBinError(i)**2 for i in range(1, n + 1)])
+            if not np.allclose(errors2, variance, rtol=1e-7, atol=1e-8):
+                raise ValueError("Histogram marginal errors disagree with joint statistics: " + sample)
+        clean["edges"] = edges.tolist()
+        self.joint_stat_inputs[sample] = clean
+
+    def WriteJointStatistics(self):
+        payload = {"version": 1, "samples": self.joint_stat_inputs}
+        ROOT.TObjString(json.dumps(payload, allow_nan=False)).Write(
+            "joint_stat_inputs_json", ROOT.TObject.kOverwrite
+        )
+
+    def LoadJointStatistics(self, root_file):
+        self.joint_stat_inputs = {}
+        obj = root_file.Get("joint_stat_inputs_json")
+        if not obj:
+            print("WARNING: legacy stitched file has no joint data/MC statistical inputs; "
+                  "electron data-prediction covariance is not available.")
+            return
+        payload = json.loads(str(obj.GetString().Data()))
+        if payload.get("version") != 1 or not isinstance(payload.get("samples"), dict):
+            raise ValueError("Unsupported joint-stat metadata")
+        for sample, inputs in payload["samples"].items():
+            self.AddJointStatistics(sample, inputs)
+        print("Loaded joint statistical inputs:", sorted(self.joint_stat_inputs))
+
+    def StatisticalResidualCovariance(self):
+        """Propagate source statistics into the stitched residual with one Jacobian.
+
+        Includes electron Cov(D_sub, M), ratio denominator derivatives, and the
+        covariance of a ratio with a separately retained numerator (or denominator).
+        Applied at the nominal CV, consistently with the fixed fit covariance.
+        """
+        size = self.mc_hist.GetNbinsX()
+        derivatives, variances = {}, {}
+        sample_bins = {}
+        for sample in self.mc_hists:
+            indices = GetSliceIndices(self.hist_config, "", [sample])
+            if not indices:
+                continue
+            local = self.mc_hists[sample]
+            kept = [i for i in range(1, local.GetNbinsX() + 1)
+                    if local.GetBinContent(i) > minBinCont]
+            if len(indices) != len(kept):
+                raise ValueError("Cannot map statistical bins for " + sample)
+            sample_bins[sample] = dict(zip(kept, indices))
+
+        def add_source(side, sample, local_bin, row, derivative):
+            hist = (self.data_hists if side == "data" else self.mc_hists)[sample]
+            key = (side, sample, local_bin)
+            if key not in derivatives:
+                derivatives[key] = np.zeros(size)
+                variance = float(hist.GetBinError(local_bin)**2)
+                if not np.isfinite(variance) or variance < 0:
+                    raise ValueError("Invalid marginal statistical variance: " + str(key))
+                variances[key] = variance
+            derivatives[key][row] += derivative
+
+        for sample, mapping in sample_bins.items():
+            if sample in ("fhc_ratio", "rhc_ratio"):
+                beam = sample[:3]
+                numerator, denominator = beam + "_numu_selection", beam + "_nue_selection"
+                if numerator not in self.mc_hists or denominator not in self.mc_hists:
+                    raise ValueError("Missing source histograms for " + sample)
+                for i, row in mapping.items():
+                    for side, sign, hists, stitched in (
+                        ("data", 1., self.data_hists, self.data_hist),
+                        ("mc", -1., self.mc_hists, self.mc_hist),
+                    ):
+                        hn, hd, hr = hists[numerator], hists[denominator], hists[sample]
+                        for source in (hn, hd):
+                            if (source.GetNbinsX() != hr.GetNbinsX()
+                                    or not np.allclose(
+                                        [source.GetBinLowEdge(i), source.GetBinLowEdge(i + 1)],
+                                        [hr.GetBinLowEdge(i), hr.GetBinLowEdge(i + 1)],
+                                        rtol=0, atol=1e-9)):
+                                raise ValueError("Ratio source binning differs for " + sample)
+                        n, d = hn.GetBinContent(i), hd.GetBinContent(i)
+                        if d == 0 or not np.isfinite(n) or not np.isfinite(d):
+                            raise ValueError("Invalid ratio source in " + sample)
+                        if not np.allclose(
+                            [hr.GetBinContent(i), stitched.GetBinContent(row + 1)],
+                            n / d, rtol=1e-8, atol=1e-10
+                        ):
+                            raise ValueError("Ratio CV/source mismatch for " + sample)
+                        add_source(side, numerator, i, row, sign / d)
+                        add_source(side, denominator, i, row, -sign * n / d**2)
+            else:
+                for i, row in mapping.items():
+                    for side, sign, hists, stitched in (
+                        ("data", 1., self.data_hists, self.data_hist),
+                        ("mc", -1., self.mc_hists, self.mc_hist),
+                    ):
+                        if not np.isclose(hists[sample].GetBinContent(i),
+                                          stitched.GetBinContent(row + 1),
+                                          rtol=1e-8, atol=1e-10):
+                            raise ValueError("Stitched statistical source mismatch for " + sample)
+                        add_source(side, sample, i, row, sign)
+
+        covered = np.zeros(size, dtype=bool)
+        covariance = np.zeros((size, size))
+        for key, derivative in derivatives.items():
+            covariance += variances[key] * np.outer(derivative, derivative)
+            covered |= derivative != 0
+        if not np.all(covered):
+            raise ValueError("Some stitched bins have no statistical source mapping")
+        for sample, inputs in self.joint_stat_inputs.items():
+            for i, cross in enumerate(inputs["cov_data_mc"], start=1):
+                jd = derivatives.get(("data", sample, i))
+                jm = derivatives.get(("mc", sample, i))
+                if jd is not None and jm is not None:
+                    covariance += cross * (np.outer(jd, jm) + np.outer(jm, jd))
+        return covariance
+
+    def SharedRatioStatCorrection(self):
+        """Missing statistical cross terms for a ratio and its reused numerator.
+
+        The ratio variance is already propagated by Divide. At the fixed CV,
+        d(N/D)/dN = 1/D = R/N, with numerator and denominator counting
+        statistics treated as independent.
+        """
+        size = self.mc_hist.GetNbinsX()
+        correction = np.zeros((size, size))
+        for beam in ("fhc", "rhc"):
+            ratio = beam + "_ratio"
+            muon = beam + "_numu_selection"
+            if ratio not in self.mc_hists or muon not in self.mc_hists:
+                continue
+            pairs = []
+            for name in (ratio, muon):
+                local = self.mc_hists[name]
+                kept = [i for i in range(1, local.GetNbinsX() + 1)
+                        if local.GetBinContent(i) > minBinCont]
+                global_bins = GetSliceIndices(self.hist_config, "", [name])
+                if not global_bins:
+                    pairs.append({})
+                    continue
+                if len(global_bins) != len(kept):
+                    raise ValueError(f"Cannot match stitched and local bins for {name}")
+                pairs.append(dict(zip(kept, global_bins)))
+            rmap, nmap = pairs
+            shared = sorted(rmap.keys() & nmap.keys())
+            if not shared:
+                continue
+            for stitched, local_hists in ((self.data_hist, self.data_hists),
+                                          (self.mc_hist, self.mc_hists)):
+                stat = stitched.GetStatErrorMatrix()
+                hr, hn = local_hists[ratio], local_hists[muon]
+                for i in shared:
+                    if not np.allclose([hr.GetBinLowEdge(i), hr.GetBinLowEdge(i + 1)],
+                                       [hn.GetBinLowEdge(i), hn.GetBinLowEdge(i + 1)],
+                                       rtol=0, atol=1e-9):
+                        raise ValueError(f"Shared numerator bin edges differ for {beam} bin {i}")
+                    a, b = rmap[i], nmap[i]
+                    r, n = hr.GetBinContent(i), hn.GetBinContent(i)
+                    if not np.allclose([r, n], [stitched.GetBinContent(a + 1),
+                                               stitched.GetBinContent(b + 1)], rtol=1e-8, atol=1e-10):
+                        raise ValueError(f"Shared numerator does not match stitched {beam} bin {i}")
+                    variance = float(stat(b + 1, b + 1))
+                    if variance == 0:
+                        continue
+                    if n == 0 or r == 0:
+                        raise ValueError(f"Undefined ratio derivative for {beam} bin {i}")
+                    expected = variance * r / n
+                    stored = float(stat(a + 1, b + 1))
+                    if np.isclose(stored, expected, rtol=1e-8, atol=1e-10):
+                        continue
+                    if not np.isclose(stored, 0, rtol=0, atol=1e-10):
+                        raise ValueError(f"Unexpected existing ratio statistical covariance for {beam} bin {i}")
+                    correction[a, b] += expected
+                    correction[b, a] += expected
+        return correction
+
+    def SetCovarianceMatrices(self):
+        if (
+            type(self.mc_hist) == type(self.data_hist)
+            and type(self.mc_hist) == type(self.pseudo_hist)
+            and type(self.mc_hist) == PlotUtils.MnvH1D
+        ):
+            h_test = self.data_hist.Clone()
+            h_test.Add(self.mc_hist, -1)
+
+            # Full covariance from all error bands before any external replacement.
+            covariance_raw = TMatrix_to_Numpy(
+                h_test.GetTotalErrorMatrix(True, False, False)
+            )[1:-1, 1:-1]
+
+            # Global flux covariance, including:
+            #   elastic-elastic
+            #   elastic-other
+            #   other-elastic
+            #   other-other
+            flux_covariance = TMatrix_to_Numpy(
+                h_test.GetSysErrorMatrix("Flux")
+            )[1:-1, 1:-1]
+
+            # Remove the internally generated flux covariance.
+            cov_sans_flux = covariance_raw - flux_covariance
+            if self.joint_stat_inputs:
+                # ROOT's D-M Add assumes independent marginal statistics. Replace
+                # only that statistical component; keep every systematic band.
+                independent_stat = TMatrix_to_Numpy(
+                    h_test.GetStatErrorMatrix()
+                )[1:-1, 1:-1]
+                joint_stat = self.StatisticalResidualCovariance()
+                cov_sans_flux += joint_stat - independent_stat
+                print("Applied joint residual statistics (including ratio Jacobians):",
+                      sorted(self.joint_stat_inputs))
+            elif self.include_shared_ratio_stats:
+                correction = self.SharedRatioStatCorrection()
+                cov_sans_flux += correction
+                if np.any(correction):
+                    print("Restored shared numerator statistics for {} ratio/muon bin pairs.".format(
+                        np.count_nonzero(np.triu(correction, k=1))
+                    ))
+
+            # -------------------------------------------------
+            # External covariance treatment
+            # -------------------------------------------------
+            #
+            # The published nu+e covariance is NON-FLUX covariance.
+            #
+            # Replace the corresponding block only in cov_sans_flux.
+            # Do NOT replace the block in the full covariance, because
+            # doing so would erase the elastic-elastic P8 flux covariance.
+            #
+            cov_sans_flux = self.ApplyExternalCovariances(
+                cov_sans_flux,
+                label="sans-flux covariance",
+            )
+
+            # Reconstruct the full covariance:
+            #
+            #   V_full = V_nonflux(corrected) + V_flux(global)
+            #
+            # This preserves the complete P8 flux covariance, including
+            # correlations between nu+e and the other samples.
+            covariance = cov_sans_flux + flux_covariance
+
+            # -------------------------------------------------
+            # Consistency diagnostic
+            # -------------------------------------------------
+            residual = covariance - cov_sans_flux - flux_covariance
+
+            if np.max(np.abs(residual)) > 1e-8:
+                raise RuntimeError(
+                    "Covariance decomposition failed: "
+                    "max |full - sansFlux - flux| = {}".format(
+                        np.max(np.abs(residual))
+                    )
+                )
+>>>>>>> copied-quinn-main
 
             self.covariance = covariance
             self.covariance_sans_flux = cov_sans_flux
 
             self.inv_covariance = np.linalg.inv(covariance)
             self.inv_covariance_sans_flux = np.linalg.inv(cov_sans_flux)
+<<<<<<< HEAD
         else:
             raise ValueError("MC and Data histograms must be defined before setting inv_covariance matrix")
+=======
+
+        else:
+            raise ValueError(
+                "MC and Data histograms must be defined before "
+                "setting inv_covariance matrix"
+            )
+
+>>>>>>> copied-quinn-main
 
     def GetInverseCovarianceMatrix(self,sansFlux=False):
         if sansFlux:
@@ -362,6 +925,7 @@ class StitchedHistogram:
             if self.keys != list(self.numu_hists.keys()):
                 raise ValueError("MC dictionary incompatable with numu hists")
 
+<<<<<<< HEAD
     def MakeRatio(self,beam):
         beam = beam.lower()
         numuname = beam+"_numu_selection"
@@ -381,6 +945,98 @@ class StitchedHistogram:
                         nue=self.nue_templates[beam+"_nue_selection"].Clone(),
                         swap=self.swap_templates[beam+"_nue_selection"].Clone())
                 self.titles['{}_ratio'.format(beam)] = "%s CC #nu_{#mu}/#nu_{e} Ratio" % (beam.upper())
+=======
+    def CheckRatioFluxUniverses(self, beam, ratio_hist, numu_hist, nue_hist, bins_to_check=[1, 9, 10], universes_to_check=[0, 1, 2, 10]):
+        print("\n===== CHECK RATIO FLUX UNIVERSES: {} =====".format(beam))
+
+        if not ratio_hist.HasVertErrorBand("Flux"):
+            print("ratio_hist has no Flux band")
+            return
+        if not numu_hist.HasVertErrorBand("Flux"):
+            print("numu_hist has no Flux band")
+            return
+        if not nue_hist.HasVertErrorBand("Flux"):
+            print("nue_hist has no Flux band")
+            return
+
+        ratio_band = ratio_hist.GetVertErrorBand("Flux")
+        numu_band = numu_hist.GetVertErrorBand("Flux")
+        nue_band = nue_hist.GetVertErrorBand("Flux")
+
+        print("NHists ratio =", ratio_band.GetNHists())
+        print("NHists numu  =", numu_band.GetNHists())
+        print("NHists nue   =", nue_band.GetNHists())
+
+        for b in bins_to_check:
+            cv_ratio_hist = ratio_hist.GetBinContent(b)
+            cv_numu = numu_hist.GetBinContent(b)
+            cv_nue = nue_hist.GetBinContent(b)
+            cv_ratio_manual = cv_numu / cv_nue if cv_nue != 0 else 0.0
+
+            print("\nBin", b)
+            print("  CV ratio hist   =", cv_ratio_hist)
+            print("  CV numu/nue     =", cv_ratio_manual)
+            print("  CV diff         =", cv_ratio_hist - cv_ratio_manual)
+
+            for u in universes_to_check:
+                if u >= ratio_band.GetNHists():
+                    continue
+
+                ru = ratio_band.GetHist(u).GetBinContent(b)
+                mu = numu_band.GetHist(u).GetBinContent(b)
+                eu = nue_band.GetHist(u).GetBinContent(b)
+                manual = mu / eu if eu != 0 else 0.0
+
+                print(
+                    "  univ {:3d}: ratio_hist={:12.6g}  manual={:12.6g}  diff={:12.6g}  A={:12.6g}".format(
+                        u,
+                        ru,
+                        manual,
+                        ru - manual,
+                        ru - cv_ratio_hist
+                    )
+                )
+
+    def MakeRatio(self, beam):
+        beam = beam.lower()
+        numuname = beam + "_numu_selection"
+        elecname = beam + "_nue_selection"
+
+        if numuname in self.keys and elecname in self.keys:
+            mc_clone = self.mc_hists[numuname].Clone()
+            mc_clone.Divide(mc_clone, self.mc_hists[elecname])
+
+            data_clone = self.data_hists[numuname].Clone()
+            data_clone.Divide(data_clone, self.data_hists[elecname])
+
+            self.CheckRatioFluxUniverses(
+                beam,
+                mc_clone,
+                self.mc_hists[numuname],
+                self.mc_hists[elecname],
+                bins_to_check=[1, 9, 10],
+                universes_to_check=[0, 1, 2, 10]
+            )
+
+            self.AddHistograms("{}_ratio".format(beam), mc_clone, data_clone)
+
+            if beam + "_numu_selection" in self.numu_templates:
+                self.AddTemplates(
+                    "{}_ratio".format(beam),
+                    numu=self.numu_templates[beam + "_numu_selection"].Clone(),
+                    nue=self.nue_templates[beam + "_nue_selection"].Clone(),
+                    swap=self.swap_templates[beam + "_nue_selection"].Clone()
+                )
+
+                self.titles["{}_ratio".format(beam)] = "%s CC #nu_{#mu}/#nu_{e} Ratio" % (
+                    beam.upper()
+                )
+
+        else:
+            print("WARNING: cannot make {} ratio.".format(beam))
+            print("  missing numu sample?", numuname not in self.keys)
+            print("  missing nue sample? ", elecname not in self.keys)
+>>>>>>> copied-quinn-main
 
         self.CleanErrorBands()
 
@@ -422,6 +1078,7 @@ class StitchedHistogram:
                 if errname in self.swap_hists[h].GetVertErrorBandNames():
                     self.swap_hists[h].PopVertErrorBand(errname)
 
+<<<<<<< HEAD
         if "fhc_elastic" in self.keys and "rhc_elastic" in self.keys:
             for i in range(self.data_hists["fhc_elastic"].GetNbinsX()+1):
                 h_temp = self.data_hists['rhc_elastic']
@@ -432,6 +1089,33 @@ class StitchedHistogram:
                 h_fix = self.data_hists['fhc_elastic']
                 h_fix.GetVertErrorBand("ElectronScale").GetHist(0).SetBinContent(i,h_fix.GetBinContent(i) * ratio1)
                 h_fix.GetVertErrorBand("ElectronScale").GetHist(1).SetBinContent(i,h_fix.GetBinContent(i) * ratio2)
+=======
+        # Share ElectronScale variations only within the same era, and only
+        # when those data bands exist. Published measurement histograms carry
+        # their uncertainties through external covariance matrices instead.
+        for fhc_name, rhc_name in (
+            ("fhc_elastic", "rhc_elastic"),
+            ("fhc_elastic_me", "rhc_elastic_me"),
+        ):
+            if fhc_name not in self.keys or rhc_name not in self.keys:
+                continue
+            h_fix, h_temp = self.data_hists[fhc_name], self.data_hists[rhc_name]
+            if any("ElectronScale" not in [str(x) for x in h.GetVertErrorBandNames()]
+                   for h in (h_fix, h_temp)):
+                continue
+            source = h_temp.GetVertErrorBand("ElectronScale")
+            target = h_fix.GetVertErrorBand("ElectronScale")
+            if (source.GetNHists() != target.GetNHists()
+                    or h_fix.GetNbinsX() != h_temp.GetNbinsX()):
+                raise RuntimeError("Incompatible elastic ElectronScale bands")
+            for i in range(h_fix.GetNbinsX() + 2):
+                denominator = h_temp.GetBinContent(i) or 1.0
+                for universe in range(source.GetNHists()):
+                    ratio = source.GetHist(universe).GetBinContent(i) / denominator
+                    target.GetHist(universe).SetBinContent(
+                        i, h_fix.GetBinContent(i) * ratio
+                    )
+>>>>>>> copied-quinn-main
 
     def SeparateBeamAngle(self):
         def separate(hist):
@@ -497,6 +1181,7 @@ class StitchedHistogram:
         return(n_bins_new)
 
 
+<<<<<<< HEAD
     def Stitch(self):
         for sample in self.keys:
             beam = sample[:3]
@@ -512,6 +1197,69 @@ class StitchedHistogram:
                     ratio = self.swap_hists[sample].Integral()/self.swap_hists[rhc_sample].Integral()
                     print("{} fhc/rhc swap flavor mc integral ratio = {}".format(sample[4:],ratio))
 
+=======
+
+
+    def GetCommonLEBinEdges(self):
+        reference = None
+        reference_name = None
+
+        template_groups = [
+            ("nue", self.nue_templates),
+            ("numu", self.numu_templates),
+            ("swap", self.swap_templates),
+        ]
+
+        for component_name, template_dict in template_groups:
+            for sample_name, template in template_dict.items():
+                if template is None:
+                    continue
+
+                # Unstitched templates use:
+                # x = L/E
+                # y = reconstructed bin.
+                xaxis = template.GetXaxis()
+                nbins = template.GetNbinsX()
+
+                edges = [
+                    float(xaxis.GetBinLowEdge(i))
+                    for i in range(1, nbins + 1)
+                ]
+                edges.append(float(xaxis.GetBinUpEdge(nbins)))
+
+                edges = np.asarray(edges, dtype=float)
+
+                if reference is None:
+                    reference = edges
+                    reference_name = "{}:{}".format(
+                        component_name,
+                        sample_name,
+                    )
+                    continue
+
+                if len(edges) != len(reference) or not np.allclose(
+                    edges,
+                    reference,
+                    rtol=0.0,
+                    atol=1e-12,
+                ):
+                    raise RuntimeError(
+                        "Inconsistent L/E template axes: {} differs from {}".format(
+                            "{}:{}".format(component_name, sample_name),
+                            reference_name,
+                        )
+                    )
+
+        if reference is None:
+            raise RuntimeError("No L/E templates were found")
+
+        return reference
+
+
+
+
+    def Stitch(self):
+>>>>>>> copied-quinn-main
         # ----- Create empty ROOT histograms to fill with stitched content ----- #
         n_bins_new = self.TranslateBins()
 
@@ -527,9 +1275,49 @@ class StitchedHistogram:
         self.elastic_id = ROOT.TH1D(self.name+"_nueelID",self.name+"_nueelID",n_bins_new,0,n_bins_new)
         self.ratio_id = ROOT.TH1D(self.name+"_ratioID",self.name+"_ratioID",n_bins_new,0,n_bins_new)
 
+<<<<<<< HEAD
         self.nue_template  = ROOT.TH2D(self.name+"_nue_template",self.name+"_nue_template",n_bins_new,0,n_bins_new,34,0,0.495)
         self.numu_template  = ROOT.TH2D(self.name+"_numu_template",self.name+"_numu_template",n_bins_new,0,n_bins_new,34,0,0.495)
         self.swap_template  = ROOT.TH2D(self.name+"_swap_template",self.name+"_swap_template",n_bins_new,0,n_bins_new,34,0,0.495)
+=======
+        # self.nue_template  = ROOT.TH2D(self.name+"_nue_template",self.name+"_nue_template",n_bins_new,0,n_bins_new,34,0,0.495)
+        # self.numu_template  = ROOT.TH2D(self.name+"_numu_template",self.name+"_numu_template",n_bins_new,0,n_bins_new,34,0,0.495)
+        # self.swap_template  = ROOT.TH2D(self.name+"_swap_template",self.name+"_swap_template",n_bins_new,0,n_bins_new,34,0,0.495)
+        le_edges = self.GetCommonLEBinEdges()
+        le_edges_root = array("d", le_edges.tolist())
+        n_le_bins = len(le_edges) - 1
+
+        self.nue_template = ROOT.TH2D(
+            self.name + "_nue_template",
+            self.name + "_nue_template",
+            n_bins_new,
+            0,
+            n_bins_new,
+            n_le_bins,
+            le_edges_root,
+        )
+
+        self.numu_template = ROOT.TH2D(
+            self.name + "_numu_template",
+            self.name + "_numu_template",
+            n_bins_new,
+            0,
+            n_bins_new,
+            n_le_bins,
+            le_edges_root,
+        )
+
+        self.swap_template = ROOT.TH2D(
+            self.name + "_swap_template",
+            self.name + "_swap_template",
+            n_bins_new,
+            0,
+            n_bins_new,
+            n_le_bins,
+            le_edges_root,
+        )
+
+>>>>>>> copied-quinn-main
 
         # ----- Combine samples to one histogram ----- #
         print("Filling CV content in stitched histogram...")
@@ -592,8 +1380,15 @@ class StitchedHistogram:
         self.SetAMatrix()
 
         self.SetPlottingStyle()
+<<<<<<< HEAD
         if AnalysisConfig.debug:
             self.DebugPlots()
+=======
+        if getattr(AnalysisConfig, "debug", False):
+            self.DebugPlots()
+        # if AnalysisConfig.debug:
+        #     self.DebugPlots()
+>>>>>>> copied-quinn-main
 
     def Write(self,filename):
         print("Writing histograms to {}...".format(filename))
@@ -636,6 +1431,7 @@ class StitchedHistogram:
             self.numu_templates[h].Write()
             self.swap_templates[h].Write()
 
+<<<<<<< HEAD
         f.Close()
 
     def Load(self,filename):
@@ -691,10 +1487,245 @@ class StitchedHistogram:
         f.Close()
 
         for h1 in self.nue_hists:
+=======
+        for name, cov in self.external_covariances.items():
+            cov.Write("{}_paper_covariance_matrix".format(name), ROOT.TObject.kOverwrite)
+
+        self.WriteJointStatistics()
+
+        f.Close()
+
+    # def Load(self,filename):
+    #     f = ROOT.TFile.Open(filename)
+
+    #     name = "sample"
+
+    #     hist = f.Get(name+"_mc")
+    #     self.SetMCHistogram(hist)
+
+    #     hist = f.Get(name+"_data")
+    #     self.SetDataHistogram(hist)
+
+    #     self.pseudo_hist = f.Get(name+"_pseudo")
+        
+    #     self.nue_hist = f.Get(name+"_nue")
+    #     self.numu_hist = f.Get(name+"_numu")
+    #     self.swap_hist = f.Get(name+"_swap")
+
+    #     self.beam_id = f.Get(name+"_beamID")
+    #     self.elastic_id = f.Get(name+"_nueelID")
+    #     self.ratio_id = f.Get(name+"_ratioID")
+
+    #     self.nue_template   = f.Get(name+"_nue_template")
+    #     self.numu_template  = f.Get(name+"_numu_template")
+    #     self.swap_template  = f.Get(name+"_swap_template")
+
+    #     for h in self.keys:
+    #         self.data_hists[h] = f.Get("data_"+h)
+    #         self.mc_hists[h] = f.Get("mc_"+h)
+    #         if type(self.data_hists[h]) != PlotUtils.MnvH1D:
+    #             del self.data_hists[h]
+    #             del self.mc_hists[h]
+
+    #         self.nue_hists[h] = f.Get("nue_"+h)
+    #         self.numu_hists[h] = f.Get("numu_"+h)
+    #         self.swap_hists[h] = f.Get("swap_"+h)
+    #         self.nue_templates[h] = f.Get("nue_temp_"+h)
+    #         self.numu_templates[h] = f.Get("numu_temp_"+h)
+    #         self.swap_templates[h] = f.Get("swap_temp_"+h)
+
+    #     test_hist = f.Get("mc_fhc_ratio")
+    #     if type(test_hist) == PlotUtils.MnvH1D:
+    #         self.mc_hists["fhc_ratio"] = test_hist
+    #         self.mc_hists["rhc_ratio"] = f.Get("mc_rhc_ratio")
+    #         self.data_hists["fhc_ratio"] = f.Get("data_fhc_ratio")
+    #         self.data_hists["rhc_ratio"] = f.Get("data_rhc_ratio")
+    #         self.keys.extend(["fhc_ratio","rhc_ratio"])
+    #         self.stitchKeys = self.keys.copy()
+    #         self.titles["fhc_ratio"] = "FHC Ratio"
+    #         self.titles["rhc_ratio"] = "RHC Ratio"
+
+    #     f.Close()
+
+    #     for h1 in self.nue_hists:
+    #         self.nue_hists[h1].AddMissingErrorBandsAndFillWithCV(self.mc_hist)
+    #         self.numu_hists[h1].AddMissingErrorBandsAndFillWithCV(self.mc_hist)
+    #         self.swap_hists[h1].AddMissingErrorBandsAndFillWithCV(self.mc_hist)
+    #         self.data_hists[h1].AddMissingErrorBandsAndFillWithCV(self.mc_hist)
+    #         self.nue_hists[h1].AddMissingErrorBandsAndFillWithCV(self.data_hist)
+    #         self.numu_hists[h1].AddMissingErrorBandsAndFillWithCV(self.data_hist)
+    #         self.swap_hists[h1].AddMissingErrorBandsAndFillWithCV(self.data_hist)
+    #         self.data_hists[h1].AddMissingErrorBandsAndFillWithCV(self.data_hist)
+
+    #     self.SetCovarianceMatrices()
+    def Load(self, filename):
+        f = ROOT.TFile.Open(filename)
+
+        if not f or f.IsZombie():
+            raise RuntimeError("Could not open stitched file: {}".format(filename))
+
+        name = "sample"
+
+        hist = f.Get(name + "_mc")
+        if not hist or type(hist) != PlotUtils.MnvH1D:
+            raise RuntimeError("Could not load {}_mc as MnvH1D".format(name))
+        self.SetMCHistogram(hist)
+
+        hist = f.Get(name + "_data")
+        if not hist or type(hist) != PlotUtils.MnvH1D:
+            raise RuntimeError("Could not load {}_data as MnvH1D".format(name))
+        self.SetDataHistogram(hist)
+
+        self.pseudo_hist = f.Get(name + "_pseudo")
+
+        self.nue_hist = f.Get(name + "_nue")
+        self.numu_hist = f.Get(name + "_numu")
+        self.swap_hist = f.Get(name + "_swap")
+
+        self.beam_id = f.Get(name + "_beamID")
+        self.elastic_id = f.Get(name + "_nueelID")
+        self.ratio_id = f.Get(name + "_ratioID")
+
+        self.nue_template = f.Get(name + "_nue_template")
+        self.numu_template = f.Get(name + "_numu_template")
+        self.swap_template = f.Get(name + "_swap_template")
+
+        # Only load sample keys that actually exist in the ROOT file.
+        loaded_keys = []
+
+        for h in self.keys:
+            data_h = f.Get("data_" + h)
+            mc_h = f.Get("mc_" + h)
+
+            if type(data_h) != PlotUtils.MnvH1D or type(mc_h) != PlotUtils.MnvH1D:
+                # print("Skipping missing/non-MnvH1D sample:", h)
+                continue
+
+            self.data_hists[h] = data_h
+            self.mc_hists[h] = mc_h
+
+            nue_h = f.Get("nue_" + h)
+            numu_h = f.Get("numu_" + h)
+            swap_h = f.Get("swap_" + h)
+
+            if type(nue_h) != PlotUtils.MnvH1D:
+                print("  WARNING: missing nue_{}; using empty hist".format(h))
+                nue_h = self.EmptyHist(mc_h)
+
+            if type(numu_h) != PlotUtils.MnvH1D:
+                print("  WARNING: missing numu_{}; using empty hist".format(h))
+                numu_h = self.EmptyHist(mc_h)
+
+            if type(swap_h) != PlotUtils.MnvH1D:
+                print("  WARNING: missing swap_{}; using empty hist".format(h))
+                swap_h = self.EmptyHist(mc_h)
+
+            self.nue_hists[h] = nue_h
+            self.numu_hists[h] = numu_h
+            self.swap_hists[h] = swap_h
+
+            self.nue_templates[h] = f.Get("nue_temp_" + h)
+            self.numu_templates[h] = f.Get("numu_temp_" + h)
+            self.swap_templates[h] = f.Get("swap_temp_" + h)
+
+            loaded_keys.append(h)
+
+        self.keys = loaded_keys
+        self.stitchKeys = loaded_keys.copy()
+
+        for ratio_name in ["fhc_ratio", "rhc_ratio"]:
+            mc_ratio = f.Get("mc_" + ratio_name)
+            data_ratio = f.Get("data_" + ratio_name)
+
+            if (
+                type(mc_ratio) != PlotUtils.MnvH1D
+                or type(data_ratio) != PlotUtils.MnvH1D
+            ):
+                continue
+
+            self.mc_hists[ratio_name] = mc_ratio
+            self.data_hists[ratio_name] = data_ratio
+
+            # Flavor components used by OscillateSubHistogram().
+            nue_h = f.Get("nue_" + ratio_name)
+            numu_h = f.Get("numu_" + ratio_name)
+            swap_h = f.Get("swap_" + ratio_name)
+
+            if type(nue_h) != PlotUtils.MnvH1D:
+                raise RuntimeError(
+                    "Missing nue_{} in stitched file".format(ratio_name)
+                )
+
+            if type(numu_h) != PlotUtils.MnvH1D:
+                raise RuntimeError(
+                    "Missing numu_{} in stitched file".format(ratio_name)
+                )
+
+            if type(swap_h) != PlotUtils.MnvH1D:
+                raise RuntimeError(
+                    "Missing swap_{} in stitched file".format(ratio_name)
+                )
+
+            self.nue_hists[ratio_name] = nue_h
+            self.numu_hists[ratio_name] = numu_h
+            self.swap_hists[ratio_name] = swap_h
+
+            # L/E templates used to recompute the oscillated ratio.
+            nue_temp = f.Get("nue_temp_" + ratio_name)
+            numu_temp = f.Get("numu_temp_" + ratio_name)
+            swap_temp = f.Get("swap_temp_" + ratio_name)
+
+            if not nue_temp:
+                raise RuntimeError(
+                    "Missing nue_temp_{} in stitched file".format(ratio_name)
+                )
+
+            if not numu_temp:
+                raise RuntimeError(
+                    "Missing numu_temp_{} in stitched file".format(ratio_name)
+                )
+
+            if not swap_temp:
+                raise RuntimeError(
+                    "Missing swap_temp_{} in stitched file".format(ratio_name)
+                )
+
+            self.nue_templates[ratio_name] = nue_temp
+            self.numu_templates[ratio_name] = numu_temp
+            self.swap_templates[ratio_name] = swap_temp
+
+            self.keys.append(ratio_name)
+
+            self.titles[ratio_name] = "{} Ratio".format(
+                ratio_name[:3].upper()
+            )
+
+        self.stitchKeys = self.keys.copy()
+
+        # print("Loaded stitched samples:")
+        # for h in self.keys:
+        #     print("  ", h)
+
+        self.LoadExternalCovariances(f)
+        self.LoadJointStatistics(f)
+        # Do not close f before cloning if ROOT owns the objects.
+        # Better: clone everything loaded from file before closing.
+        # But if your old code worked with f.Close(), leave this for now.
+        f.Close()
+
+        for h1 in self.keys:
+            if h1 not in self.nue_hists:
+                continue
+
+>>>>>>> copied-quinn-main
             self.nue_hists[h1].AddMissingErrorBandsAndFillWithCV(self.mc_hist)
             self.numu_hists[h1].AddMissingErrorBandsAndFillWithCV(self.mc_hist)
             self.swap_hists[h1].AddMissingErrorBandsAndFillWithCV(self.mc_hist)
             self.data_hists[h1].AddMissingErrorBandsAndFillWithCV(self.mc_hist)
+<<<<<<< HEAD
+=======
+
+>>>>>>> copied-quinn-main
             self.nue_hists[h1].AddMissingErrorBandsAndFillWithCV(self.data_hist)
             self.numu_hists[h1].AddMissingErrorBandsAndFillWithCV(self.data_hist)
             self.swap_hists[h1].AddMissingErrorBandsAndFillWithCV(self.data_hist)
@@ -702,6 +1733,10 @@ class StitchedHistogram:
 
         self.SetCovarianceMatrices()
 
+<<<<<<< HEAD
+=======
+
+>>>>>>> copied-quinn-main
     def SetPlottingStyle(self):
         MNVPLOTTER = PlotUtils.MnvPlotter()
 
@@ -809,6 +1844,7 @@ class StitchedHistogram:
             MNVPLOTTER.ApplyAxisStyle(self.data_hist)
             self.data_hist.GetXaxis().SetNdivisions(510) #5 minor divisions between 9 major divisions.  I'm trying to match a specific paper here.
 
+<<<<<<< HEAD
     def StitchThis2D(self):
         for i in range(1, self.mc_hist.GetNbinsX()+1):
             h = self.bin_dictionary[i]['sample']
@@ -871,6 +1907,236 @@ class StitchedHistogram:
                 else:
                     bin_c = h_swap.GetBinContent(c,sample_i)
                 self.swap_template.SetBinContent(i, c, bin_c/colInt if colInt > 0 else 0)
+=======
+    # def StitchThis2D(self):
+    #     for i in range(1, self.mc_hist.GetNbinsX()+1):
+    #         h = self.bin_dictionary[i]['sample']
+    #         sample_i = self.bin_dictionary[i]['bin']
+
+    #         h_nue = self.nue_templates[h].Clone()
+    #         h_numu = self.numu_templates[h].Clone()
+    #         h_swap = self.swap_templates[h].Clone()
+
+    #         # ----- nu_e sample L/E templates ----- #
+    #         colInt = 0
+
+    #         # Get integrated column content to normalize
+    #         for c in range(1,h_nue.GetNbinsX()+1):
+    #             if isinstance(h_nue,ROOT.TH1D):
+    #                 colInt+=h_nue.GetBinContent(c)
+    #             else:
+    #                 colInt+=h_nue.GetBinContent(c,sample_i)
+
+    #         # Set each bin in stiched histogram with fractional column content
+    #         for c in range(1,h_nue.GetNbinsX()+1):
+    #             if isinstance(h_nue,ROOT.TH1D):
+    #                 bin_c = h_nue.GetBinContent(c)
+    #             else:
+    #                 bin_c = h_nue.GetBinContent(c,sample_i)
+    #             self.nue_template.SetBinContent(i, c, bin_c/colInt if colInt > 0 else 0)
+
+    #         # ----- nu_mu sample L/E templates ----- #
+    #         colInt = 0
+
+    #         # Get integrated column content to normalize
+    #         for c in range(1,h_numu.GetNbinsX()+1):
+    #             if isinstance(h_numu,ROOT.TH1D):
+    #                 colInt+=h_numu.GetBinContent(c)
+    #             else:
+    #                 colInt+=h_numu.GetBinContent(c,sample_i)
+
+    #         # Set each bin in stiched histogram with fractional column content
+    #         for c in range(1,h_numu.GetNbinsX()+1):
+    #             if isinstance(h_numu,ROOT.TH1D):
+    #                 bin_c = h_numu.GetBinContent(c)
+    #             else:
+    #                 bin_c = h_numu.GetBinContent(c,sample_i)
+    #             self.numu_template.SetBinContent(i, c, bin_c/colInt if colInt > 0 else 0)
+
+    #         # ----- nu_mu->nu_e sample L/E templates ----- #
+    #         colInt = 0
+
+    #         # Get integrated column content to normalize
+    #         for c in range(1,h_swap.GetNbinsX()+1):
+    #             if isinstance(h_swap,ROOT.TH1D):
+    #                 colInt+=h_swap.GetBinContent(c)
+    #             else:
+    #                 colInt+=h_swap.GetBinContent(c,sample_i)
+
+    #         # Set each bin in stiched histogram with fractional column content
+    #         for c in range(1,h_swap.GetNbinsX()+1):
+    #             if isinstance(h_swap,ROOT.TH1D):
+    #                 bin_c = h_swap.GetBinContent(c)
+    #             else:
+    #                 bin_c = h_swap.GetBinContent(c,sample_i)
+    #             self.swap_template.SetBinContent(i, c, bin_c/colInt if colInt > 0 else 0)
+    def StitchThis2D(self):
+        def copy_normalized_slice(
+            source,
+            destination,
+            stitched_bin,
+            source_reco_bin,
+            label,
+            sample_name,
+        ):
+            if source is None:
+                raise RuntimeError(
+                    "Missing {} template for {}".format(
+                        label,
+                        sample_name,
+                    )
+                )
+
+            if source.InheritsFrom("TH2"):
+                if source_reco_bin < 1 or source_reco_bin > source.GetNbinsY():
+                    raise RuntimeError(
+                        "{} reconstructed bin {} is outside template y range "
+                        "1..{} for {}".format(
+                            label,
+                            source_reco_bin,
+                            source.GetNbinsY(),
+                            sample_name,
+                        )
+                    )
+
+                n_le_bins = source.GetNbinsX()
+
+                if n_le_bins != destination.GetNbinsY():
+                    raise RuntimeError(
+                        "{} L/E bin count mismatch for {}: source={}, stitched={}".format(
+                            label,
+                            sample_name,
+                            n_le_bins,
+                            destination.GetNbinsY(),
+                        )
+                    )
+
+                contents = np.asarray(
+                    [
+                        source.GetBinContent(le_bin, source_reco_bin)
+                        for le_bin in range(1, n_le_bins + 1)
+                    ],
+                    dtype=float,
+                )
+
+            elif source.InheritsFrom("TH1"):
+                n_le_bins = source.GetNbinsX()
+
+                if n_le_bins != destination.GetNbinsY():
+                    raise RuntimeError(
+                        "{} 1D L/E bin count mismatch for {}: source={}, stitched={}".format(
+                            label,
+                            sample_name,
+                            n_le_bins,
+                            destination.GetNbinsY(),
+                        )
+                    )
+
+                contents = np.asarray(
+                    [
+                        source.GetBinContent(le_bin)
+                        for le_bin in range(1, n_le_bins + 1)
+                    ],
+                    dtype=float,
+                )
+
+            else:
+                raise TypeError(
+                    "Unsupported {} template type for {}: {}".format(
+                        label,
+                        sample_name,
+                        type(source),
+                    )
+                )
+
+            if not np.all(np.isfinite(contents)):
+                raise RuntimeError(
+                    "Nonfinite {} template content for {}, reco bin {}".format(
+                        label,
+                        sample_name,
+                        source_reco_bin,
+                    )
+                )
+
+            if np.any(contents < 0):
+                raise RuntimeError(
+                    "Negative {} template content for {}, reco bin {}".format(
+                        label,
+                        sample_name,
+                        source_reco_bin,
+                    )
+                )
+
+            normalization = float(np.sum(contents))
+
+            if normalization <= 0:
+                # An empty physical component is allowed.
+                for le_bin in range(1, destination.GetNbinsY() + 1):
+                    destination.SetBinContent(
+                        stitched_bin,
+                        le_bin,
+                        0.0,
+                    )
+                return
+
+            fractions = contents / normalization
+
+            for le_bin, value in enumerate(fractions, start=1):
+                destination.SetBinContent(
+                    stitched_bin,
+                    le_bin,
+                    float(value),
+                )
+
+            check = sum(
+                destination.GetBinContent(stitched_bin, le_bin)
+                for le_bin in range(1, destination.GetNbinsY() + 1)
+            )
+
+            if abs(check - 1.0) > 1e-10:
+                raise RuntimeError(
+                    "{} stitched-template normalization failed for {}, "
+                    "stitched bin {}: sum={}".format(
+                        label,
+                        sample_name,
+                        stitched_bin,
+                        check,
+                    )
+                )
+
+        for stitched_bin in range(1, self.mc_hist.GetNbinsX() + 1):
+            sample_name = self.bin_dictionary[stitched_bin]["sample"]
+            source_reco_bin = self.bin_dictionary[stitched_bin]["bin"]
+
+            copy_normalized_slice(
+                self.nue_templates[sample_name],
+                self.nue_template,
+                stitched_bin,
+                source_reco_bin,
+                "nue",
+                sample_name,
+            )
+
+            copy_normalized_slice(
+                self.numu_templates[sample_name],
+                self.numu_template,
+                stitched_bin,
+                source_reco_bin,
+                "numu",
+                sample_name,
+            )
+
+            copy_normalized_slice(
+                self.swap_templates[sample_name],
+                self.swap_template,
+                stitched_bin,
+                source_reco_bin,
+                "swap",
+                sample_name,
+            )
+
+
+>>>>>>> copied-quinn-main
 
     def RemoveSystematics(self, exclude):
         for name in self.mc_hist.GetVertErrorBandNames():
@@ -908,12 +2174,21 @@ class StitchedHistogram:
             self.mc_hist.SetBinError(i,err_mc)
             self.pseudo_hist.SetBinError(i,err_mc)
 
+<<<<<<< HEAD
             # no statistical error on elastic scattering special production
             if 'elastic' in h or 'imd' in h:# or "nue" in h:
                 self.mc_hists[h].SetBinError(sample_i,0)
                 self.mc_hist.SetBinError(i,0)
                 self.nue_hist.SetBinError(i,0)
                 self.numu_hist.SetBinError(i,0)
+=======
+            # # no statistical error on elastic scattering special production
+            # if 'elastic' in h or 'imd' in h:# or "nue" in h:
+            #     self.mc_hists[h].SetBinError(sample_i,0)
+            #     self.mc_hist.SetBinError(i,0)
+            #     self.nue_hist.SetBinError(i,0)
+            #     self.numu_hist.SetBinError(i,0)
+>>>>>>> copied-quinn-main
 
             # ----- do data stitching ----- #
             bin_data = h_data.GetBinContent(sample_i)
@@ -1390,7 +2665,21 @@ class StitchedHistogram:
         numunue_weights = hist.GetCVHistoWithStatError().Clone()
         numunutau_weights = hist.GetCVHistoWithStatError().Clone()
 
+<<<<<<< HEAD
         for i in range(0,hist.GetNbinsX() + 1):
+=======
+        for weight_hist in [
+            nue_weights,
+            numu_weights,
+            nuenutau_weights,
+            numunue_weights,
+            numunutau_weights,
+        ]:
+            weight_hist.Reset()
+
+        # for i in range(0,hist.GetNbinsX() + 1):
+        for i in range(1,hist.GetNbinsX() + 1):
+>>>>>>> copied-quinn-main
             nue_sin = sin_average(i,m,self.nue_template)
             numu_sin = sin_average(i,m,self.numu_template)
             swap_sin = sin_average(i,m,self.swap_template)
@@ -1474,7 +2763,21 @@ class StitchedHistogram:
         numunue_weights = hist.GetCVHistoWithStatError().Clone()
         numunutau_weights = hist.GetCVHistoWithStatError().Clone()
 
+<<<<<<< HEAD
         for i in range(0,hist.GetNbinsX() + 1):
+=======
+        for weight_hist in [
+            nue_weights,
+            numu_weights,
+            nuenutau_weights,
+            numunue_weights,
+            numunutau_weights,
+        ]:
+            weight_hist.Reset()
+
+        # for i in range(0,hist.GetNbinsX() + 1):
+        for i in range(1,hist.GetNbinsX() + 1):
+>>>>>>> copied-quinn-main
             nue_sin = sin_average(i,m,hist_nueTemp,False)
             numu_sin = sin_average(i,m,hist_numuTemp,False)
             swap_sin = sin_average(i,m,hist_swapTemp,False)
@@ -1565,6 +2868,7 @@ class StitchedHistogram:
         elif 'imd' in name or 'numu' in name:
             oscHists.append(numu)
             total.Add(numu)
+<<<<<<< HEAD
         elif 'ratio' in name:
             oscHists.append(nue)
             oscHists.append(numunue)
@@ -1572,6 +2876,41 @@ class StitchedHistogram:
             total.Add(nue)
             total.Add(numunue)
             total.Add(numu)
+=======
+        # elif 'ratio' in name:
+        #     oscHists.append(nue)
+        #     oscHists.append(numunue)
+        #     oscHists.append(numu)
+        #     total.Add(nue)
+        #     total.Add(numunue)
+        #     total.Add(numu)
+        elif 'ratio' in name:
+            denominator = nue.Clone(name + "_osc_ratio_denominator")
+            denominator.Add(numunue)
+
+            ratio = numu.Clone(name + "_osc_ratio")
+            ratio.Reset()
+
+            for i in range(1, ratio.GetNbinsX() + 1):
+                numerator_value = numu.GetBinContent(i)
+                denominator_value = denominator.GetBinContent(i)
+
+                if denominator_value <= 0:
+                    ratio.SetBinContent(i, 0.0)
+                    ratio.SetBinError(i, 0.0)
+                    continue
+
+                ratio.SetBinContent(
+                    i,
+                    numerator_value / denominator_value,
+                )
+                ratio.SetBinError(i, 0.0)
+
+            ratio.SetTitle("CC #nu_{#mu}/#nu_{e}")
+
+            oscHists.append(ratio)
+            total.Add(ratio)
+>>>>>>> copied-quinn-main
         elif 'nue' in name:
             oscHists.append(nue)
             oscHists.append(numunue)

@@ -16,7 +16,7 @@ import math
 NUM_UNIVERSE = 100
 #number of flux uniberses
 USE_NUE_CONSTRAINT = False
-AnaNuPDG=14
+AnaNuPDG = 14
 USE_SWAPPED=False
 NUM_FLUX_UNIVERSE = 1000
 # detector mass uncertainty
@@ -30,11 +30,11 @@ ELECTRON_ENERGY_SCALE = 0.01 # 1% effect from pi0 mass
 # EM scale uncertainty in ECAL,HCAL, quoted from nu+e paper
 EM_ENERGY_SCALE_UNCERTAINTY = {
     "ECAL"   : 0.015,
-    "HCAL"   : 0.05,
-    "Tracker": 0.02
+    "HCAL"   : 0.05
 }
 
-BEAM_ANGLE = math.radians(-3.3)
+# BEAM_ANGLE = math.radians(-3.3)
+BEAM_ANGLE = -0.05887  # rad, MinervaUnits::numi_beam_angle_rad
 BEAM_XANGLE_UNCERTAINTY = 1*1e-3 #radians
 BEAM_YANGLE_UNCERTAINTY = 0.9*1e-3
 

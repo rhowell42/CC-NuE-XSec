@@ -8,6 +8,7 @@ NUNIV=1000
 FHC_OFFSET=509
 RHC_OFFSET=811
 
+<<<<<<< HEAD
 ME_FHC_OFFSET=0
 ME_RHC_OFFSET=677
 
@@ -18,12 +19,25 @@ BEAMFOCUS_RESPONSE="LE_BeamFocus_universes_nue.root"
 
 ME_BEAMFOCUS_WEIGHTS="ME_BeamFocus_dial_pulls_1000.csv"
 LE_BEAMFOCUS_WEIGHTS="LE_BeamFocus_dial_pulls_1000.csv"
+=======
+ME_FHC_OFFSET=137
+ME_RHC_OFFSET=677
+
+FHC_FLAT="/exp/minerva/data/users/qvuong/flux_studies/flat_beamfocus_outputs_FV/FHC/flat_beamfocus_FHC.csv"
+RHC_FLAT="/exp/minerva/data/users/qvuong/flux_studies/flat_beamfocus_outputs_FV/RHC/flat_beamfocus_RHC.csv"
+
+BEAMFOCUS_RESPONSE="/exp/minerva/app/users/qvuong/FluxAna/LE_BeamFocus_universes_nue.root"
+>>>>>>> copied-quinn-main
 
 FILEDIR="../file_option"
 
 usage() {
     echo "Usage:"
+<<<<<<< HEAD
     echo "  $0 PLAYLIST FLAVOR HELICITY OUTDIR"
+=======
+    echo "  $0 PLAYLIST FLAVOR HELICITY"
+>>>>>>> copied-quinn-main
     echo
     echo "PLAYLIST: LE1, LE5, LE13C, ME1*, ME5*, ME6*"
     echo "FLAVOR  : mu, e"
@@ -31,14 +45,21 @@ usage() {
     exit 1
 }
 
+<<<<<<< HEAD
 if [ "$#" -ne 4 ]; then
+=======
+if [ "$#" -ne 3 ]; then
+>>>>>>> copied-quinn-main
     usage
 fi
 
 PLAYLIST="$1"
 FLAVOR="$2"
 HELICITY="$3"
+<<<<<<< HEAD
 OUTDIR="$4"
+=======
+>>>>>>> copied-quinn-main
 
 # ============================================================
 # Playlist configuration
@@ -55,6 +76,10 @@ case "${PLAYLIST}" in
         MODE_FLAG="--FHC"
         OFFSET="${FHC_OFFSET}"
         FLAT_CSV="${FHC_FLAT}"
+<<<<<<< HEAD
+=======
+        OUTDIR="/exp/minerva/data/users/qvuong/flux_studies/producedFluxes_p8_LE_newElectronResponse"
+>>>>>>> copied-quinn-main
         ;;
 
     # -------------------------
@@ -66,6 +91,10 @@ case "${PLAYLIST}" in
         MODE_FLAG="--RHC"
         OFFSET="${RHC_OFFSET}"
         FLAT_CSV="${RHC_FLAT}"
+<<<<<<< HEAD
+=======
+        OUTDIR="/exp/minerva/data/users/qvuong/flux_studies/producedFluxes_p8_LE_newElectronResponse"
+>>>>>>> copied-quinn-main
         ;;
 
     # -------------------------
@@ -77,6 +106,10 @@ case "${PLAYLIST}" in
         MODE_FLAG="--FHC"
         OFFSET="${ME_FHC_OFFSET}"
         FLAT_CSV=""
+<<<<<<< HEAD
+=======
+        OUTDIR="/exp/minerva/data/users/qvuong/flux_studies/producedFluxes_p8_ME_BFoffset137_677"
+>>>>>>> copied-quinn-main
         ;;
 
     ME5*|ME6*)
@@ -85,6 +118,10 @@ case "${PLAYLIST}" in
         MODE_FLAG="--RHC"
         OFFSET="${ME_RHC_OFFSET}"
         FLAT_CSV=""
+<<<<<<< HEAD
+=======
+        OUTDIR="/exp/minerva/data/users/qvuong/flux_studies/producedFluxes_p8_ME_BFoffset137_677"
+>>>>>>> copied-quinn-main
         ;;
 
     *)
@@ -93,6 +130,29 @@ case "${PLAYLIST}" in
         ;;
 esac
 
+<<<<<<< HEAD
+=======
+mkdir -p "${OUTDIR}"
+
+
+# ============================================================
+# Filelist
+# ============================================================
+
+FILELIST=$(find "${FILEDIR}" \
+    -maxdepth 1 \
+    -type f \
+    -iname "playlist_mc${PLAYLIST}p8.txt" \
+    -print -quit)
+
+if [ -z "${FILELIST}" ]; then
+    echo "ERROR: could not find filelist for ${PLAYLIST}"
+    exit 1
+fi
+
+
+
+>>>>>>> copied-quinn-main
 # ============================================================
 # Flavor/helicity -> PDG
 # ============================================================
@@ -119,6 +179,7 @@ else
     exit 1
 fi
 
+<<<<<<< HEAD
 # ============================================================
 # Filelist
 # ============================================================
@@ -142,6 +203,8 @@ if [ -z "${FILELIST}" ]; then
     exit 1
 fi
 
+=======
+>>>>>>> copied-quinn-main
 
 # ============================================================
 # Determine BeamFocus source
@@ -289,6 +352,7 @@ CMD=(
     --output_file "${OUTPUT}"
 )
 
+<<<<<<< HEAD
 if [ "${ERA}" = "ME" ]; then
     CMD+=(
         --beamfocus_weights_csv "${ME_BEAMFOCUS_WEIGHTS}"
@@ -299,6 +363,8 @@ else
         )
 fi
 
+=======
+>>>>>>> copied-quinn-main
 # LE BeamFocus:
 #   right-sign muon     -> native tuple
 #   right-sign electron -> regenerated energy-dependent response
@@ -360,9 +426,20 @@ printf ' %q' "${CMD[@]}"
 echo
 echo
 
+<<<<<<< HEAD
 LOG="${OUTDIR}/${PLAYLIST}_${SPECIES}.log"
+=======
+LOGDIR="${OUTDIR}/logs"
+mkdir -p "${LOGDIR}"
+
+LOG="${LOGDIR}/${PLAYLIST}_${SPECIES}.log"
+>>>>>>> copied-quinn-main
 
 echo "Log: ${LOG}"
 echo
 
+<<<<<<< HEAD
 "${CMD[@]}" 2>&1 | tee "${LOG}"
+=======
+"${CMD[@]}" 2>&1 | tee "${LOG}"
+>>>>>>> copied-quinn-main

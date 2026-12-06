@@ -8,7 +8,7 @@ from config.SystematicsConfig import CONSOLIDATED_ERROR_GROUPS,DETAILED_ERROR_GR
 
 
 Default_Plot_Type="stacked"
-Default_Scale = lambda histHolder:histHolder.POTScale(True)
+Default_Scale = lambda histHolder:histHolder.POTScale(False)
 DefaultSlicer = PlotTools.PrepareSlicer
 
 
@@ -156,7 +156,7 @@ SignalDecomposition = {
         "color": COLORS[1]
     },
     "CCNuE": {
-        "title" : "CC #nu_{e}-Res", 
+        "title" : "CC #nu_{e} Others", 
         "color": COLORS[4]
     },
     "CCNuEDIS" : {
@@ -314,6 +314,78 @@ ThesisCategories = {
     }
 }
 
+DiagnosticCategories = {
+    "CCNuEQE" :
+    {
+        "title" : "CC #nu_{e}-QE",
+        "cate":{"CCNuEQE"},
+        "color": COLORS[3]
+    },
+    "CCNuEOthers" :
+    {
+        "title" : "CC #nu_{e} Others",
+        "cate":{"CCNuEDelta","CCNuE2p2h","CCNuEDIS","CCNuE"},
+        "color": COLORS[4]
+    },
+    "CCNuEWrongSign" : {
+        "title" : "CC #nu_{e} wrong sign",
+        "cate"  : {"CCNuEWrongSign"},
+        "color" : COLORS[2]
+    },
+    "NCDiff" :
+    {
+        "title" : "NC Diffractive",
+        "color": COLORS[9]
+    },
+    "NuEElastic" : {
+        "title" : "#nu + e",
+        "color": COLORS[1]
+    },
+    "CCPi0" : {
+        "title" : "CC #nu_{#mu} #pi^{0}",
+        "cate": {"CCPi0"},
+        "color": COLORS[6]
+    },
+    "NCPi0" : {
+        "title" : "NC #pi^{0}",
+        "cate": {"NCPi0"},
+        "color": COLORS[5]
+    },
+    "CCOther" : {
+        "title" : "CC #nu_{#mu} other",
+        "cate": {"CCPi","CCOther"},
+        "color": COLORS[7]
+    },
+    "NCOther" : {
+        "title" : "NC #nu_{#mu} other",
+        "cate": {"NCPi","NCOther"},
+        "color": COLORS[8]
+    },
+    "NCCohPi0": {
+        "title" : "NC Coh #pi^{0}", 
+        "color": COLORS[12]
+    }
+}
+
+CCnueNuEElasticOthers = {
+    "CCnue" :
+    {
+        "title" : "CC #nu_{e}",
+        "cate":{"CCNuEQE","CCNuEDelta","CCNuE2p2h","CCNuEDIS","CCNuE"},
+        "color": COLORS[0]
+    },
+    "NuEElastic" : {
+        "title" : "#nu+e",
+        "cate": {"NuEElastic"},
+        "color": COLORS[2]
+    },
+    "Others" : {
+        "title" : "Others",
+        "cate": {"CCPi0","CCPi0Proton","CCOther","CCPi","NCOther","NCDiff","NCCohPi0","NCPi0","NCPi0Proton","NCPi"},
+        "color": COLORS[1]
+    }
+}
+
 ChargedBackground = {
     "CCBackground" : {
         "title" : "Charged Current Backgrounds",
@@ -398,14 +470,18 @@ DefaultPlotters={
     "err": {"func": PlotTools.PrepareErr,
             "args":(SignalOnly,True,False,CONSOLIDATED_ERROR_GROUPS)},
     "stacked":{"func":PlotTools.PrepareStack,
-        "args": (ThesisCategories,)},
+               "args": (DiagnosticCategories,)},
+    "stackedSignalDecomp":{"func":PlotTools.PrepareStack,
+               "args": (SignalDecomposition,)},
     "diff":{"func":PlotTools.PrepareDiff},
     "migration":{"func":PlotTools.PrepareMigration,
                     "args": (SignalOnly,)},
     "2Dstacked":{"func":PlotTools.Prepare2DStack,
                "args": (ThesisCategories,)},
     "category_hist":{"func":PlotTools.CategoryHist,
-                     "args": (SignalChargedBackground,)},
+                     "args": (CCnueNuEElasticOthers,)},
+    "profileX":{"func":PlotTools.CategoryProfileX,
+                     "args": (CCnueNuEElasticOthers,)},
     "sigdep":{"func":PlotTools.PrepareSignalDecompose,
               "args": (ChargedBackground,True,False)},
     "sigdepratio":{"func":PlotTools.PrepareSignalDecomposeRatio,
@@ -421,6 +497,15 @@ PROB_PLOTS = [
     {"name":"True Energy Inverse vs Biased Neutrino Energy",
       "plot_type" : "migration"},
 ]
+
+def ScaleEN4WithGenericTitle(holder):
+    Default_Scale(holder)
+
+    h = holder.GetHist()
+    if h:
+        h.SetTitle("")
+        h.GetXaxis().SetTitle("Neutrino Energy Estimator (GeV)")
+        h.GetYaxis().SetTitle("NEvents/GeV")
 
 PLOTS_TO_MAKE = [
     ###### ME STERILE PAPER PLOTS ########
@@ -466,23 +551,163 @@ PLOTS_TO_MAKE = [
     # "slicer": lambda hist: PlotTools.Make2DSlice(hist,interval=5),},
     #{"name":"Biased Neutrino Energy"},
 
-    #{"name":"Biased Neutrino Energy",
-    #     "plot_type" : "err"},
-    #{"name":"True Energy vs Biased Neutrino Energy",
+    # {
+    #     "name": "Biased Neutrino Energy",
+    #     "plot_type": "stacked",
+    #     "scale": ScaleEN4WithGenericTitle,
+    # },
+    # {"name":"Biased Neutrino Energy",
+    #     "plot_type" : "stacked"},
+    
+    # {"name":"Lepton Energy",
+    #     "plot_type" : "stacked"},
+    # {"name":"Visible Energy",
+    #     "plot_type" : "stacked"},
+    # {"name":"E Theta Squared",
+    #     "plot_type" : "stacked"},
+    # {"name":"Lepton Angle",
+    #     "plot_type" : "stacked"},
+    # {"name":"Lepton Pt",
+    #     "plot_type" : "stacked"},
+    # {"name":"HasNoBackExitingTracks",
+    #     "plot_type" : "stacked"},
+    # {"name":"HasMINOSMatch",
+    #     "plot_type" : "stacked"},
+    # {"name":"Lepton MINOS Projected X",
+    #     "plot_type" : "stacked"},
+    # {"name":"Lepton MINOS Projected Y",
+    #     "plot_type" : "stacked"},
+    # {"name":"Neutrino Vertex Z",
+    #     "plot_type" : "stacked"},
+    # {"name":"Neutrino Vertex Apothem",
+    #     "plot_type" : "stacked"},
+
+    {"name":"Reco ThetaX vs Vertex X",
+       "plot_type" : "profileX"}, 
+    {"name":"Reco ThetaX vs Vertex X",
+       "plot_type" : "category_hist"}, 
+
+    {"name":"True ThetaX vs Vertex X",
+       "plot_type" : "profileX"}, 
+    {"name":"True ThetaX vs Vertex X",
+       "plot_type" : "category_hist"}, 
+
+
+    {"name":"Reco ThetaY vs Vertex Y",
+       "plot_type" : "profileX"},    
+    {"name":"Reco ThetaY vs Vertex Y",
+       "plot_type" : "category_hist"}, 
+
+    {"name":"True ThetaY vs Vertex Y",
+       "plot_type" : "profileX"},
+    {"name":"True ThetaY vs Vertex Y",
+       "plot_type" : "category_hist"}, 
+
+
+    {"name":"dThetaX vs Vertex X",
+       "plot_type" : "profileX"},  
+    {"name":"dThetaX vs Vertex X",
+       "plot_type" : "category_hist"},  
+
+    {"name":"dThetaX vs Vertex Y",
+       "plot_type" : "profileX"},  
+    {"name":"dThetaX vs Vertex Y",
+       "plot_type" : "category_hist"},  
+
+    {"name":"dThetaX vs Vertex Z",
+       "plot_type" : "profileX"},  
+    {"name":"dThetaX vs Vertex Z",
+       "plot_type" : "category_hist"},         
+
+
+    {"name":"dThetaY vs Vertex X",
+       "plot_type" : "profileX"},  
+    {"name":"dThetaY vs Vertex X",
+       "plot_type" : "category_hist"}, 
+
+    {"name":"dThetaY vs Vertex Y",
+       "plot_type" : "profileX"},  
+    {"name":"dThetaY vs Vertex Y",
+       "plot_type" : "category_hist"},  
+
+    {"name":"dThetaY vs Vertex Z",
+       "plot_type" : "profileX"},  
+    {"name":"dThetaY vs Vertex Z",
+       "plot_type" : "category_hist"}, 
+
+
+    {"name":"dPmag_frac vs Vertex X In Det Coordinate",
+       "plot_type" : "profileX"}, 
+    {"name":"dPmag_frac vs Vertex X In Det Coordinate",
+       "plot_type" : "category_hist"}, 
+
+    {"name":"dPmag_frac vs Vertex Y In Det Coordinate",
+       "plot_type" : "profileX"}, 
+    {"name":"dPmag_frac vs Vertex Y In Det Coordinate",
+       "plot_type" : "category_hist"}, 
+
+
+    # {"name":"Q2",
+    #     "plot_type" : "stackedSignalDecomp"},
+    # {"name":"True W",
+    #     "plot_type" : "stackedSignalDecomp"},
+    # {"name":"Biased Neutrino Energy",
+    #     "plot_type" : "stacked"},
+        
+	# {"name":"True vs Reconstructed Lepton Energy",
     #     "plot_type" : "category_hist"},
-    #{"name":"True Energy vs Biased Neutrino Energy",
-    #     "plot_type" : "migration"},
-    #{"name":"Reco Energy vs L/E",
-    #    "plot_type" : "category_hist"},
-    #{"name":"Biased Neutrino Energy",
-            #     "plot_type" : "err"},
-    #{"name":"Q2"},
-    #{"name":"Available Energy vs Lepton Pt",
-    #        "plot_type" : '2Dstacked'},
-    #{"name":"Front dEdX"},
-    #{"name":"True Energy vs Biased Neutrino Energy"},
-    #{"name":"Biased Neutrino Energy",
-    #     "plot_type" : "sigdepratio"},
-    #{"name":"Biased Neutrino Energy",
-    #     "plot_type" : "err"},
+	# {"name":"True vs Reconstructed Lepton Momentum",
+    #     "plot_type" : "category_hist"},
+	# {"name":"Lepton Momentum Fractional Resolution",
+    #     "plot_type" : "category_hist"},
+	# {"name":"Lepton Energy Fractional Resolution",
+    #     "plot_type" : "category_hist"},
+	# {"name":"True vs Reconstructed Available Energy",
+    #     "plot_type" : "category_hist"},
+	# {"name":"True q0 vs Reconstructed Available Energy",
+    #     "plot_type" : "category_hist"},
+
+    # {"name":"Reco Q2",
+    #     "plot_type" : "stacked"},
+    # {"name":"Cone Outside Energy",
+    #     "plot_type" : "stacked"},
+    # {"name":"Neighborhood Energy",
+    #     "plot_type" : "stacked"},
+    # {"name":"Neutrino Vertex Z",
+    #     "plot_type" : "stacked"},
+    # {"name":"Neutrino Vertex Apothem",
+    #     "plot_type" : "stacked"},
+    # # {"name":"EMLikeTrackScore",
+    # #     "plot_type" : "stacked"},
+    # {"name":"TransverseGapScore",
+    #     "plot_type" : "stacked"},
+    # {"name":"NonMIPClusFrac",
+    #     "plot_type" : "stacked"},
+    # {"name":"ODCalVisE",
+    #     "plot_type" : "stacked"},
+    # {"name":"DSCalVisE",
+    #     "plot_type" : "stacked"},
+    # # {"name":"Afterpulsing",
+    # #     "plot_type" : "stacked"},
+    # # {"name":"DeadTime",
+    # #     "plot_type" : "stacked"},
+    # # {"name":"VertexTrackMultiplicity",
+    # #     "plot_type" : "stacked"},
+    # # {"name":"StartPointVertexMultiplicity",
+    # #     "plot_type" : "stacked"},
+    # # {"name":"HasNoVertexMismatch",
+    # #     "plot_type" : "stacked"},
+    # # {"name":"HasTracks",
+    # #     "plot_type" : "stacked"},
+    # # {"name":"HasNoBackExitingTracks",
+    # #     "plot_type" : "stacked"},
+    # {"name":"Lepton Angle",
+    #     "plot_type" : "stackedSignalDecomp"},
+    # {"name":"Lepton Angle",
+    #     "plot_type" : "stacked"},
+    # {"name":"Lepton Pt",
+    #     "plot_type" : "stackedSignalDecomp"},
+    # {"name":"Lepton Pt",
+    #     "plot_type" : "stacked"},
+
 ]

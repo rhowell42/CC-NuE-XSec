@@ -8,7 +8,7 @@ from config.SystematicsConfig import CONSOLIDATED_ERROR_GROUPS,DETAILED_ERROR_GR
 
 
 Default_Plot_Type="stacked"
-Default_Scale = lambda histHolder:histHolder.POTScale(True)
+Default_Scale = lambda histHolder:histHolder.POTScale(False)
 DefaultSlicer = PlotTools.PrepareSlicer
 
 
@@ -139,80 +139,111 @@ del BackgroundDecomposition["CCNuE"]
 #    "color" : COLORS[2]
 #}
 
+# SignalDecomposition = {
+#     "CCQE" :
+#     {
+#         "title" : "CC #nu_{#mu}-QE",
+#         "color": COLORS[5]
+#     },
+#     "CC2p2h" : {
+#         "title" : "CC #nu_{#mu}-2p2h",
+#         "color": COLORS[6]
+#     },
+#     "CCDelta" : {
+#         "title" : "CC #nu_{#mu}-Delta Res",
+#         "color": COLORS[1]
+#     },
+#     "CCOther": {
+#         "title" : "CC #nu_{#mu}-Res", 
+#         "color": COLORS[4]
+#     },
+#     "CCDIS" : {
+#         "title" : "CC #nu_{#mu}-DIS",
+#         "color": COLORS[2]
+#     },
+#     "CCWrongSign": {
+#         "title" : "CC #nu_{#mu} wrong sign", 
+#         "color": COLORS[7]
+#     }
+#     }
+
 SignalDecomposition = {
-    "CCQE" :
+    "CCNuMuQE" :
     {
         "title" : "CC #nu_{#mu}-QE",
         "color": COLORS[5]
     },
-    "CC2p2h" : {
+    "CCNuMu2p2h" : {
         "title" : "CC #nu_{#mu}-2p2h",
         "color": COLORS[6]
     },
-    "CCDelta" : {
+    "CCNuMuDelta" : {
         "title" : "CC #nu_{#mu}-Delta Res",
         "color": COLORS[1]
     },
-    "CCOther": {
+    "CCNuMu": {
         "title" : "CC #nu_{#mu}-Res", 
         "color": COLORS[4]
     },
-    "CCDIS" : {
+    "CCNuMuDIS" : {
         "title" : "CC #nu_{#mu}-DIS",
         "color": COLORS[2]
     },
-    "CCWrongSign": {
+    "CCNuMuWrongSign": {
         "title" : "CC #nu_{#mu} wrong sign", 
         "color": COLORS[7]
     }
+}
+
+SignalDecomposition = {
+    "CCNuMuQE" :
+    {
+        "title" : "CC #nu_{#mu}-QE",
+        "color": COLORS[5]
+    },
+    "CCNuMu2p2h" : {
+        "title" : "CC #nu_{#mu}-2p2h",
+        "color": COLORS[6]
+    },
+    "CCNuMuDelta" : {
+        "title" : "CC #nu_{#mu}-Delta Res",
+        "color": COLORS[1]
+    },
+    "CCNuMu": {
+        "title" : "CC #nu_{#mu}-Res", 
+        "color": COLORS[4]
+    },
+    "CCNuMuDIS" : {
+        "title" : "CC #nu_{#mu}-DIS",
+        "color": COLORS[2]
+    },
+    "CCNuMuWrongSign": {
+        "title" : "CC #nu_{#mu} wrong sign", 
+        "color": COLORS[7]
+    },
+    "Background" : {
+        "title" : "Backgrounds",
+        "cate": ["NCDiff", "NuEElastic", "NC", "CC"],
+        "color": COLORS[8]
     }
-
-#SignalDecomposition = {
-#    "NueBar" :
-#    {
-#        "title" : "Anti#nu_{e}", 
-#        "color": COLORS[0]
-#    },
-#    "Nue" :
-#    {
-#        "title" : "#nu_{e}", 
-#        "color": COLORS[1]
-#    },
-#    "Background" : {
-#        "title" : "Backgrounds",
-#        "cate": {"Other"},
-#        "color": COLORS[2]
-#    }
-#}
-#}
+}
 
 
-#SignalDecomposition = {
-#    "CCNuE" :
-#    {
-#        "title" : "Signal",
-#        "color": COLORS[0]
-#    },
-#    "Background" : {
-#        "title" : "Backgrounds",
-#        "cate": {"NCDiff", "NuEElastic", "NonPhaseSpace", "NonFiducial", "CCPi0", "NCCohPi0", "NCPi0", "Other"},
-#        "color": COLORS[2]
-#    }
-#}
+
+SIGNAL_DEFINITION = SignalDecomposition
+
 
 SignalBackground = {
     "Signal" :
     {
-        "title" : "CC #nu_{e}",
-        "cate":{"CCNu","CCNuEQE","CCNuEDelta","CCNuE2p2h","CCNuEDIS","CCNuE"},
+        "title" : "Signal",
+        "cate":{"CCNuMuQE","CCNuMu2p2h","CCNuMuDelta","CCNuMu","CCNuMuDIS","CCNuMuWrongSign"},
         "color": COLORS[0]
     },
     "Background" : {
         "title" : "Backgrounds",
-        #"cate": {"CCPi0","Other","NCDiff","NuEElastic","NonPhaseSpace","NonFiducial","NCCohPi0","NCPi0","CCNu"},
-        #"cate": {"CCPi0","Other","NCDiff","NuEElastic","NCCohPi0","NCPi0","CCNu"},
-        "cate": {"CCPi0","CCPi","NCPi","NCOther","CCOther","NCDiff","NuEElastic","NCCohPi0","NCPi0"},
-        "color": COLORS[4]
+        "cate" : {"NCDiff", "NuEElastic", "NC", "CC"}, 
+        "color": COLORS[8]
     }
 }
 
@@ -339,7 +370,9 @@ DefaultPlotters={
     "hist2d":{"func":PlotTools.PrepareHist2D,
         "args": (SignalDecomposition,)},
     "category_hist":{"func":PlotTools.CategoryHist,
-                     "args": (SignalChargedBackground,)},
+                     "args": (SignalBackground,)},
+    "profileX":{"func":PlotTools.CategoryProfileX,
+                     "args": (SignalBackground,)},
     "sigdep":{"func":PlotTools.PrepareSignalDecompose,
               "args": (ChargedBackground,True,False)},
     "sigdepratio":{"func":PlotTools.PrepareSignalDecomposeRatio,
@@ -356,6 +389,15 @@ PROB_PLOTS = [
     {"name":"True Energy Inverse vs Biased Neutrino Energy",
       "plot_type" : "migration"},
 ]
+
+def ScaleEN4WithGenericTitle(holder):
+    Default_Scale(holder)
+
+    h = holder.GetHist()
+    if h:
+        h.SetTitle("")
+        h.GetXaxis().SetTitle("Neutrino Energy Estimator (GeV)")
+        h.GetYaxis().SetTitle("NEvents/GeV")
 
 PLOTS_TO_MAKE = [
     ###### ME STERILE PAPER PLOTS ########

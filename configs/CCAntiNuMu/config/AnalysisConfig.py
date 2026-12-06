@@ -24,9 +24,9 @@ import re
 BLUEARC = "/exp/minerva/data/users/{}/antinu_mu".format(os.environ["USER"])
 GIRDOUTPUT ="/pnfs/minerva/persistent/"
 
-#SIDEBANDS=[]
-SIDEBANDS=["dEdX","Excess_High_Inline","Excess_Low_Inline","High_PsiEe_and_dEdX"]
-#SIDEBANDS=["Excess_High_Inline","Excess_Low_Inline","High_Psi_and_dEdX"]
+SIDEBANDS=[]
+# SIDEBANDS=["dEdX","Excess_High_Inline","Excess_Low_Inline","High_PsiEe_and_dEdX"]
+# SIDEBANDS=["Excess_High_Inline","Excess_Low_Inline","High_Psi_and_dEdX"]
 
 class _AnalysisConfig(object):
     Defaults = {

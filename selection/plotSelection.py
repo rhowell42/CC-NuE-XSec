@@ -7,7 +7,7 @@ import PlotUtils
 from config import PlotConfig
 from config.AnalysisConfig import AnalysisConfig
 from config.DrawingConfig import PLOTS_TO_MAKE,Default_Plot_Type,Default_Scale,DefaultPlotters,DefaultSlicer
-from config.SignalDef import SIGNAL_DEFINATION
+from config.SignalDef import SIGNAL_DEFINITION
 from tools import Utilities,PlotTools
 from tools.PlotLibrary import HistHolder
 
@@ -18,6 +18,42 @@ ROOT.TH1.AddDirectory(False)
 SELECTED_SIDEBANDS = AnalysisConfig.sidebands
 mnvplotter = PlotUtils.MnvPlotter()
 mnvplotter.axis_maximum = 1
+
+def FillVertBandCVsFromParent(h):
+    """
+    For an MnvH1D/MnvH2D, copy the parent CV contents into the
+    internal CV histogram of each vertical error band.
+
+    This avoids ErrBandEmptyCVError in PlotUtils covariance/error calculations.
+    Universe histograms are not changed.
+    """
+    if h is None:
+        return
+
+    try:
+        band_names = h.GetErrorBandNames()
+    except Exception:
+        return
+
+    for bandname in band_names:
+        band = h.GetVertErrorBand(bandname)
+        if not band:
+            continue
+
+        for i in range(h.GetSize()):
+            band.SetBinContent(i, h.GetBinContent(i))
+            band.SetBinError(i, h.GetBinError(i))
+
+
+def FixHistHolderVertBandCVs(holder):
+    """
+    Apply FillVertBandCVsFromParent to every histogram inside a HistHolder.
+    """
+    if holder is None:
+        return
+
+    for name, h in holder.hists.items():
+        FillVertBandCVsFromParent(h)
 
 def MakePlot(data_hists,mc_hists,config,true_mc=False):
     #scale
@@ -36,15 +72,29 @@ def MakePlot(data_hists,mc_hists,config,true_mc=False):
             for q in range(0,data_signal.GetNbinsX()+1):
                 data_signal.SetBinContent(q,mc_hists.hists["Total"].GetBinContent(q))
 
+    # IMPORTANT:
+    # Some sideband/category histograms have empty vertical-band CV histos.
+    # Fill them from the parent CV before PlotUtils tries to calculate covariances.
+    FixHistHolderVertBandCVs(data_hists)
+    FixHistHolderVertBandCVs(mc_hists)
+
     PlotType = config.setdefault("plot_type",Default_Plot_Type)
-    typeBool = PlotType!="migration" and PlotType!="category_hist" and PlotType!="hist2d"
+    # typeBool = PlotType!="migration" and PlotType!="category_hist" and PlotType!="hist2d"
+    typeBool = PlotType not in ["migration", "category_hist", "hist2d", "profileX", "profileXNoFit", "projectionXNoFit", "projectionYNoFit"]
     slicer = config.setdefault("slicer", DefaultSlicer(data_hists)) if typeBool else PlotTools.IdentitySlicer
     draw_seperate_legend = config.setdefault("draw_seperate_legend",data_hists.dimension!=1 and (PlotType != "migration" or PlotType != "category_hist" or PlotType != "hist2d"))
+    if data_hists is None or mc_hists is None:
+        print("❌ One of the input hist holders is None.")
+        return False
     try:
-        custom_tag = config["tag"]+PlotType if "tag" in config else PlotType
+        tag = config.get("tag", "")
+        if tag is None: tag = ""
+        custom_tag = str(tag) + str(PlotType)
+        # custom_tag = config["tag"]+PlotType if "tag" in config else PlotType
         if PlotType == "custom":
             plotfunction,hists=config["getplotters"](data_hists,mc_hists)
-        elif PlotType == "category_hist":
+        # elif PlotType == "category_hist":
+        elif PlotType in ("category_hist", "profileX", "profileXNoFit", "projectionXNoFit", "projectionYNoFit"):
             if "args" in config:
                 args = config["args"]
             elif "args" in DefaultPlotters[PlotType]:
@@ -52,11 +102,104 @@ def MakePlot(data_hists,mc_hists,config,true_mc=False):
             else:
                 args = None
             categories = args[0]
+            # for category in categories:
+            #     plotfunction,hists = DefaultPlotters[PlotType]["func"](data_hists,mc_hists,categories[category])
+            #     cat_title = categories[category].get("title", category)
+            #     t = hists[0].GetTitle() or data_hists.plot_name
+            #     parts = t.split(";")
+            #     parts[0] = f"{parts[0]} ({cat_title})"
+            #     hists[0].SetTitle(";".join(parts))
+            #     # PlotTools.MakeGridPlot(PlotTools.IdentitySlicer,plotfunction,hists,draw_seperate_legend=False,title=category)
+            #     PlotTools.MakeGridPlot(PlotTools.IdentitySlicer,plotfunction,hists,draw_seperate_legend=False)
+            #     # PlotTools.Print(AnalysisConfig.PlotPath(data_hists.plot_name,sideband,category))
+            #     PlotTools.Print(AnalysisConfig.PlotPath(f"{data_hists.plot_name}_{PlotType}", sideband, category))
+            #     print("plot {} made for category {}.".format(data_hists.plot_name,category))
+
             for category in categories:
-                plotfunction,hists = DefaultPlotters[PlotType]["func"](data_hists,mc_hists,categories[category])
-                PlotTools.MakeGridPlot(PlotTools.IdentitySlicer,plotfunction,hists,draw_seperate_legend=False,title=category)
-                PlotTools.Print(AnalysisConfig.PlotPath(data_hists.plot_name,sideband,category))
-                print("plot {} made for category {}.".format(data_hists.plot_name,category))
+                plotfunction, hists = DefaultPlotters[PlotType]["func"](data_hists, mc_hists, categories[category])
+                cat_title = categories[category].get("title", category)
+
+                if PlotType == "projectionYNoFit":
+                    for i, h in enumerate(hists, start=1):
+                        t = h.GetTitle() or data_hists.plot_name
+                        parts = t.split(";")
+                        parts[0] = f"{parts[0]} ({cat_title})"
+                        h.SetTitle(";".join(parts))
+
+                        PlotTools.MakeGridPlot(
+                            PlotTools.IdentitySlicer,
+                            plotfunction,
+                            [h],
+                            draw_seperate_legend=False
+                        )
+                        PlotTools.Print(
+                            AnalysisConfig.PlotPath(
+                                f"{data_hists.plot_name}_{PlotType}",
+                                sideband,
+                                f"{category}_bin{i}"
+                            )
+                        )
+                        print("plot {} made for category {}, bin {}.".format(data_hists.plot_name, category, i))
+                else:
+                    t = hists[0].GetTitle() or data_hists.plot_name
+                    parts = t.split(";")
+                    parts[0] = f"{parts[0]} ({cat_title})"
+                    hists[0].SetTitle(";".join(parts))
+
+                    PlotTools.MakeGridPlot(
+                        PlotTools.IdentitySlicer,
+                        plotfunction,
+                        hists,
+                        draw_seperate_legend=False
+                    )
+                    PlotTools.Print(
+                        AnalysisConfig.PlotPath(f"{data_hists.plot_name}_{PlotType}", sideband, category)
+                    )
+                    print("plot {} made for category {}.".format(data_hists.plot_name, category))
+
+        # else:
+        #     args = config.get("args") or DefaultPlotters.get(PlotType, {}).get("args")
+
+        #     plotter_func = DefaultPlotters.get(PlotType, {}).get("func")
+        #     if not callable(plotter_func):
+        #         print(f"❌ No valid plotter function for PlotType '{PlotType}'")
+        #         return False
+
+        #     try:
+        #         if args is None:
+        #             result = plotter_func(data_hists, mc_hists)
+        #         else:
+        #             result = plotter_func(data_hists, mc_hists, *args)
+        #     except Exception as e:
+        #         print(f"❌ Exception when calling plot function for '{PlotType}': {e}")
+        #         return False
+
+        #     if not result or len(result) != 2:
+        #         print(f"❌ Invalid result from plotter for '{PlotType}':", result)
+        #         return False
+
+        #     plotfunction, hists = result
+        #     if not callable(plotfunction):
+        #         print(f"❌ plotfunction is not callable: {plotfunction}")
+        #         return False
+        #     if hists is None:
+        #         print(f"❌ hists is None for plot type '{PlotType}'")
+        #         return False
+
+        #     print(f"✅ Plotting {data_hists.plot_name} with PlotType '{PlotType}' and custom_tag '{custom_tag}'")
+
+        #     if PlotType == "2Dstacked":
+        #         PlotTools.SumGridPlots(slicer, plotfunction, hists, draw_seperate_legend=False)
+        #     else:
+        #         PlotTools.MakeGridPlot(slicer, plotfunction, hists, draw_seperate_legend=False)
+
+        #     # Guard against undefined sideband
+        #     if "sideband" not in locals():
+        #         sideband = "Signal"
+
+        #     PlotTools.Print(AnalysisConfig.PlotPath(data_hists.plot_name, sideband, custom_tag))
+        #     print("✅ plot {} made.".format(data_hists.plot_name))
+
         else:
             if "args" in config:
                 args = config["args"]
@@ -97,7 +240,7 @@ def MakeRatio(signalHist,sidebandHist,config):
     for group in signalHist.hists:
         if group == "Total":
                 continue
-        elif group not in SIGNAL_DEFINATION:
+        elif group not in SIGNAL_DEFINITION:
             sig_bkg.Add(signalHist.hists[group])
             sid_bkg.Add(sidebandHist.hists[group])
 
@@ -178,6 +321,8 @@ def MakeEfficiencyPlot(data_hists,mc_hists,true_hists,config,true_mc=False):
     return True
 
 if __name__ == "__main__":
+    PlotTools.WORK_IN_PROGRESS = True
+    
     #input knobs
     playlist=AnalysisConfig.playlist
     type_path_map = { t:AnalysisConfig.SelectionHistoPath(playlist,t =="data",False) for t in AnalysisConfig.data_types}
@@ -185,11 +330,13 @@ if __name__ == "__main__":
     print("type_path_map",type_path_map)
     print("ntuple_tag",AnalysisConfig.ntuple_tag)
     data_file,mc_file,pot_scale,data_pot,mc_pot = Utilities.getFilesAndPOTScale(playlist,type_path_map,AnalysisConfig.ntuple_tag,True)
+    PlotTools.SetPlotExposure(playlist, data_pot)
 
     standPOT = data_pot if data_pot is not None else mc_pot 
     sideband_map = {}
 
     for config in PLOTS_TO_MAKE:
+        print("PLOTS_TO_MAKE", config)
         if "Front dEdX" in config['name']:
             sideband = 'dEdX'
             sidebandHist = HistHolder(config["name"] if "name" in config else config,mc_file,"dEdX",True,mc_pot,standPOT)

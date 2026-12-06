@@ -8,7 +8,7 @@ from config.SystematicsConfig import CONSOLIDATED_ERROR_GROUPS,DETAILED_ERROR_GR
 
 
 Default_Plot_Type="stacked"
-Default_Scale = lambda histHolder:histHolder.POTScale(True)
+Default_Scale = lambda histHolder:histHolder.POTScale(False)
 DefaultSlicer = PlotTools.PrepareSlicer
 
 
@@ -140,16 +140,16 @@ del BackgroundDecomposition["CCNuE"]
 #}
 
 SignalDecomposition = {
-    "CCQE" :
+    "CCNuMuQE" :
     {
         "title" : "CC #nu_{#mu}-QE",
         "color": COLORS[5]
     },
-    "CC2p2h" : {
+    "CCNuMu2p2h" : {
         "title" : "CC #nu_{#mu}-2p2h",
         "color": COLORS[6]
     },
-    "CCDelta" : {
+    "CCNuMuDelta" : {
         "title" : "CC #nu_{#mu}-Delta Res",
         "color": COLORS[1]
     },
@@ -157,15 +157,22 @@ SignalDecomposition = {
         "title" : "CC #nu_{#mu} Res",
         "color": COLORS[2]
     },
-    "CCDIS" : {
+    "CCNuMuDIS" : {
         "title" : "CC #nu_{#mu}-DIS",
         "color": COLORS[2]
     },
-    "CCWrongSign": {
+    "CCNuMuWrongSign": {
         "title" : "CC #nu_{#mu} wrong sign", 
         "color": COLORS[7]
+    },
+    "Background" : {
+        "title" : "Backgrounds",
+        "cate" : {"NCDiff", "NuEElastic", "NC", "CC"}, 
+        "color": COLORS[8]
     }
-    }
+}
+
+SIGNAL_DEFINITION = SignalDecomposition
 
 #SignalDecomposition = {
 #    "NueBar" :
@@ -200,28 +207,34 @@ SignalDecomposition = {
 #    }
 #}
 
+# SignalBackground = {
+#     "Signal" :
+#     {
+#         "title" : "CC #nu_{e}",
+#         "cate":{"CCNu","CCNuEQE","CCNuEDelta","CCNuE2p2h","CCNuEDIS","CCNuE"},
+#         "color": COLORS[0]
+#     },
+#     "Background" : {
+#         "title" : "Backgrounds",
+#         #"cate": {"CCPi0","Other","NCDiff","NuEElastic","NonPhaseSpace","NonFiducial","NCCohPi0","NCPi0","CCNu"},
+#         #"cate": {"CCPi0","Other","NCDiff","NuEElastic","NCCohPi0","NCPi0","CCNu"},
+#         "cate": {"CCPi0","CCPi","NCPi","NCOther","CCOther","NCDiff","NuEElastic","NCCohPi0","NCPi0"},
+#         "color": COLORS[4]
+#     }
+# }
+
 SignalBackground = {
     "Signal" :
     {
-        "title" : "CC #nu_{e}",
-        "cate":{"CCNu","CCNuEQE","CCNuEDelta","CCNuE2p2h","CCNuEDIS","CCNuE"},
+        "title" : "CC #nu_{#mu}",
+        "cate":{"CCNuMuQE","CCNuMuDelta","CCNuMu2p2h","CCNuMuDIS","CCNuMu","CCNuMuWrongSign"},
         "color": COLORS[0]
     },
-    "Background" : {
-        "title" : "Backgrounds",
-        #"cate": {"CCPi0","Other","NCDiff","NuEElastic","NonPhaseSpace","NonFiducial","NCCohPi0","NCPi0","CCNu"},
-        #"cate": {"CCPi0","Other","NCDiff","NuEElastic","NCCohPi0","NCPi0","CCNu"},
-        "cate": {"CCPi0","CCPi","NCPi","NCOther","CCOther","NCDiff","NuEElastic","NCCohPi0","NCPi0"},
-        "color": COLORS[4]
-    }
-}
-
-SignalChargedBackground = {
-    "Signal" :
+    "Background" :
     {
-        "title" : "CC #nu_{e}",
-        "cate":{"CCQE","CCDelta","CC2p2h","CCDIS","CCOther","CCWrongSign"},
-        "color": COLORS[0]
+        "title" : "Background",
+        "cate"  : {"NC", "NCDiff", "NuEElastic", "CC"},
+        "color": COLORS[1]
     }
 }
 
@@ -310,6 +323,8 @@ DefaultPlotters={
             "args":(SignalDecomposition,True,False)},
     "stacked":{"func":PlotTools.PrepareStack,
         "args": (SignalDecomposition,)},
+    "stackedSignalDecomp":{"func":PlotTools.PrepareStack,
+               "args": (SignalDecomposition,)},
     "diff":{"func":PlotTools.PrepareDiff},
     "migration":{"func":PlotTools.PrepareMigration,
         "args": (SignalDecomposition,)},
@@ -318,7 +333,9 @@ DefaultPlotters={
     "2Dstacked":{"func":PlotTools.Prepare2DStack,
                "args": (SignalDecomposition,)},
     "category_hist":{"func":PlotTools.CategoryHist,
-                     "args": (SignalChargedBackground,)},
+                     "args": (SignalBackground,)},
+    "profileX":{"func":PlotTools.CategoryProfileX,
+                     "args": (SignalBackground,)},
     "sigdep":{"func":PlotTools.PrepareSignalDecompose,
               "args": (ChargedBackground,True,False)},
     "sigdepratio":{"func":PlotTools.PrepareSignalDecomposeRatio,
@@ -335,6 +352,15 @@ PROB_PLOTS = [
     {"name":"True Energy Inverse vs Biased Neutrino Energy",
       "plot_type" : "migration"},
 ]
+
+def ScaleEN4WithGenericTitle(holder):
+    Default_Scale(holder)
+
+    h = holder.GetHist()
+    if h:
+        h.SetTitle("")
+        h.GetXaxis().SetTitle("Neutrino Energy Estimator (GeV)")
+        h.GetYaxis().SetTitle("NEvents/GeV")
 
 PLOTS_TO_MAKE = [
     ###### ME STERILE PAPER PLOTS ########
@@ -361,11 +387,101 @@ PLOTS_TO_MAKE = [
     #        "plot_type" : 'migration'},
     #{"name":"Reco Energy vs L/E",
     #    "plot_type" : "migration"},
+
+
+    # {"name":"True E Theta Squared",
+    #     "plot_type" : "stacked"},
+    # {"name":"Reco Energy vs L/E",
+    #    "plot_type" : "migration"},
+    # {"name":"Estimator vs Front dEdX",
+    #     "plot_type" : "stacked"},
+
+    # {"name":"Q2",
+    #     "plot_type" : "stackedSignalDecomp"},
+    # {"name":"True W",
+    #     "plot_type" : "stackedSignalDecomp"},
+    # {"name":"True W",
+    #     "plot_type" : "stacked"},
+    # {"name":"True W Exp",
+    #     "plot_type" : "stackedSignalDecomp"},
+    # {"name":"True W Exp",
+    #     "plot_type" : "stacked"},
+    # {"name":"Biased Neutrino Energy",
+    #     "plot_type" : "stacked"},
+
+	# {"name":"True vs Reconstructed Lepton Energy",
+    #     "plot_type" : "category_hist"},
+	# {"name":"True vs Reconstructed Lepton Momentum",
+    #     "plot_type" : "category_hist"},
+	# {"name":"Lepton Momentum Fractional Resolution",
+    #     "plot_type" : "stackedSignalDecomp"},
+	# {"name":"Lepton Energy Fractional Resolution",
+    #     "plot_type" : "stackedSignalDecomp"},
+	# {"name":"True vs Reconstructed Available Energy",
+    #     "plot_type" : "category_hist"},
+	# {"name":"True q0 vs Reconstructed Available Energy",
+    #     "plot_type" : "category_hist"},
+
+    # {"name":"Biased Neutrino Energy Background Fit",
+    #     "plot_type" : "stacked"},        
+    # {"name":"Visible Energy",
+    #     "plot_type" : "stacked"},
+    # {"name":"True Lepton Energy",
+    #     "plot_type" : "stacked"},
+    # {"name":"True Neutrino Energy",
+    #     "plot_type" : "stacked"},
+
+    # {"name":"Reco ThetaX vs Vertex X",
+    #    "plot_type" : "profileX"}, 
+    # # {"name":"Reco ThetaX vs Vertex X",
+    # #    "plot_type" : "category_hist"}, 
+
+    # {"name":"True ThetaX vs Vertex X",
+    #    "plot_type" : "profileX"}, 
+    # # {"name":"True ThetaX vs Vertex X",
+    # #    "plot_type" : "category_hist"}, 
+
+
+    # {"name":"Reco ThetaY vs Vertex Y",
+    #    "plot_type" : "profileX"},    
+    # # {"name":"Reco ThetaY vs Vertex Y",
+    # #    "plot_type" : "category_hist"}, 
+
+    # {"name":"True ThetaY vs Vertex Y",
+    #    "plot_type" : "profileX"},
+    # # {"name":"True ThetaY vs Vertex Y",
+    # #    "plot_type" : "category_hist"}, 
+
+
+    # {"name":"dThetaX vs Vertex X",
+    #    "plot_type" : "profileX"},  
+    # # {"name":"dThetaX vs Vertex X",
+    # #    "plot_type" : "category_hist"},  
+
+    # {"name":"dThetaY vs Vertex Y",
+    #    "plot_type" : "profileX"},  
+    # # {"name":"dThetaY vs Vertex Y",
+    # #    "plot_type" : "category_hist"},  
+
+
+    # {"name":"dPmag_frac vs Vertex X In Det Coordinate",
+    #    "plot_type" : "profileX"}, 
+    # # {"name":"dPmag_frac vs Vertex X In Det Coordinate",
+    # #    "plot_type" : "category_hist"}, 
+
+    # {"name":"dPmag_frac vs Vertex Y In Det Coordinate",
+    #    "plot_type" : "profileX"}, 
+    # # {"name":"dPmag_frac vs Vertex Y In Det Coordinate",
+    # #    "plot_type" : "category_hist"}, 
+
+
+
+
     #{"name":"True Energy vs Biased Neutrino Energy",
     #     "plot_type" : "category_hist"},
     #{"name":"True Energy vs Biased Neutrino Energy",
     #     "plot_type" : "migration"},
-    #{"name":"Reco Energy vs L/E",
+    # {"name":"Reco Energy vs L/E",
     #    "plot_type" : "category_hist"},
 
 

@@ -26,7 +26,7 @@ GIRDOUTPUT ="/pnfs/minerva/persistent/"
 
 
 #SIDEBANDS=["dEdX","Excess_High_Inline","Excess_Low_Inline","High_PsiEe_and_dEdX"]
-SIDEBANDS = [""]
+SIDEBANDS = ["dEdX"]
 
 class _AnalysisConfig(object):
     Defaults = {
@@ -356,6 +356,12 @@ if options.grid:
     #override start variable by $PROCESS variable
     nth_job = int(os.environ["PROCESS"])
     options.count[0]=nth_job*options.count[1]+options.count[0]
+# if options.grid:
+#     # For grid jobs, the wrapper already passes the correct starting offset:
+#     #   --count <count_start> <count_n>
+#     # so do not apply PROCESS again here.
+#     pass
+
 
 if options.testing:
     options.count = [0,1]

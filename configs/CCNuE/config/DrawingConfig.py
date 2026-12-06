@@ -8,7 +8,7 @@ from config.SystematicsConfig import CONSOLIDATED_ERROR_GROUPS,DETAILED_ERROR_GR
 
 
 Default_Plot_Type="stacked"
-Default_Scale = lambda histHolder:histHolder.POTScale(True)
+Default_Scale = lambda histHolder:histHolder.POTScale(False)
 DefaultSlicer = PlotTools.PrepareSlicer
 
 
@@ -103,7 +103,7 @@ SignalDecomposition = {
         "color": COLORS[1]
     },
     "CCNuE": {
-        "title" : "CC #nu_{e}-Res", 
+        "title" : "CC #nu_{e} Others", 
         "color": COLORS[4]
     },
     "CCNuEDIS" : {
@@ -189,6 +189,60 @@ ThesisCategories = {
         "color": COLORS1[4]
     }
 }
+
+DiagnosticCategories = {
+    "CCNuEQE" :
+    {
+        "title" : "CC #nu_{e}-QE",
+        "cate":{"CCNuEQE"},
+        "color": COLORS[3]
+    },
+    "CCNuEOthers" :
+    {
+        "title" : "CC #nu_{e} Others",
+        "cate":{"CCNuEDelta","CCNuE2p2h","CCNuEDIS","CCNuE"},
+        "color": COLORS[4]
+    },
+    "CCNuEWrongSign" : {
+        "title" : "CC #nu_{e} wrong sign",
+        "cate"  : {"CCNuEWrongSign"},
+        "color" : COLORS[2]
+    },
+    "NCDiff" :
+    {
+        "title" : "NC Diffractive",
+        "color": COLORS[9]
+    },
+    "NuEElastic" : {
+        "title" : "#nu + e",
+        "color": COLORS[1]
+    },
+    "CCPi0" : {
+        "title" : "CC #nu_{#mu} #pi^{0}",
+        "cate": {"CCPi0"},
+        "color": COLORS[6]
+    },
+    "NCPi0" : {
+        "title" : "NC #pi^{0}",
+        "cate": {"NCPi0"},
+        "color": COLORS[5]
+    },
+    "CCOther" : {
+        "title" : "CC #nu_{#mu} other",
+        "cate": {"CCPi","CCOther"},
+        "color": COLORS[7]
+    },
+    "NCOther" : {
+        "title" : "NC #nu_{#mu} other",
+        "cate": {"NCPi","NCOther"},
+        "color": COLORS[8]
+    },
+    "NCCohPi0": {
+        "title" : "NC Coh #pi^{0}", 
+        "color": COLORS[12]
+    }
+}
+
 BackgroundDecomposition = {
     "NCDiff" :
     {
@@ -310,6 +364,25 @@ SignalChargedBackground = {
     }
 }
 
+CCnueNuEElasticOthers = {
+    "CCnue" :
+    {
+        "title" : "CC #nu_{e}",
+        "cate":{"CCNuEQE","CCNuEDelta","CCNuE2p2h","CCNuEDIS","CCNuE"},
+        "color": COLORS[0]
+    },
+    "NuEElastic" : {
+        "title" : "#nu+e",
+        "cate": {"NuEElastic"},
+        "color": COLORS[2]
+    },
+    "Others" : {
+        "title" : "Others",
+        "cate": {"CCPi0","CCPi0Proton","CCOther","CCPi","NCOther","NCDiff","NCCohPi0","NCPi0","NCPi0Proton","NCPi"},
+        "color": COLORS[1]
+    }
+}
+
 ChargedBackground = {
     "CCBackground" : {
         "title" : "Charged Current Backgrounds",
@@ -388,9 +461,13 @@ DefaultPlotters={
     "err": {"func": PlotTools.PrepareErr,
             "args":(SignalDecomposition,True,False,CONSOLIDATED_ERROR_GROUPS)},
     "stacked":{"func":PlotTools.PrepareStack,
-               "args": (ThesisCategories,)},
-    "2Dstacked":{"func":PlotTools.Prepare2DStack,
+               "args": (DiagnosticCategories,)},
+    "stackedSignalDecomp":{"func":PlotTools.PrepareStack,
                "args": (SignalDecomposition,)},
+    # "2Dstacked":{"func":PlotTools.Prepare2DStack,
+    #            "args": (SignalDecomposition,)},
+    "2Dstacked":{"func":PlotTools.Prepare2DStack,
+            "args": (ThesisCategories,)},
     "rebin_stacked":{"func":PlotTools.RebinPrepareStack,
                "args": (Categories,)},
     "hist2d":{"func":PlotTools.PrepareHist2D,
@@ -399,7 +476,9 @@ DefaultPlotters={
     "migration":{"func":PlotTools.PrepareMigration,
                     "args": (SignalOnly,)},
     "category_hist":{"func":PlotTools.CategoryHist,
-                     "args": (SignalChargedBackground,)},
+                     "args": (CCnueNuEElasticOthers,)},
+    "profileX":{"func":PlotTools.CategoryProfileX,
+                     "args": (CCnueNuEElasticOthers,)},
     "sigdep":{"func":PlotTools.PrepareSignalDecompose,
               "args": (ChargedBackground,True,False)},
     "sigdepratio":{"func":PlotTools.PrepareSignalDecomposeRatio,
@@ -416,6 +495,15 @@ PROB_PLOTS = [
     {"name":"True Energy Inverse vs Biased Neutrino Energy",
       "plot_type" : "migration"},
 ]
+
+def ScaleEN4WithGenericTitle(holder):
+    Default_Scale(holder)
+
+    h = holder.GetHist()
+    if h:
+        h.SetTitle("")
+        h.GetXaxis().SetTitle("Neutrino Energy Estimator (GeV)")
+        h.GetYaxis().SetTitle("NEvents/GeV")
 
 PLOTS_TO_MAKE = [
     ###### ME STERILE PAPER PLOTS ########
@@ -451,12 +539,25 @@ PLOTS_TO_MAKE = [
     #{"name":"Front dEdX"},
     #{"name":"True Energy vs Biased Neutrino Energy",
     #    "plot_type" : "migration"},
-    #{"name":"Proton Length"},
-    #{"name":"Proton Electron Angle"},
+    # {"name":"E Theta Squared",
+    #     "plot_type" : "stacked"},
+    # {"name":"Visible Energy",
+    #     "plot_type" : "stacked"},
+    # {"name":"Lepton Pt",
+    #     "plot_type" : "stacked"},
 
-    #{"name":"True Energy vs Biased Neutrino Energy",
+    # {"name":"Q2",
+    #     "plot_type" : "stacked"},
+    # {"name":"Available Energy vs True W"},
+    # {"name":"Available Energy vs Lepton Pt"},
+    # {"name":"Front dEdX"},
+
+    # {"name":"Proton Length"},
+    # {"name":"Proton Electron Angle"},
+
+    # {"name":"True Energy vs Biased Neutrino Energy",
     #        "plot_type" : 'migration'},
-    #{"name":"Reco Energy vs L/E",
+    # {"name":"Reco Energy vs L/E",
     #    "plot_type" : "migration"},
     #{"name":"Estimator vs Proton Length"},
     #{"name":"Estimator vs Proton Length",
@@ -469,12 +570,12 @@ PLOTS_TO_MAKE = [
     #{"name":"Estimator vs Front dEdX",
     #        "plot_type" : "2Dstacked"},
     #{"name":"Estimator vs Lepton Pt"},
-    #{"name":"Estimator vs Lepton Pt",
+    # {"name":"Estimator vs Lepton Pt",
     #        "plot_type" : "2Dstacked"},
     #{"name":"True Energy vs Biased Neutrino Energy",
     #        "plot_type" : 'migration'},
-    #{"name":"Estimator vs Available Energy"},
-    #{"name":"Estimator vs Available Energy",
+    # {"name":"Estimator vs Available Energy"},
+    # {"name":"Estimator vs Available Energy",
     #        "plot_type" : "2Dstacked"},
 
     #{"name":"Biased Neutrino Energy",

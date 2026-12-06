@@ -28,11 +28,11 @@ EM_ENERGY_SCALE_SHIFT_ECAL = -0.058 # downward 5.8%
 # EM scale uncertainty in ECAL,HCAL, quoted from nu+e paper
 EM_ENERGY_SCALE_UNCERTAINTY = {
     "ECAL": 0.015,
-    "HCAL"   : 0.05,
-    "Tracker": 0.02
+    "HCAL"   : 0.05
 }
 
-BEAM_ANGLE = math.radians(-3.3)
+# BEAM_ANGLE = math.radians(-3.3)
+BEAM_ANGLE = -0.05887  # rad, MinervaUnits::numi_beam_angle_rad
 BEAM_XANGLE_UNCERTAINTY = 1*1e-3 #radians
 BEAM_YANGLE_UNCERTAINTY = 0.9*1e-3
 

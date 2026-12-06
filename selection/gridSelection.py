@@ -1,3 +1,4 @@
+import subprocess
 import datetime as dt
 import os, time, sys, math
 from config.GRIDConfig import gridargs,anaargs
@@ -11,9 +12,10 @@ CONFIG=os.environ["PYTHONPATH"].split(":")[0].split("/")[-1]
 def createTarball(outDir):
   found = os.path.isfile(outDir)
   if(not found):
-    cmd = "tar -czf %s -C %s %s"%(outDir, baseDir+"../", "{} {}".format(MacroName,MAT))# remove /Ana/CCNuE from baseDir bc want to tar the release.
+    cmd = "tar --exclude='%s/studies/fsi' --exclude='%s/fsi_*' --exclude='%s/.git' -czf %s -C %s %s"%(MacroName, MacroName, MacroName, outDir, baseDir+"../", "{} {}".format(MacroName,MAT))# remove /Ana/CCNuE from baseDir bc want to tar the release.
     print(cmd)
-    os.system(cmd)
+    # os.system(cmd)
+    subprocess.run(cmd, shell=True, check=True)
 
 def unpackTarball( mywrapper):
   mywrapper.write("cd $CONDOR_DIR_INPUT\n")
@@ -25,13 +27,17 @@ def unpackTarball( mywrapper):
   mywrapper.write("spack load python@3.9.15\n")
   mywrapper.write("spack load ifdhc-config@2.6.20%gcc@11.4.1 arch=linux-almalinux9-x86_64_v3\n")
   mywrapper.write("spack load py-numpy@1.24.3%gcc@12.2.0\n")
-
+  # mywrapper.write("htgettoken -i minerva --a htvaultprod.fnal.gov\n")
+  mywrapper.write("htgettoken -i minerva --vaultserver htvaultprod.fnal.gov\n")
+  # mywrapper.write("export BEARER_TOKEN_FILE=/run/user/`id -u`/bt_u`id -u`\n")
+  # mywrapper.write("export BEARER_TOKEN_FILE=/tmp/bt_token_minerva_Analysis_`id -u`\n")
   mywrapper.write("tar -xvzf {}\n".format(outdir_tarball.split("/")[-1]))
   mywrapper.write("export MINERVA_PREFIX=`pwd`/{}\n".format(MAT))
   mywrapper.write("pushd {}/bin\n".format(MAT))
-  mywrapper.write("source setup.sh\n")
+  # mywrapper.write("source setup.sh\n")
   mywrapper.write("popd\n")
   mywrapper.write("pushd {}\n".format(MacroName))
+  mywrapper.write("source setup.sh\n")
   mywrapper.write("source setup_ccnue.sh {}\n".format(CONFIG))
   mywrapper.write("export LD_LIBRARY_PATH=${ROOTSYS}/lib/root:${LD_LIBRARY_PATH}\n")
   
@@ -44,8 +50,7 @@ def addBashLine( wrapper , command ):
   wrapper.write("%s\n" % command)
   wrapper.write("echo '---------------'\n")
 
-
-def submitJob( tupleName):
+def submitJob(tupleName):
 
   wrapper_name = "grid_wrappers/%s/%s_wrapper.sh" % ( processingID , tupleName ) 
   
@@ -56,33 +61,63 @@ def submitJob( tupleName):
   my_wrapper.write( "cd $CCNUEROOT/selection\n")
   my_wrapper.write( "export USER=$(whoami)\n")
 
-  my_wrapper.write( "python eventSelection.py -p %s --grid --%s-only --ntuple_tag %s --count %d %d  --output $CONDOR_DIR_HISTS %s &> $CONDOR_DIR_LOGS/%s-${PROCESS}.log\n" % (playlist, dataSwitch, gridargs.ntuple_tag, start, count, argstring,tupleName) )
-  my_wrapper.write("exit $?\n")
+  my_wrapper.write(
+    "( /usr/bin/time -v python eventSelection.py -p %s --grid --%s-only --ntuple_tag %s --count %d %d --output $CONDOR_DIR_HISTS %s ) &> $CONDOR_DIR_LOGS/%s-${PROCESS}.log\n"
+    % (playlist, dataSwitch, gridargs.ntuple_tag, start, count, argstring, tupleName)
+  )
+
+  my_wrapper.write("status=$?\n")
+  my_wrapper.write("if [ $status -ne 0 ]; then\n")
+  my_wrapper.write("  echo '[ERROR] eventSelection.py crashed with status $status' >&2\n")
+  my_wrapper.write("  exit $status\n")
+  my_wrapper.write("fi\n")
+
+  my_wrapper.write("n_files=$(ls $CONDOR_DIR_HISTS | wc -l)\n")
+  my_wrapper.write("if [ $n_files -eq 0 ]; then\n")
+  my_wrapper.write("  echo '[ERROR] No output files created in $CONDOR_DIR_HISTS' >&2\n")
+  my_wrapper.write("  exit 1\n")
+  my_wrapper.write("fi\n")
+
+  my_wrapper.write("exit 0\n")
   my_wrapper.close()
   
   os.system( "chmod 777 %s" % wrapper_name )
+  expected_lifetime = 4 if dataSwitch == "data" else 8
   
   avoidReqs = "--append_condor_requirements='(regexp(\".*fnpc7.*\",Machine) == FALSE)'"
-  cmd = "jobsub_submit --group=minerva %s -l '+SingularityImage=\\\"/cvmfs/singularity.opensciencegrid.org/fermilab/fnal-wn-el9:latest\\\"' -c has_avx2==True --resource-provides=usage_model=DEDICATED,OPPORTUNISTIC --role=Analysis --memory %dMB -f %s -d HISTS %s -d LOGS %s -N %d --expected-lifetime=%dh  file://%s/%s" % (avoidReqs , memory , outdir_tarball , outdir_hists , outdir_logs , njobs, 36, os.environ["PWD"] , wrapper_name )
+  cmd = "jobsub_submit --group=minerva %s -l '+SingularityImage=\\\"/cvmfs/singularity.opensciencegrid.org/fermilab/fnal-wn-el9:latest\\\"' -c has_avx2==True --resource-provides=usage_model=DEDICATED,OPPORTUNISTIC --role=Analysis --memory %dMB -f %s -d HISTS %s -d LOGS %s -N %d --expected-lifetime=%dh  file://%s/%s" % (avoidReqs, 
+      memory, outdir_tarball, outdir_hists, outdir_logs, njobs, expected_lifetime, os.environ["PWD"] , wrapper_name )
   os.system(cmd)
-
-  #cmdname = "jobsub_commands/submit_wrapper.sh"
-  #jobsubcmd = open(cmdname, "w")
-  #jobsubcmd.write("#!/bin/sh\n")
-
-  #jobsubcmd.write(cmd+"\n")
-  #jobsubcmd.close()
-  #os.system( "chmod 777 %s" % cmdname)
 
 if __name__ == '__main__':
   PNFS_switch = gridargs.PNFS_switch
   processingID = '%s_%s-%s' % ("CCNUE_selection", dt.date.today() , dt.datetime.today().strftime("%H%M%S") )
-  outdir_hists = "/pnfs/minerva/%s/users/%s/%s_hists" % (PNFS_switch,os.environ["USER"],processingID)
-  os.system( "mkdir -p %s" % outdir_hists )
-  outdir_logs = "/pnfs/minerva/%s/users/%s/%s_logs" % (PNFS_switch,os.environ["USER"],processingID)
-  os.system( "mkdir -p %s" % outdir_logs )
-  os.system( "mkdir -p grid_wrappers/%s" % processingID )
-  outdir_tarball=gridargs.tarball if gridargs.tarball else "/pnfs/minerva/resilient/tarballs/%s-%s.tar.gz" % (os.environ["USER"],processingID)
+  outdir_hists = "/pnfs/minerva/%s/users/%s/%s_hists" % (
+      PNFS_switch, os.environ["USER"], processingID
+  )
+  os.system("mkdir -p %s" % outdir_hists)
+
+  outdir_logs = "/pnfs/minerva/%s/users/%s/%s_logs" % (
+      PNFS_switch, os.environ["USER"], processingID
+  )
+  os.system("mkdir -p %s" % outdir_logs)
+
+  os.system("mkdir -p grid_wrappers/%s" % processingID)
+
+  outdir_tarball = gridargs.tarball if gridargs.tarball else "/pnfs/minerva/resilient/tarballs/%s-%s.tar.gz" % (
+      os.environ["USER"], processingID
+  )
+
+  print("==================================================")
+  print("[GRID_PROCESSING_ID] %s" % processingID)
+  print("[GRID_OUTPUT_HISTS] %s" % outdir_hists)
+  print("[GRID_OUTPUT_LOGS] %s" % outdir_logs)
+  print("[GRID_TARBALL] %s" % outdir_tarball)
+  print("==================================================")
+
+  # tarball_dir = "/pnfs/minerva/scratch/users/%s/tarballs" % os.environ["USER"]
+  # os.system("mkdir -p %s" % tarball_dir)
+  # outdir_tarball = gridargs.tarball if gridargs.tarball else "%s/%s-%s.tar.gz" % (tarball_dir, os.environ["USER"], processingID)
   createTarball(outdir_tarball)
 
   for playlist in gridargs.playlists:

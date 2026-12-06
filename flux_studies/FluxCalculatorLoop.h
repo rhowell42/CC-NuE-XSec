@@ -31,8 +31,11 @@ public:
         const std::vector<double>& beamFocusEnergyEdges =
             std::vector<double>(),
         const std::vector<double>& beamFocusResponseWeights =
+<<<<<<< HEAD
             std::vector<double>(),
         const std::vector<double>& potCountingWeights =
+=======
+>>>>>>> copied-quinn-main
             std::vector<double>()
     );
 };
