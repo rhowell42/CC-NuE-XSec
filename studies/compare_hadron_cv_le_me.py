@@ -1,4 +1,3 @@
-
 #!/usr/bin/env python3
 
 import argparse
@@ -18,10 +17,7 @@ PLAYLIST = BASE / "file_option/playlist_mcle1p8.txt"
 
 LE_DIR = BASE / "custom_mhrwKineRenorm"
 
-ME_DIR = Path(
-    "/exp/minerva/app/users/qvuong/MAT_AL9/"
-    "opt/lib/data/mhrwKineRenorm"
-)
+ME_DIR = Path("/exp/minerva/app/users/qvuong/MAT_AL9/" "opt/lib/data/mhrwKineRenorm")
 
 LE_FILENAME = (
     "Renorm_Kine_Truth_Minerva1_v10_HD_"
@@ -33,10 +29,9 @@ ME_FILENAME = (
     "withElastics_RwgtNeutronCV_z5991-8408_a850.root"
 )
 
-ENERGY_BINS = np.array([
-    0, 0.5, 1, 1.5, 2, 2.5, 3, 4,
-    5, 6, 8, 10, 12, 15, 20, 30, 50
-], dtype=float)
+ENERGY_BINS = np.array(
+    [0, 0.5, 1, 1.5, 2, 2.5, 3, 4, 5, 6, 8, 10, 12, 15, 20, 30, 50], dtype=float
+)
 
 
 def worker(mode, renorm_dir, output, max_events, max_files):
@@ -83,14 +78,9 @@ def worker(mode, renorm_dir, output, max_events, max_files):
     MU.SetMHRWeightNeutronCVReweight(True)
     MU.SetMHRWeightElastics(True)
 
-    result = MU.SetMHRWeightFilename(
-        "Renorm_Kine_Truth",
-        str(renorm_dir)
-    )
+    result = MU.SetMHRWeightFilename("Renorm_Kine_Truth", str(renorm_dir))
     if result is False:
-        raise RuntimeError(
-            "SetMHRWeightFilename rejected configuration"
-        )
+        raise RuntimeError("SetMHRWeightFilename rejected configuration")
 
     universe = CVSystematicUniverse(chain, 0)
 
@@ -98,10 +88,7 @@ def worker(mode, renorm_dir, output, max_events, max_files):
     if max_events > 0:
         total = min(total, max_events)
 
-    print(
-        f"[{mode}] files={len(files)} entries={total}",
-        flush=True
-    )
+    print(f"[{mode}] files={len(files)} entries={total}", flush=True)
 
     accepted = 0
 
@@ -128,30 +115,18 @@ def worker(mode, renorm_dir, output, max_events, max_files):
             w = float(universe.GetGeantHadronWeight())
 
             if not math.isfinite(w):
-                raise RuntimeError(
-                    f"Nonfinite hadron weight: entry={i}, w={w}"
-                )
+                raise RuntimeError(f"Nonfinite hadron weight: entry={i}, w={w}")
 
             writer.writerow([i, enu, w])
             accepted += 1
 
             if accepted <= 10:
-                print(
-                    f"[{mode}] entry={i} "
-                    f"Enu={enu:.4f} GeV w={w:.6f}",
-                    flush=True
-                )
+                print(f"[{mode}] entry={i} " f"Enu={enu:.4f} GeV w={w:.6f}", flush=True)
 
             if i % 10000 == 0 and i > 0:
-                print(
-                    f"[{mode}] processed={i}",
-                    flush=True
-                )
+                print(f"[{mode}] processed={i}", flush=True)
 
-    print(
-        f"[{mode}] selected events={accepted}",
-        flush=True
-    )
+    print(f"[{mode}] selected events={accepted}", flush=True)
 
 
 def run_worker(mode, directory, output, args):
@@ -159,11 +134,16 @@ def run_worker(mode, directory, output, args):
         sys.executable,
         str(Path(__file__).resolve()),
         "--worker",
-        "--mode", mode,
-        "--renorm-dir", str(directory),
-        "--output", str(output),
-        "--max-events", str(args.max_events),
-        "--max-files", str(args.max_files),
+        "--mode",
+        mode,
+        "--renorm-dir",
+        str(directory),
+        "--output",
+        str(output),
+        "--max-events",
+        str(args.max_events),
+        "--max-files",
+        str(args.max_files),
     ]
 
     subprocess.run(command, check=True)
@@ -173,21 +153,16 @@ def read_weights(filename):
     with open(filename) as f:
         rows = list(csv.DictReader(f))
 
-    entries = np.array(
-        [int(r["entry"]) for r in rows], dtype=np.int64
-    )
-    energies = np.array(
-        [float(r["enu_gev"]) for r in rows]
-    )
-    weights = np.array(
-        [float(r["hadron_weight"]) for r in rows]
-    )
+    entries = np.array([int(r["entry"]) for r in rows], dtype=np.int64)
+    energies = np.array([float(r["enu_gev"]) for r in rows])
+    weights = np.array([float(r["hadron_weight"]) for r in rows])
 
     return entries, energies, weights
 
 
 def summarize(energies, le_weights, me_weights, outdir):
     import matplotlib
+
     matplotlib.use("Agg")
     import matplotlib.pyplot as plt
 
@@ -201,12 +176,17 @@ def summarize(energies, le_weights, me_weights, outdir):
 
     with open(summary, "w", newline="") as f:
         writer = csv.writer(f)
-        writer.writerow([
-            "enu_low", "enu_high", "n_events",
-            "mean_le", "mean_me",
-            "mean_le_minus_unity",
-            "mean_me_minus_unity"
-        ])
+        writer.writerow(
+            [
+                "enu_low",
+                "enu_high",
+                "n_events",
+                "mean_le",
+                "mean_me",
+                "mean_le_minus_unity",
+                "mean_me_minus_unity",
+            ]
+        )
 
         for lo, hi in zip(ENERGY_BINS[:-1], ENERGY_BINS[1:]):
             mask = (energies >= lo) & (energies < hi)
@@ -223,20 +203,13 @@ def summarize(energies, le_weights, me_weights, outdir):
             me_means.append(me)
             counts.append(n)
 
-            writer.writerow([
-                lo, hi, n,
-                le, me,
-                le - 1, me - 1
-            ])
+            writer.writerow([lo, hi, n, le, me, le - 1, me - 1])
 
     le_means = np.array(le_means)
     me_means = np.array(me_means)
 
     print("\n========== HADRON CV WEIGHT SUMMARY ==========")
-    print(
-        f"{'Enu (GeV)':>14} {'N':>8} "
-        f"{'LE':>12} {'ME':>12}"
-    )
+    print(f"{'Enu (GeV)':>14} {'N':>8} " f"{'LE':>12} {'ME':>12}")
 
     for i in range(len(centers)):
         print(
@@ -251,28 +224,31 @@ def summarize(energies, le_weights, me_weights, outdir):
     print("  Unity:", 1.0)
     print("  LE:", np.mean(le_weights))
     print("  ME:", np.mean(me_weights))
-    print("  LE nonunity fraction:",
-          np.mean(np.abs(le_weights - 1) > 1e-8))
-    print("  ME nonunity fraction:",
-          np.mean(np.abs(me_weights - 1) > 1e-8))
+    print("  LE nonunity fraction:", np.mean(np.abs(le_weights - 1) > 1e-8))
+    print("  ME nonunity fraction:", np.mean(np.abs(me_weights - 1) > 1e-8))
 
     plt.figure(figsize=(10, 6))
 
     plt.axhline(
-        1.0, color="black", linestyle="--",
-        linewidth=2, label="Unity (no hadron CV)"
+        1.0, color="black", linestyle="--", linewidth=2, label="Unity (no hadron CV)"
     )
 
     plt.plot(
-        centers, le_means,
-        "o-", linewidth=2, markersize=5,
-        label="LE renormalization (ours)"
+        centers,
+        le_means,
+        "o-",
+        linewidth=2,
+        markersize=5,
+        label="LE renormalization (ours)",
     )
 
     plt.plot(
-        centers, me_means,
-        "s-", linewidth=2, markersize=5,
-        label="ME1A renormalization on LE events"
+        centers,
+        me_means,
+        "s-",
+        linewidth=2,
+        markersize=5,
+        label="ME1A renormalization on LE events",
     )
 
     plt.xlabel(r"True neutrino energy $E_\nu$ (GeV)")
@@ -299,17 +275,12 @@ def main():
     parser.add_argument("--output")
     parser.add_argument("--max-events", type=int, default=20000)
     parser.add_argument("--max-files", type=int, default=1)
-    parser.add_argument(
-        "--outdir", default="studies/hadron_cv_comparison"
-    )
+    parser.add_argument("--outdir", default="studies/hadron_cv_comparison")
 
     args = parser.parse_args()
 
     if args.worker:
-        worker(
-            args.mode, args.renorm_dir,
-            args.output, args.max_events, args.max_files
-        )
+        worker(args.mode, args.renorm_dir, args.output, args.max_events, args.max_files)
         return
 
     outdir = Path(args.outdir).resolve()

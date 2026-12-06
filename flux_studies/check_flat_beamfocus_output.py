@@ -19,9 +19,7 @@ def load_csv_weights(csv_path, column):
 
         if missing:
             raise RuntimeError(
-                "CSV is missing required columns: {}".format(
-                    ", ".join(sorted(missing))
-                )
+                "CSV is missing required columns: {}".format(", ".join(sorted(missing)))
             )
 
         for row in reader:
@@ -48,9 +46,7 @@ def find_mnvh1d(root_file, requested_name=None):
         obj = root_file.Get(requested_name)
 
         if not obj:
-            raise RuntimeError(
-                "Histogram '{}' was not found.".format(requested_name)
-            )
+            raise RuntimeError("Histogram '{}' was not found.".format(requested_name))
 
         return requested_name, obj
 
@@ -104,23 +100,18 @@ def main():
     root_file = ROOT.TFile.Open(args.root_file, "READ")
 
     if not root_file or root_file.IsZombie():
-        raise RuntimeError(
-            "Could not open ROOT file '{}'.".format(args.root_file)
-        )
+        raise RuntimeError("Could not open ROOT file '{}'.".format(args.root_file))
 
     hist_name, mnv_hist = find_mnvh1d(
         root_file,
         requested_name=args.hist_name,
     )
 
-    band_names = [
-        str(name) for name in mnv_hist.GetVertErrorBandNames()
-    ]
+    band_names = [str(name) for name in mnv_hist.GetVertErrorBandNames()]
 
     if args.band_name not in band_names:
         raise RuntimeError(
-            "Histogram '{}' does not contain band '{}'. Available bands: {}"
-            .format(
+            "Histogram '{}' does not contain band '{}'. Available bands: {}".format(
                 hist_name,
                 args.band_name,
                 ", ".join(band_names),
@@ -186,10 +177,7 @@ def main():
         if not passed:
             failed_universes += 1
 
-        if (
-            output_u < args.print_universes
-            or not passed
-        ):
+        if output_u < args.print_universes or not passed:
             print(
                 "output u={:4d}  source u={:4d}  "
                 "CSV={:.10f}  max|ratio-CSV|={:.3e}  "
@@ -206,11 +194,7 @@ def main():
     print("\n[SUMMARY]")
     print("  checked bins       = {}".format(checked_bins))
     print("  failed universes   = {}".format(failed_universes))
-    print(
-        "  global max abs diff= {:.6e}".format(
-            global_max_abs_diff
-        )
-    )
+    print("  global max abs diff= {:.6e}".format(global_max_abs_diff))
 
     if failed_universes == 0:
         print(

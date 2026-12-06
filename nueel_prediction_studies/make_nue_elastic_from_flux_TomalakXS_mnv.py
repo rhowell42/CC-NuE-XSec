@@ -37,9 +37,7 @@ def get_mnv_hist(root_file, hist_name):
 
     if not h:
         f.Close()
-        raise RuntimeError(
-            f"Could not find histogram {hist_name} in {root_file}"
-        )
+        raise RuntimeError(f"Could not find histogram {hist_name} in {root_file}")
 
     # Do NOT Clone(), SetDirectory(0), or close the file here.
     ROOT.SetOwnership(h, False)
@@ -207,22 +205,18 @@ def dsigma_dTe_tomalak(Enu, Te, flavor, rad_corr):
 
     if flavor in ("nue", "numu"):
         bracket = (
-            cLL * cLL
-            + cLR * cLR * (1.0 - y) * (1.0 - y)
-            - cLL * cLR * ME * y / Enu
+            cLL * cLL + cLR * cLR * (1.0 - y) * (1.0 - y) - cLL * cLR * ME * y / Enu
         )
     elif flavor in ("nuebar", "numubar"):
         bracket = (
-            cLR * cLR
-            + cLL * cLL * (1.0 - y) * (1.0 - y)
-            - cLR * cLL * ME * y / Enu
+            cLR * cLR + cLL * cLL * (1.0 - y) * (1.0 - y) - cLR * cLL * ME * y / Enu
         )
     else:
         raise ValueError(f"Unknown flavor: {flavor}")
 
     dsigma_dy = factor * bracket
     delta = rad_corr.get(Enu, y)
-    dsigma_dy *= (1.0 + delta)
+    dsigma_dy *= 1.0 + delta
 
     return (dsigma_dy / Enu) * GEV2_TO_CM2
 
@@ -383,12 +377,10 @@ def main():
         default="nue_elastic_prediction_TomalakXS_mnv.root",
     )
 
-
     parser.add_argument(
         "--tomalak-dir",
         default=(
-            "/exp/minerva/data/users/qvuong/"
-            "nueel_prediction_studies/tomalak_inputs"
+            "/exp/minerva/data/users/qvuong/" "nueel_prediction_studies/tomalak_inputs"
         ),
         help="Directory containing the frozen Tomalak correction CSV files.",
     )
@@ -430,19 +422,16 @@ def main():
             f"{tomalak_dir}/f10_muonNeutrinos.csv",
             "numu",
         ),
-
         "numubar": RadCorrTomalak(
             f"{tomalak_dir}/f1_muonAntineutrinos.csv",
             f"{tomalak_dir}/f10_muonAntineutrinos.csv",
             "numubar",
         ),
-
         "nue": RadCorrTomalak(
             f"{tomalak_dir}/f1_electronNeutrinos.csv",
             f"{tomalak_dir}/f10_electronNeutrinos.csv",
             "nue",
         ),
-
         "nuebar": RadCorrTomalak(
             f"{tomalak_dir}/f1_electronAntineutrinos.csv",
             f"{tomalak_dir}/f10_electronAntineutrinos.csv",
@@ -458,8 +447,7 @@ def main():
     }
 
     active_flavors = [
-        flavor for flavor, filename in input_files.items()
-        if filename is not None
+        flavor for flavor, filename in input_files.items() if filename is not None
     ]
 
     if not active_flavors:
@@ -486,16 +474,11 @@ def main():
                 f"Available bands: {available}"
             )
 
-        this_n_universes = (
-            h_flux.GetVertErrorBand(args.flux_band_name).GetNHists()
-        )
+        this_n_universes = h_flux.GetVertErrorBand(args.flux_band_name).GetNHists()
 
         if n_universes is None:
             n_universes = this_n_universes
-            print(
-                f"Using {n_universes} universes from "
-                f"'{args.flux_band_name}'"
-            )
+            print(f"Using {n_universes} universes from " f"'{args.flux_band_name}'")
         elif this_n_universes != n_universes:
             raise RuntimeError(
                 "Flux universe count mismatch: "
@@ -517,10 +500,7 @@ def main():
         flavor_cv[flavor] = h_cv
         flavor_universes[flavor] = h_univs
 
-        print(
-            f"  {flavor:7s} CV total = "
-            f"{h_cv.Integral():.8e}"
-        )
+        print(f"  {flavor:7s} CV total = " f"{h_cv.Integral():.8e}")
 
         # Now all information from this input MnvH1D has been copied
         # into our own temporary TH1Ds, so it is safe to close.
@@ -560,8 +540,7 @@ def main():
         for i in range(0, h_total.GetNbinsX() + 2):
             h_total.SetBinContent(
                 i,
-                h_total.GetBinContent(i)
-                + flavor_cv[flavor].GetBinContent(i),
+                h_total.GetBinContent(i) + flavor_cv[flavor].GetBinContent(i),
             )
 
     total_band = h_total.GetVertErrorBand(args.flux_band_name)
@@ -575,8 +554,7 @@ def main():
             for i in range(0, h_total.GetNbinsX() + 2):
                 h_total_u.SetBinContent(
                     i,
-                    h_total_u.GetBinContent(i)
-                    + h_flavor_u.GetBinContent(i),
+                    h_total_u.GetBinContent(i) + h_flavor_u.GetBinContent(i),
                 )
 
     fout = ROOT.TFile(args.output, "RECREATE")
@@ -603,9 +581,7 @@ def main():
         f"Preserved vertical error band '{args.flux_band_name}' "
         f"with {n_universes} universes."
     )
-    print(
-        "The total uses the same universe index u across all flavors."
-    )
+    print("The total uses the same universe index u across all flavors.")
 
 
 if __name__ == "__main__":

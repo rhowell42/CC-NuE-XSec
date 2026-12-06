@@ -1,8 +1,8 @@
 #!/usr/bin/env python
 
 """
-  eventSelection.py:
-  The executalbe to perform event selection
+eventSelection.py:
+The executalbe to perform event selection
 
 """
 
@@ -16,7 +16,7 @@ from itertools import chain
 import math
 
 
-#start loading my modules
+# start loading my modules
 from tools import Utilities
 from config.PlotConfig import HISTS_TO_MAKE
 from config.AnalysisConfig import AnalysisConfig
@@ -28,12 +28,11 @@ from tools.MyHistograms import MakePlotProcessors
 from tools import TruthTools
 from config import SystematicsConfig
 
-#def timeout_handler(signum,frame):
+# def timeout_handler(signum,frame):
 #    print "some steps takes forever to finish, I am not going to wait."
 #    raise Exception("time out")
 
 ROOT.TH1.AddDirectory(False)
-
 
 
 # Replace plotRecoKin in selection/eventSelection.py with this function.
@@ -52,21 +51,32 @@ def plotRecoKin(mc, chainwrapper, outfile):
     bad_calls = 0
     bad_weights = 0
 
-    print("[SWAP DEBUG] config={} USE_SWAPPED={} MC={} is_pc={} max_CV_events={}".format(
-        SystematicsConfig.__file__, swapped, mc, AnalysisConfig.is_pc, debug_limit), flush=True)
+    print(
+        "[SWAP DEBUG] config={} USE_SWAPPED={} MC={} is_pc={} max_CV_events={}".format(
+            SystematicsConfig.__file__, swapped, mc, AnalysisConfig.is_pc, debug_limit
+        ),
+        flush=True,
+    )
     if debug_enabled and not callable(getattr(syst, "get_swapped_flux_ratio", None)):
         raise RuntimeError(
             "tools.SystematicsUniverse.get_swapped_flux_ratio is missing. "
-            "Import the helper there, or define it there, before running this diagnostic.")
+            "Import the helper there, or define it there, before running this diagnostic."
+        )
 
     kin_cal = KinematicsCalculator(
-        correct_beam_angle=True, correct_MC_energy_scale=False,
-        calc_true=mc, is_pc=AnalysisConfig.is_pc)
+        correct_beam_angle=True,
+        correct_MC_energy_scale=False,
+        calc_true=mc,
+        is_pc=AnalysisConfig.is_pc,
+    )
     eventClassifier = EventClassifier(
         classifiers=["Reco", "Truth"] if mc else ["Reco"],
-        use_kin_cuts=True, use_sideband=AnalysisConfig.sidebands)
+        use_kin_cuts=True,
+        use_sideband=AnalysisConfig.sidebands,
+    )
     universes = GetAllSystematicsUniverses(
-        chainwrapper, not mc, AnalysisConfig.is_pc, AnalysisConfig.exclude_universes)
+        chainwrapper, not mc, AnalysisConfig.is_pc, AnalysisConfig.exclude_universes
+    )
     for univ in chain.from_iterable(iter(universes.values())):
         univ.LoadTools(kin_cal, eventClassifier)
 
@@ -93,12 +103,17 @@ def plotRecoKin(mc, chainwrapper, outfile):
                 eventClassifier.Classify(universe)
 
             if eventClassifier.side_band is not None or eventClassifier.is_true_signal:
-                if (debug_enabled and debug_prints < debug_limit
-                        and str(universe.ShortName()).lower() == "cv"):
+                if (
+                    debug_enabled
+                    and debug_prints < debug_limit
+                    and str(universe.ShortName()).lower() == "cv"
+                ):
                     source = int(universe.mc_incoming)
                     target = {12: 14, -12: -14, 14: 12, -14: -12}.get(source)
                     if target is None:
-                        raise ValueError("Unexpected incoming neutrino PDG: {}".format(source))
+                        raise ValueError(
+                            "Unexpected incoming neutrino PDG: {}".format(source)
+                        )
                     energy = float(universe.mc_incomingE) * 1e-3
                     ratio_helper = syst.get_swapped_flux_ratio
                     expected_ratio = float(ratio_helper(universe))
@@ -119,27 +134,59 @@ def plotRecoKin(mc, chainwrapper, outfile):
                         syst.get_swapped_flux_ratio = ratio_helper
 
                     expected_calls = 1
-                    calls_ok = (len(calls) == expected_calls and
-                                math.isclose(calls[0], expected_ratio,
-                                             rel_tol=1e-12, abs_tol=0.0))
+                    calls_ok = len(calls) == expected_calls and math.isclose(
+                        calls[0], expected_ratio, rel_tol=1e-12, abs_tol=0.0
+                    )
                     finite = math.isfinite(total_weight) and math.isfinite(cv_flux)
                     bad_calls += int(not calls_ok)
                     bad_weights += int(not finite)
                     debug_prints += 1
-                    print("\n[SWAP DEBUG {}/{}] entry={} playlist={} trueE={:.8g} GeV".format(
-                        debug_prints, debug_limit, counter,
-                        universe.GetPlaylist(), energy), flush=True)
-                    print("  source PDG={} -> flux PDG={} sideband={} truth_class={}".format(
-                        source, target, eventClassifier.side_band,
-                        getattr(eventClassifier, "truth_class", None)))
-                    print("  extra generated target/source ratio = {:.12g}".format(expected_ratio))
-                    print("  mapped-PDG CV flux weight           = {:.12g}".format(cv_flux))
-                    print("  expected combined flux factor       = {:.12g}".format(
-                        cv_flux * expected_ratio))
-                    print("  helper calls during actual GetWeight = {} values={} [{}]".format(
-                        len(calls), calls, "PASS" if calls_ok else "CHECK IMPLEMENTATION"))
-                    print("  actual total event weight           = {:.12g} [{}]".format(
-                        total_weight, "FINITE" if finite else "INVALID"), flush=True)
+                    print(
+                        "\n[SWAP DEBUG {}/{}] entry={} playlist={} trueE={:.8g} GeV".format(
+                            debug_prints,
+                            debug_limit,
+                            counter,
+                            universe.GetPlaylist(),
+                            energy,
+                        ),
+                        flush=True,
+                    )
+                    print(
+                        "  source PDG={} -> flux PDG={} sideband={} truth_class={}".format(
+                            source,
+                            target,
+                            eventClassifier.side_band,
+                            getattr(eventClassifier, "truth_class", None),
+                        )
+                    )
+                    print(
+                        "  extra generated target/source ratio = {:.12g}".format(
+                            expected_ratio
+                        )
+                    )
+                    print(
+                        "  mapped-PDG CV flux weight           = {:.12g}".format(
+                            cv_flux
+                        )
+                    )
+                    print(
+                        "  expected combined flux factor       = {:.12g}".format(
+                            cv_flux * expected_ratio
+                        )
+                    )
+                    print(
+                        "  helper calls during actual GetWeight = {} values={} [{}]".format(
+                            len(calls),
+                            calls,
+                            "PASS" if calls_ok else "CHECK IMPLEMENTATION",
+                        )
+                    )
+                    print(
+                        "  actual total event weight           = {:.12g} [{}]".format(
+                            total_weight, "FINITE" if finite else "INVALID"
+                        ),
+                        flush=True,
+                    )
                     # GetWeight caches the actual weight just computed. Plot
                     # processors use that same result; do not multiply again here.
 
@@ -148,22 +195,35 @@ def plotRecoKin(mc, chainwrapper, outfile):
 
     signal.alarm(0)
     if debug_enabled:
-        print("\n[SWAP DEBUG SUMMARY] inspected_CV_events={} helper_call_failures={} "
-              "nonfinite_weight_events={}".format(debug_prints, bad_calls, bad_weights), flush=True)
+        print(
+            "\n[SWAP DEBUG SUMMARY] inspected_CV_events={} helper_call_failures={} "
+            "nonfinite_weight_events={}".format(debug_prints, bad_calls, bad_weights),
+            flush=True,
+        )
         if debug_prints == 0:
-            print("[SWAP DEBUG] No eligible CV events reached the diagnostic; "
-                  "this run has not validated the implementation.", flush=True)
+            print(
+                "[SWAP DEBUG] No eligible CV events reached the diagnostic; "
+                "this run has not validated the implementation.",
+                flush=True,
+            )
     outfile.cd()
     for entry in Plots:
         entry.Finalize()
 
 
-def plotTruthKin(chainwrapper,outfile):
-    kin_cal = KinematicsCalculator(correct_beam_angle=True, correct_MC_energy_scale=False, calc_true = True, calc_reco = False)
-    eventClassifier = EventClassifier(classifiers=["Truth"],use_kin_cuts=True, use_sideband=[])
+def plotTruthKin(chainwrapper, outfile):
+    kin_cal = KinematicsCalculator(
+        correct_beam_angle=True,
+        correct_MC_energy_scale=False,
+        calc_true=True,
+        calc_reco=False,
+    )
+    eventClassifier = EventClassifier(
+        classifiers=["Truth"], use_kin_cuts=True, use_sideband=[]
+    )
     universes = GetAllSystematicsUniverses(chainwrapper, False)
     for univ in chain.from_iterable(iter(universes.values())):
-        univ.LoadTools(kin_cal,eventClassifier)
+        univ.LoadTools(kin_cal, eventClassifier)
     nEvents = chainwrapper.GetEntries()
     print(f"Total number of events TRUTH: ", {nEvents})
     Plots = prepareTruthPlots(universes)
@@ -171,18 +231,18 @@ def plotTruthKin(chainwrapper,outfile):
     if AnalysisConfig.testing and nEvents > 1000:
         nEvents = 1000
     for counter in range(nEvents):
-        #half an hour for a event, should be much more than needed unless stuck in I/O
-        if counter %100000 == 0:
+        # half an hour for a event, should be much more than needed unless stuck in I/O
+        if counter % 100000 == 0:
             print(counter)
 
         for universe in chain.from_iterable(iter(universes.values())):
             universe.SetEntry(counter)
             universe.ResetWeight()
 
-            #only update kin_cal & eventClassifier when universe in not vertical only.
+            # only update kin_cal & eventClassifier when universe in not vertical only.
             if not universe.IsVerticalOnly():
                 kin_cal.CalculateKinematics(universe)
-                
+
                 reco_before = eventClassifier.counter[0]
                 true_before = eventClassifier.counter[1]
                 eventClassifier.Classify(universe)
@@ -195,14 +255,15 @@ def plotTruthKin(chainwrapper,outfile):
     for entry in Plots:
         entry.Finalize()
 
-def preparePlots(universes,mc):
+
+def preparePlots(universes, mc):
     # make a bunch of Plot Processor, grouped by signal/sideband
-    plots=set([])
+    plots = set([])
 
     for entry in HISTS_TO_MAKE:
-        if (isinstance(entry,str) and entry.startswith("True Signal")):
+        if isinstance(entry, str) and entry.startswith("True Signal"):
             continue
-        settings = {"key":entry,"region":AnalysisConfig.sidebands,"mc":mc}
+        settings = {"key": entry, "region": AnalysisConfig.sidebands, "mc": mc}
         plots.update(MakePlotProcessors(**settings))
 
     # add the errorband map to plot processor.
@@ -227,14 +288,24 @@ def prepareTruthPlots(universes):
 
     return plots
 
+
 def CopyMetaTreeToOutPutFile(outfile):
-    metatree = Utilities.fileChain(AnalysisConfig.playlist,st,AnalysisConfig.ntuple_tag,"Meta",AnalysisConfig.count[0],AnalysisConfig.count[1])
-    if AnalysisConfig.is_pc: #PC samples are on top of existing sample. Dont count more POT
+    metatree = Utilities.fileChain(
+        AnalysisConfig.playlist,
+        st,
+        AnalysisConfig.ntuple_tag,
+        "Meta",
+        AnalysisConfig.count[0],
+        AnalysisConfig.count[1],
+    )
+    if (
+        AnalysisConfig.is_pc
+    ):  # PC samples are on top of existing sample. Dont count more POT
         return None
-    raw_metatree=metatree.GetChain()
-    raw_metatree.SetBranchStatus("*",0)
+    raw_metatree = metatree.GetChain()
+    raw_metatree.SetBranchStatus("*", 0)
     for _ in ["POT_Used"]:
-        raw_metatree.SetBranchStatus(_,1)
+        raw_metatree.SetBranchStatus(_, 1)
     outfile.cd()
     copiedtree = raw_metatree.CopyTree("")
     del metatree
@@ -249,16 +320,39 @@ if __name__ == "__main__":
     print("playlist %s running ---------" % AnalysisConfig.playlist)
     for st in AnalysisConfig.data_types:
         print(st)
-        outputSelectionHistogram = AnalysisConfig.SelectionHistoPath(AnalysisConfig.playlist,"data" in st,True)
-        output_file = ROOT.TFile.Open(outputSelectionHistogram,"RECREATE")
+        outputSelectionHistogram = AnalysisConfig.SelectionHistoPath(
+            AnalysisConfig.playlist, "data" in st, True
+        )
+        output_file = ROOT.TFile.Open(outputSelectionHistogram, "RECREATE")
         CopyMetaTreeToOutPutFile(output_file)
-        if Reco :
+        if Reco:
             print("selecting reco")
-            plotRecoKin(st=="mc", Utilities.fileChain(AnalysisConfig.playlist,st,AnalysisConfig.ntuple_tag,None,AnalysisConfig.count[0],AnalysisConfig.count[1]), output_file)
+            plotRecoKin(
+                st == "mc",
+                Utilities.fileChain(
+                    AnalysisConfig.playlist,
+                    st,
+                    AnalysisConfig.ntuple_tag,
+                    None,
+                    AnalysisConfig.count[0],
+                    AnalysisConfig.count[1],
+                ),
+                output_file,
+            )
             print("done selection reco")
-        if st=="mc" and Truth:
+        if st == "mc" and Truth:
             print("selecting truth")
-            plotTruthKin(Utilities.fileChain(AnalysisConfig.playlist,"mc",AnalysisConfig.ntuple_tag,"Truth",AnalysisConfig.count[0],AnalysisConfig.count[1]),output_file)
+            plotTruthKin(
+                Utilities.fileChain(
+                    AnalysisConfig.playlist,
+                    "mc",
+                    AnalysisConfig.ntuple_tag,
+                    "Truth",
+                    AnalysisConfig.count[0],
+                    AnalysisConfig.count[1],
+                ),
+                output_file,
+            )
         output_file.Close()
         print("selection is done for ", st, AnalysisConfig.playlist)
         # if st=="mc" and Truth:

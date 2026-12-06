@@ -7,6 +7,7 @@ import argparse
 import math
 
 import matplotlib
+
 matplotlib.use("Agg")
 import matplotlib.pyplot as plt
 
@@ -57,6 +58,7 @@ def read_csv(path):
 def get_col(rows, key):
     return [r[key] for r in rows]
 
+
 def finite(x):
     try:
         return math.isfinite(float(x))
@@ -78,6 +80,7 @@ def get_xy(rows, xkey, ykey):
         y.append(float(r[ykey]))
 
     return x, y
+
 
 def plot_vs_lambda(datasets, ykey, ylabel, outpath, logx=True):
     plt.figure(figsize=(8, 5.5))
@@ -130,7 +133,11 @@ def plot_l_curve(datasets, outpath, which="bf"):
         lam = []
 
         for r in rows:
-            if not finite(r.get(xkey, None)) or not finite(r.get(ykey, None)) or not finite(r.get("lambda", None)):
+            if (
+                not finite(r.get(xkey, None))
+                or not finite(r.get(ykey, None))
+                or not finite(r.get("lambda", None))
+            ):
                 continue
 
             x.append(float(r[xkey]))
@@ -154,6 +161,7 @@ def plot_l_curve(datasets, outpath, which="bf"):
     plt.tight_layout()
     plt.savefig(outpath, dpi=200)
     plt.close()
+
 
 def plot_lambda_vs_residual(datasets, outpath, which="null"):
     """
@@ -199,6 +207,7 @@ def plot_lambda_vs_residual(datasets, outpath, which="null"):
     plt.tight_layout()
     plt.savefig(outpath, dpi=200)
     plt.close()
+
 
 def plot_chi2_decomposition(datasets, outdir):
     """

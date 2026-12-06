@@ -20,28 +20,29 @@ PAPER_EDGES = [0.8, 2.0, 3.0, 5.0, 7.0, 9.0, 20.0]
 PAPER_COUNTS = [48.7, 14.4, 20.5, 18.1, 11.9, 21.6]
 
 PAPER_COV = [
-    [98.7,   1.22,  1.72,  1.38,  0.420, -0.269],
-    [1.22,  27.3,   1.63,  1.14,  0.340,  0.755],
-    [1.72,   1.63, 40.1,   1.88,  0.596,  1.35 ],
-    [1.38,   1.14,  1.88, 34.7,   0.448,  0.968],
-    [0.420,  0.340, 0.596, 0.448,18.9,    0.778],
-    [-0.269, 0.755, 1.35,  0.968, 0.778, 59.5  ],
+    [98.7, 1.22, 1.72, 1.38, 0.420, -0.269],
+    [1.22, 27.3, 1.63, 1.14, 0.340, 0.755],
+    [1.72, 1.63, 40.1, 1.88, 0.596, 1.35],
+    [1.38, 1.14, 1.88, 34.7, 0.448, 0.968],
+    [0.420, 0.340, 0.596, 0.448, 18.9, 0.778],
+    [-0.269, 0.755, 1.35, 0.968, 0.778, 59.5],
 ]
 
 
 SPECIES_1D = {
-    "nue":     "Eel_NuEElasticE",
-    "nuebar":  "Eel_NuEElasticEBar",
-    "numu":    "Eel_NuEElasticMu",
+    "nue": "Eel_NuEElasticE",
+    "nuebar": "Eel_NuEElasticEBar",
+    "numu": "Eel_NuEElasticMu",
     "numubar": "Eel_NuEElasticMuBar",
 }
 
 SPECIES_2D = {
-    "nue":     "ElepReco_LE_NuEElasticE",
-    "nuebar":  "ElepReco_LE_NuEElasticEBar",
-    "numu":    "ElepReco_LE_NuEElasticMu",
+    "nue": "ElepReco_LE_NuEElasticE",
+    "nuebar": "ElepReco_LE_NuEElasticEBar",
+    "numu": "ElepReco_LE_NuEElasticMu",
     "numubar": "ElepReco_LE_NuEElasticMuBar",
 }
+
 
 def get_pot_from_meta(fin):
     """
@@ -50,7 +51,9 @@ def get_pot_from_meta(fin):
     """
     meta = fin.Get("Meta")
     if not meta:
-        raise RuntimeError("Input file has no Meta tree, so source POT must be provided manually.")
+        raise RuntimeError(
+            "Input file has no Meta tree, so source POT must be provided manually."
+        )
 
     branch_names = [b.GetName() for b in meta.GetListOfBranches()]
     print("\n=== Meta tree branches ===")
@@ -80,8 +83,11 @@ def get_pot_from_meta(fin):
             return total
 
     raise RuntimeError(
-        "Could not find a POT branch in Meta. Available branches: {}".format(branch_names)
+        "Could not find a POT branch in Meta. Available branches: {}".format(
+            branch_names
+        )
     )
+
 
 def make_h1(name, title, edges):
     arr = array.array("d", edges)

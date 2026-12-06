@@ -40,31 +40,25 @@ CONFIGS = [
 # PATHS
 # ============================================================
 
+
 def data_path(tag):
-    return os.path.join(
-        BASE_DIR,
-        "kin_dist_dataleFHC_{}_MAD.root".format(tag)
-    )
+    return os.path.join(BASE_DIR, "kin_dist_dataleFHC_{}_MAD.root".format(tag))
 
 
 def mc_path(tag):
-    return os.path.join(
-        BASE_DIR,
-        "kin_dist_mcleFHC_{}_MAD.root".format(tag)
-    )
+    return os.path.join(BASE_DIR, "kin_dist_mcleFHC_{}_MAD.root".format(tag))
 
 
 # ============================================================
 # HELPERS
 # ============================================================
 
+
 def get_pot(root_file):
     meta = root_file.Get("Meta")
 
     if not meta:
-        raise RuntimeError(
-            "Could not find Meta tree in {}".format(root_file.GetName())
-        )
+        raise RuntimeError("Could not find Meta tree in {}".format(root_file.GetName()))
 
     pot = 0.0
 
@@ -79,10 +73,7 @@ def get_hist(root_file, name):
 
     if not h_mnv:
         raise RuntimeError(
-            "Could not find histogram {} in {}".format(
-                name,
-                root_file.GetName()
-            )
+            "Could not find histogram {} in {}".format(name, root_file.GetName())
         )
 
     # CV only
@@ -90,8 +81,7 @@ def get_hist(root_file, name):
 
     h.SetName(
         "{}_cv_{}".format(
-            name,
-            os.path.basename(root_file.GetName()).replace(".root", "")
+            name, os.path.basename(root_file.GetName()).replace(".root", "")
         )
     )
 
@@ -131,14 +121,10 @@ for cfg in CONFIGS:
     fm = ROOT.TFile.Open(mc_path(tag))
 
     if not fd or fd.IsZombie():
-        raise RuntimeError(
-            "Could not open {}".format(data_path(tag))
-        )
+        raise RuntimeError("Could not open {}".format(data_path(tag)))
 
     if not fm or fm.IsZombie():
-        raise RuntimeError(
-            "Could not open {}".format(mc_path(tag))
-        )
+        raise RuntimeError("Could not open {}".format(mc_path(tag)))
 
     data_pot = get_pot(fd)
     mc_pot = get_pot(fm)
@@ -199,10 +185,7 @@ for cfg in CONFIGS:
     tag = cfg["tag"]
     r = results[tag]
 
-    data_mc = (
-        r["data_yield"] / r["mc_yield"]
-        if r["mc_yield"] else 0.0
-    )
+    data_mc = r["data_yield"] / r["mc_yield"] if r["mc_yield"] else 0.0
 
     print(
         "{:<38s} {:>14.3f} {:>14.3f} {:>14.6f}".format(
@@ -221,28 +204,13 @@ for cfg in CONFIGS:
 print("")
 print("===== EFFECT OF CORRECTING LOWQ2 IMPLEMENTATION =====")
 
-mc_shift = (
-    (fixed_mc / old_mc - 1.0) * 100.0
-    if old_mc else 0.0
-)
+mc_shift = (fixed_mc / old_mc - 1.0) * 100.0 if old_mc else 0.0
 
-print(
-    "Corrected V4 / old V4 MC = {:.6f}".format(
-        fixed_mc / old_mc if old_mc else 0.0
-    )
-)
+print("Corrected V4 / old V4 MC = {:.6f}".format(fixed_mc / old_mc if old_mc else 0.0))
 
-print(
-    "MC normalization shift   = {:+.3f}%".format(
-        mc_shift
-    )
-)
+print("MC normalization shift   = {:+.3f}%".format(mc_shift))
 
-print(
-    "Old V4 Data/MC           = {:.6f}".format(
-        old_data / old_mc if old_mc else 0.0
-    )
-)
+print("Old V4 Data/MC           = {:.6f}".format(old_data / old_mc if old_mc else 0.0))
 
 print(
     "Corrected V4 Data/MC     = {:.6f}".format(
@@ -286,10 +254,7 @@ max_diff = 0.0
 
 for i in range(0, old_data_hist.GetNbinsX() + 2):
 
-    diff = abs(
-        old_data_hist.GetBinContent(i)
-        - fixed_data_hist.GetBinContent(i)
-    )
+    diff = abs(old_data_hist.GetBinContent(i) - fixed_data_hist.GetBinContent(i))
 
     max_diff = max(max_diff, diff)
 
@@ -350,15 +315,9 @@ for i in range(1, h_old.GetNbinsX() + 1):
 
 canvas = ROOT.TCanvas("c", "c", 1100, 950)
 
-pad1 = ROOT.TPad(
-    "pad1", "pad1",
-    0.0, 0.30, 1.0, 1.0
-)
+pad1 = ROOT.TPad("pad1", "pad1", 0.0, 0.30, 1.0, 1.0)
 
-pad2 = ROOT.TPad(
-    "pad2", "pad2",
-    0.0, 0.00, 1.0, 0.30
-)
+pad2 = ROOT.TPad("pad2", "pad2", 0.0, 0.00, 1.0, 0.30)
 
 pad1.SetBottomMargin(0.02)
 pad1.SetLeftMargin(0.13)
@@ -418,28 +377,17 @@ for cfg in CONFIGS:
 h_data_plot.Draw("E1 SAME")
 
 
-legend = ROOT.TLegend(
-    0.46, 0.66,
-    0.92, 0.88
-)
+legend = ROOT.TLegend(0.46, 0.66, 0.92, 0.88)
 
 legend.SetBorderSize(0)
 legend.SetFillStyle(0)
 legend.SetTextSize(0.034)
 
-legend.AddEntry(
-    h_data_plot,
-    "Data",
-    "lep"
-)
+legend.AddEntry(h_data_plot, "Data", "lep")
 
 for cfg in CONFIGS:
 
-    legend.AddEntry(
-        results[cfg["tag"]]["mc"],
-        cfg["label"],
-        "l"
-    )
+    legend.AddEntry(results[cfg["tag"]]["mc"], cfg["label"], "l")
 
 legend.Draw()
 
@@ -448,11 +396,7 @@ latex = ROOT.TLatex()
 latex.SetNDC()
 latex.SetTextSize(0.045)
 
-latex.DrawLatex(
-    0.15,
-    0.92,
-    "LE FHC CC#nu_{#mu}"
-)
+latex.DrawLatex(0.15, 0.92, "LE FHC CC#nu_{#mu}")
 
 
 # ---------------- BOTTOM: DATA/MC ----------------
@@ -465,11 +409,7 @@ for i, cfg in enumerate(CONFIGS):
 
     tag = cfg["tag"]
 
-    ratio = make_ratio(
-        old_data_hist,
-        results[tag]["mc"],
-        "data_mc_{}".format(tag)
-    )
+    ratio = make_ratio(old_data_hist, results[tag]["mc"], "data_mc_{}".format(tag))
 
     ratio.SetLineColor(cfg["color"])
     ratio.SetLineStyle(cfg["style"])
@@ -501,10 +441,7 @@ for i, cfg in enumerate(CONFIGS):
 
 
 line = ROOT.TLine(
-    old_data_hist.GetXaxis().GetXmin(),
-    1.0,
-    old_data_hist.GetXaxis().GetXmax(),
-    1.0
+    old_data_hist.GetXaxis().GetXmin(), 1.0, old_data_hist.GetXaxis().GetXmax(), 1.0
 )
 
 line.SetLineStyle(2)
@@ -512,10 +449,7 @@ line.SetLineWidth(2)
 line.Draw("SAME")
 
 
-outname = os.path.join(
-    OUT_DIR,
-    "CCnumu_EN4_V4_old_vs_corrected_LowQ2.png"
-)
+outname = os.path.join(OUT_DIR, "CCnumu_EN4_V4_old_vs_corrected_LowQ2.png")
 
 canvas.Print(outname)
 
@@ -528,30 +462,17 @@ print("Saved:", outname)
 # DIRECT FIXED / OLD MC RATIO
 # ============================================================
 
-cratio = ROOT.TCanvas(
-    "cratio",
-    "cratio",
-    1100,
-    800
-)
+cratio = ROOT.TCanvas("cratio", "cratio", 1100, 800)
 
-mc_ratio = make_ratio(
-    h_fixed,
-    h_old,
-    "fixed_over_old"
-)
+mc_ratio = make_ratio(h_fixed, h_old, "fixed_over_old")
 
 mc_ratio.SetLineColor(ROOT.kBlue + 1)
 mc_ratio.SetLineWidth(4)
 mc_ratio.SetMarkerSize(0)
 
-mc_ratio.GetYaxis().SetTitle(
-    "Corrected V4 / old V4"
-)
+mc_ratio.GetYaxis().SetTitle("Corrected V4 / old V4")
 
-mc_ratio.GetXaxis().SetTitle(
-    "Energy (GeV)"
-)
+mc_ratio.GetXaxis().SetTitle("Energy (GeV)")
 
 mc_ratio.GetYaxis().SetTitleSize(0.050)
 mc_ratio.GetYaxis().SetLabelSize(0.045)
@@ -567,10 +488,7 @@ mc_ratio.Draw("HIST")
 
 
 ratio_line = ROOT.TLine(
-    h_old.GetXaxis().GetXmin(),
-    1.0,
-    h_old.GetXaxis().GetXmax(),
-    1.0
+    h_old.GetXaxis().GetXmin(), 1.0, h_old.GetXaxis().GetXmax(), 1.0
 )
 
 ratio_line.SetLineStyle(2)
@@ -582,17 +500,10 @@ latex_ratio = ROOT.TLatex()
 latex_ratio.SetNDC()
 latex_ratio.SetTextSize(0.040)
 
-latex_ratio.DrawLatex(
-    0.15,
-    0.92,
-    "LE FHC CC#nu_{#mu}: LowQ2 implementation effect"
-)
+latex_ratio.DrawLatex(0.15, 0.92, "LE FHC CC#nu_{#mu}: LowQ2 implementation effect")
 
 
-ratio_outname = os.path.join(
-    OUT_DIR,
-    "CCnumu_EN4_V4_corrected_over_old_LowQ2.png"
-)
+ratio_outname = os.path.join(OUT_DIR, "CCnumu_EN4_V4_corrected_over_old_LowQ2.png")
 
 cratio.Print(ratio_outname)
 
@@ -604,12 +515,7 @@ print("Saved:", ratio_outname)
 # SHAPE-ONLY CORRECTED / OLD
 # ============================================================
 
-cshape = ROOT.TCanvas(
-    "cshape",
-    "cshape",
-    1100,
-    800
-)
+cshape = ROOT.TCanvas("cshape", "cshape", 1100, 800)
 
 old_shape = h_old.Clone("old_shape")
 fixed_shape = h_fixed.Clone("fixed_shape")
@@ -627,23 +533,15 @@ if fixed_int:
     fixed_shape.Scale(1.0 / fixed_int)
 
 
-shape_ratio = make_ratio(
-    fixed_shape,
-    old_shape,
-    "shape_fixed_over_old"
-)
+shape_ratio = make_ratio(fixed_shape, old_shape, "shape_fixed_over_old")
 
 shape_ratio.SetLineColor(ROOT.kBlue + 1)
 shape_ratio.SetLineWidth(4)
 shape_ratio.SetMarkerSize(0)
 
-shape_ratio.GetYaxis().SetTitle(
-    "Normalized corrected / old V4"
-)
+shape_ratio.GetYaxis().SetTitle("Normalized corrected / old V4")
 
-shape_ratio.GetXaxis().SetTitle(
-    "Energy (GeV)"
-)
+shape_ratio.GetXaxis().SetTitle("Energy (GeV)")
 
 shape_ratio.GetYaxis().SetTitleSize(0.050)
 shape_ratio.GetYaxis().SetLabelSize(0.045)
@@ -659,10 +557,7 @@ shape_ratio.Draw("HIST")
 
 
 shape_line = ROOT.TLine(
-    old_shape.GetXaxis().GetXmin(),
-    1.0,
-    old_shape.GetXaxis().GetXmax(),
-    1.0
+    old_shape.GetXaxis().GetXmin(), 1.0, old_shape.GetXaxis().GetXmax(), 1.0
 )
 
 shape_line.SetLineStyle(2)
@@ -674,17 +569,10 @@ latex_shape = ROOT.TLatex()
 latex_shape.SetNDC()
 latex_shape.SetTextSize(0.040)
 
-latex_shape.DrawLatex(
-    0.15,
-    0.92,
-    "LE FHC CC#nu_{#mu}: LowQ2 shape effect"
-)
+latex_shape.DrawLatex(0.15, 0.92, "LE FHC CC#nu_{#mu}: LowQ2 shape effect")
 
 
-shape_outname = os.path.join(
-    OUT_DIR,
-    "CCnumu_EN4_V4_old_vs_corrected_LowQ2_shape.png"
-)
+shape_outname = os.path.join(OUT_DIR, "CCnumu_EN4_V4_old_vs_corrected_LowQ2_shape.png")
 
 cshape.Print(shape_outname)
 

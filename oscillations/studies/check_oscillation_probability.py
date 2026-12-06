@@ -67,13 +67,7 @@ def manual_oscillated_bin(
     kind = classify_sample(sample)
 
     if kind == "elastic":
-        manual = (
-            nue * Pee
-            + swap * Pmue
-            + numu * Pmumu
-            + nue * Petau
-            + numu * Pmutau
-        )
+        manual = nue * Pee + swap * Pmue + numu * Pmumu + nue * Petau + numu * Pmutau
     elif kind == "numu":
         manual = numu * Pmumu
     elif kind == "nue":
@@ -117,7 +111,11 @@ def check_one_sample(h, sample, dm2, ue4, umu4, utau4, verbose=False):
     try:
         _, h_code_total = h.OscillateSubHistogram(sample, dm2, ue4, umu4, utau4)
     except Exception as e:
-        print("\nSkipping sample {} because OscillateSubHistogram failed: {}".format(sample, e))
+        print(
+            "\nSkipping sample {} because OscillateSubHistogram failed: {}".format(
+                sample, e
+            )
+        )
         return None
 
     manual_integral = 0.0
@@ -185,9 +183,7 @@ def check_one_sample(h, sample, dm2, ue4, umu4, utau4, verbose=False):
         )
 
     osc_frac_effect = (
-        (code_integral - null_integral) / null_integral
-        if null_integral != 0
-        else 0.0
+        (code_integral - null_integral) / null_integral if null_integral != 0 else 0.0
     )
 
     print("\n===== {} =====".format(sample))
@@ -331,17 +327,27 @@ def check_chi2_profile_path(h, dm2, ue4, umu4, utau4, exclude="ratio,elastic", l
     )
 
     print("\nRaw:")
-    print("  null chi2       = {:.6f}  penalty = {:.6f}".format(chi2_null_raw, pen_null_raw))
-    print("  osc chi2        = {:.6f}  penalty = {:.6f}".format(chi2_osc_raw, pen_osc_raw))
+    print(
+        "  null chi2       = {:.6f}  penalty = {:.6f}".format(
+            chi2_null_raw, pen_null_raw
+        )
+    )
+    print(
+        "  osc chi2        = {:.6f}  penalty = {:.6f}".format(chi2_osc_raw, pen_osc_raw)
+    )
     print("  delta chi2 raw  = {:.6f}".format(chi2_null_raw - chi2_osc_raw))
 
     print("\nProfiled:")
-    print("  null chi2       = {:.6f} = {:.6f} + {:.6f} penalty".format(
-        chi2_null_prof, chi2_null_prof - pen_null_prof, pen_null_prof
-    ))
-    print("  osc chi2        = {:.6f} = {:.6f} + {:.6f} penalty".format(
-        chi2_osc_prof, chi2_osc_prof - pen_osc_prof, pen_osc_prof
-    ))
+    print(
+        "  null chi2       = {:.6f} = {:.6f} + {:.6f} penalty".format(
+            chi2_null_prof, chi2_null_prof - pen_null_prof, pen_null_prof
+        )
+    )
+    print(
+        "  osc chi2        = {:.6f} = {:.6f} + {:.6f} penalty".format(
+            chi2_osc_prof, chi2_osc_prof - pen_osc_prof, pen_osc_prof
+        )
+    )
     print("  delta chi2 prof = {:.6f}".format(chi2_null_prof - chi2_osc_prof))
 
     # Optional: show how much profiling moved the MC prediction.
@@ -365,6 +371,7 @@ def check_chi2_profile_path(h, dm2, ue4, umu4, utau4, exclude="ratio,elastic", l
         print("  total shift   =", np.sum(shift))
         print("  max abs shift =", np.max(np.abs(shift)))
         print("  first 6 v+e bin shifts =", shift[:6])
+
 
 def main():
     parser = argparse.ArgumentParser()
@@ -460,6 +467,7 @@ def main():
         exclude=args.profile_exclude,
         lam=1,
     )
+
 
 if __name__ == "__main__":
     main()

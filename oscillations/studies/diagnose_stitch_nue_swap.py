@@ -296,11 +296,7 @@ def compare_pipeline(
         nue = bkgfit_hist.GetBinContent(index)
         swap = swap_scaled.GetBinContent(index)
 
-        ratio = (
-            swap / nue
-            if abs(nue) > 1e-12
-            else float("nan")
-        )
+        ratio = swap / nue if abs(nue) > 1e-12 else float("nan")
 
         print(
             "{:6d} {:16.8g} {:16.8g} {:16.8f}".format(
@@ -323,8 +319,7 @@ def compare_pipeline(
     )
     print(
         "  scaled Nswap/Nue bin1 =",
-        swap_scaled.GetBinContent(1)
-        / bkgfit_hist.GetBinContent(1),
+        swap_scaled.GetBinContent(1) / bkgfit_hist.GetBinContent(1),
     )
 
     if cfg["expected_bkgfit_bin1"] is not None:
@@ -370,9 +365,7 @@ def main():
     print("bkgfit  =", cfg["bkgfit"])
     print("swap    =", cfg["swap"])
 
-    nominal_en4, nominal_signal, swap_en4, swap_signal = (
-        inspect_nominal_and_swap(cfg)
-    )
+    nominal_en4, nominal_signal, swap_en4, swap_signal = inspect_nominal_and_swap(cfg)
 
     if args.bkgfit_hist:
         bkgfit_file = open_file(cfg["bkgfit"])

@@ -66,10 +66,7 @@ def parse_args():
         "--integer-scale",
         type=float,
         default=1.0e-7,
-        help=(
-            "Scale applied to stored integer universe weights. "
-            "Default: 1e-7"
-        ),
+        help=("Scale applied to stored integer universe weights. " "Default: 1e-7"),
     )
 
     parser.add_argument(
@@ -156,10 +153,7 @@ def find_tree_path(filename):
             continue
 
         branches = obj.GetListOfBranches()
-        branch_names = {
-            branches.At(i).GetName()
-            for i in range(branches.GetEntries())
-        }
+        branch_names = {branches.At(i).GetName() for i in range(branches.GetEntries())}
 
         if all(name in branch_names for name in REQUIRED_BRANCHES):
             candidates.append((path, obj.GetEntries()))
@@ -206,9 +200,7 @@ def get_leaf(tree, branch_name, required=True):
             return leaves.At(0)
 
     if required:
-        raise RuntimeError(
-            f"Could not obtain a leaf for branch '{branch_name}'"
-        )
+        raise RuntimeError(f"Could not obtain a leaf for branch '{branch_name}'")
 
     return None
 
@@ -259,11 +251,7 @@ def print_available_flux_branches(tree):
         name = branches.At(i).GetName()
         lowered = name.lower()
 
-        if (
-            "flux" in lowered
-            or "ppfx" in lowered
-            or "horn" in lowered
-        ):
+        if "flux" in lowered or "ppfx" in lowered or "horn" in lowered:
             matched.append(name)
 
     for name in sorted(matched):
@@ -336,20 +324,11 @@ def main():
 
     print("\nCV branches:")
     print(
-        "  PPFX CV:  "
-        + (
-            "mc_ppfx1_cvweight"
-            if ppfx_cv_leaf
-            else "not found; using 1"
-        )
+        "  PPFX CV:  " + ("mc_ppfx1_cvweight" if ppfx_cv_leaf else "not found; using 1")
     )
     print(
         "  Focus CV: "
-        + (
-            "mc_hornCurrent_cvweight"
-            if focus_cv_leaf
-            else "not found; using 1"
-        )
+        + ("mc_hornCurrent_cvweight" if focus_cv_leaf else "not found; using 1")
     )
 
     if total_leaf:
@@ -422,9 +401,7 @@ def main():
 
         for final_index in range(n_to_print):
             focus_index = final_index
-            ppfx_index = (
-                final_index + args.offset
-            ) % n_ppfx
+            ppfx_index = (final_index + args.offset) % n_ppfx
 
             ppfx_abs = universe_value(
                 ppfx_leaf,
@@ -481,9 +458,7 @@ def main():
 
                     total_relative = total_abs / total_cv
 
-                    residual_mult = (
-                        total_relative - multiplicative
-                    )
+                    residual_mult = total_relative - multiplicative
                     residual_add = total_relative - additive
 
                     sum_sq_total_minus_mult += residual_mult**2
@@ -519,36 +494,17 @@ def main():
             "Mean |multiplicative - additive|: "
             f"{sum_abs_mult_minus_add / n_formula_values:.8g}"
         )
-        print(
-            "Max  |multiplicative - additive|: "
-            f"{max_abs_mult_minus_add:.8g}"
-        )
+        print("Max  |multiplicative - additive|: " f"{max_abs_mult_minus_add:.8g}")
 
     if n_total_values:
-        rms_mult = math.sqrt(
-            sum_sq_total_minus_mult / n_total_values
-        )
-        rms_add = math.sqrt(
-            sum_sq_total_minus_add / n_total_values
-        )
+        rms_mult = math.sqrt(sum_sq_total_minus_mult / n_total_values)
+        rms_add = math.sqrt(sum_sq_total_minus_add / n_total_values)
 
-        print(
-            f"\nCompared with stored branch '{args.total_branch}':"
-        )
-        print(
-            f"RMS(total - multiplicative): {rms_mult:.8g}"
-        )
-        print(
-            f"RMS(total - additive):       {rms_add:.8g}"
-        )
-        print(
-            "Max |total - multiplicative|: "
-            f"{max_total_minus_mult:.8g}"
-        )
-        print(
-            "Max |total - additive|:       "
-            f"{max_total_minus_add:.8g}"
-        )
+        print(f"\nCompared with stored branch '{args.total_branch}':")
+        print(f"RMS(total - multiplicative): {rms_mult:.8g}")
+        print(f"RMS(total - additive):       {rms_add:.8g}")
+        print("Max |total - multiplicative|: " f"{max_total_minus_mult:.8g}")
+        print("Max |total - additive|:       " f"{max_total_minus_add:.8g}")
 
         if rms_mult < rms_add:
             print(

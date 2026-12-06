@@ -10,6 +10,7 @@ import shutil
 import math
 from array import array
 
+
 def parse_fitasimov_args():
     parser = argparse.ArgumentParser(add_help=False)
 
@@ -26,6 +27,7 @@ def parse_fitasimov_args():
     args, remaining = parser.parse_known_args()
     sys.argv = [sys.argv[0]] + remaining
     return args
+
 
 fit_args = parse_fitasimov_args()
 
@@ -57,6 +59,7 @@ ROOT.SetMemoryPolicy(ROOT.kMemoryStrict)
 ccnueroot = os.environ.get("CCNUEROOT")
 process = os.environ.get("PROCESS")
 
+
 def make_safe_tag(x):
     if x is None:
         return "none"
@@ -65,26 +68,23 @@ def make_safe_tag(x):
         return "none"
     return x.replace(",", "-").replace("/", "-")
 
+
 def get_true_osc_params():
-    true_dm2 = float(os.environ.get(
-        "TRUE_DM2",
-        getattr(AnalysisConfig, "single_dm2", 0.0) or 0.0
-    ))
+    true_dm2 = float(
+        os.environ.get("TRUE_DM2", getattr(AnalysisConfig, "single_dm2", 0.0) or 0.0)
+    )
 
-    true_ue4 = float(os.environ.get(
-        "TRUE_UE4",
-        getattr(AnalysisConfig, "single_ue4", 0.0)
-    ))
+    true_ue4 = float(
+        os.environ.get("TRUE_UE4", getattr(AnalysisConfig, "single_ue4", 0.0))
+    )
 
-    true_umu4 = float(os.environ.get(
-        "TRUE_UMU4",
-        getattr(AnalysisConfig, "single_umu4", 0.0)
-    ))
+    true_umu4 = float(
+        os.environ.get("TRUE_UMU4", getattr(AnalysisConfig, "single_umu4", 0.0))
+    )
 
-    true_utau4 = float(os.environ.get(
-        "TRUE_UTAU4",
-        getattr(AnalysisConfig, "single_utau4", 0.0)
-    ))
+    true_utau4 = float(
+        os.environ.get("TRUE_UTAU4", getattr(AnalysisConfig, "single_utau4", 0.0))
+    )
 
     return true_dm2, true_ue4, true_umu4, true_utau4
 
@@ -120,7 +120,10 @@ def GetOscillatedMeanVector(histogram, dm2, ue4, umu4, utau4):
     print("mean vector bins      =", len(osc_mean))
     print("nominal MC sum        =", np.sum(cv_mean))
     print("oscillated MC sum     =", np.sum(osc_mean))
-    print("osc/nominal sum ratio =", np.sum(osc_mean) / np.sum(cv_mean) if np.sum(cv_mean) != 0 else np.nan)
+    print(
+        "osc/nominal sum ratio =",
+        np.sum(osc_mean) / np.sum(cv_mean) if np.sum(cv_mean) != 0 else np.nan,
+    )
     print("max abs osc-CV shift  =", np.max(np.abs(osc_mean - cv_mean)))
 
     return osc_mean
@@ -245,9 +248,7 @@ def RunNominalFit(
         profile_n_universes=profile_n_universes,
     )
 
-    chi2_null, null_penalty = stat.Chi2DataMC(
-        marginalize=profileFlux
-    )
+    chi2_null, null_penalty = stat.Chi2DataMC(marginalize=profileFlux)
 
     fitter = OscillationFitter(
         histogram,
@@ -275,6 +276,7 @@ def RunNominalFit(
 
     return dchi2, chi2_null, chi2_fit, res
 
+
 def FitToyExperimentsAtTruth(
     histogram,
     experiments,
@@ -300,13 +302,21 @@ def FitToyExperimentsAtTruth(
     dchi2s = []
 
     for itoy, toy in enumerate(experiments):
-        print("\n===== Fitting oscillated toy {} / {} =====".format(itoy + 1, len(experiments)))
+        print(
+            "\n===== Fitting oscillated toy {} / {} =====".format(
+                itoy + 1, len(experiments)
+            )
+        )
 
         # Build pseudo-data histogram exactly like fitAsimovs_quinn.FitToyExperiments().
         weights = stitched_data.Clone().GetCVHistoWithStatError()
 
         for i in range(1, weights.GetNbinsX() + 1):
-            weight = stitched_data.GetBinContent(i) / toy[i - 1] if toy[i - 1] != 0 else stitched_data.GetBinContent(i)
+            weight = (
+                stitched_data.GetBinContent(i) / toy[i - 1]
+                if toy[i - 1] != 0
+                else stitched_data.GetBinContent(i)
+            )
             weights.SetBinContent(i, weight)
             weights.SetBinError(i, 0)
 
@@ -371,7 +381,6 @@ if __name__ == "__main__":
 
     if hist_config_tag in [None, "", "none"]:
         hist_config_tag = "default"
-
 
     filename = "rootfiles/NuE_stitched_hists_{}.root".format(hist_config_tag)
     file_path = "{}/oscillations/{}".format(ccnueroot, filename)
@@ -450,7 +459,6 @@ if __name__ == "__main__":
     cov_diagnostic_only = os.environ.get("COV_DIAGNOSTIC_ONLY", "0") == "1"
     do_cov_diagnostics = os.environ.get("DO_COV_DIAGNOSTICS", "0") == "1"
 
-
     process_tag = process if process is not None else "local"
 
     osc_tag = "dm2_{:.6g}_ue4_{:.6g}_umu4_{:.6g}_utau4_{:.6g}".format(
@@ -459,12 +467,7 @@ if __name__ == "__main__":
         true_umu4,
         true_utau4,
     )
-    osc_tag = (
-        osc_tag
-        .replace(".", "p")
-        .replace("-", "m")
-        .replace("+", "p")
-    )
+    osc_tag = osc_tag.replace(".", "p").replace("-", "m").replace("+", "p")
 
     print("\n===== FitOscToys setup =====")
     print("file        =", file_path)
@@ -487,7 +490,9 @@ if __name__ == "__main__":
     print("\n===== Loaded stitched covariance check =====")
     print("external covariances =", sample_histogram.external_covariances.keys())
     print("full covariance shape =", sample_histogram.GetCovarianceMatrix(False).shape)
-    print("sans-flux covariance shape =", sample_histogram.GetCovarianceMatrix(True).shape)
+    print(
+        "sans-flux covariance shape =", sample_histogram.GetCovarianceMatrix(True).shape
+    )
 
     if nominal_fit_only:
         RunNominalFit(
@@ -501,7 +506,6 @@ if __name__ == "__main__":
         )
         print("\nDone nominal no-throw fit. Exiting before oscillated toy throws.")
         sys.exit(0)
-
 
     osc_mean = GetOscillatedMeanVector(
         sample_histogram,
@@ -520,7 +524,9 @@ if __name__ == "__main__":
     )
 
     if cov_diagnostic_only:
-        print("\nDone oscillated covariance/throw diagnostic. Exiting before Poisson + fits.")
+        print(
+            "\nDone oscillated covariance/throw diagnostic. Exiting before Poisson + fits."
+        )
         sys.exit(0)
 
     experiments = ThrowPoissons(
@@ -555,4 +561,6 @@ if __name__ == "__main__":
     np.savetxt(outname, dchi2s, delimiter=",")
 
     print("Saved:", outname)
-    print("dchi2 min/max/mean =", np.nanmin(dchi2s), np.nanmax(dchi2s), np.nanmean(dchi2s))
+    print(
+        "dchi2 min/max/mean =", np.nanmin(dchi2s), np.nanmax(dchi2s), np.nanmean(dchi2s)
+    )

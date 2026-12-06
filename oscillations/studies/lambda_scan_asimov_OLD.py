@@ -9,6 +9,7 @@ import json
 import numpy as np
 import logging
 
+
 def parse_scan_args():
     parser = argparse.ArgumentParser()
 
@@ -65,6 +66,7 @@ from tools.Fitters import Statistics, OscillationFitter
 
 ROOT.TH1.AddDirectory(False)
 ROOT.SetMemoryPolicy(ROOT.kMemoryStrict)
+
 
 def throw_multivariate_psd(mean, cov, size=1, tol=1e-10):
     """
@@ -182,6 +184,7 @@ def ThrowSystematics(
     print("ThrowSystematics shape:", sys_throws.shape)
     return sys_throws
 
+
 def ThrowPoissons(lambdas, histogram, throwFlux=False):
     lambdas = np.asarray(lambdas)
 
@@ -213,6 +216,7 @@ def ThrowPoissons(lambdas, histogram, throwFlux=False):
     print("ThrowPoissons output shape:", throws.shape)
 
     return throws
+
 
 def write_rows_csv(rows, out_csv):
     if len(rows) == 0:
@@ -344,8 +348,7 @@ def overwrite_data_hist_from_stitched_vector(histogram, stitched_vector):
     if stitched_data.GetNbinsX() != len(toy):
         raise RuntimeError(
             "Toy vector length {} does not match stitched data bins {}".format(
-                len(toy),
-                stitched_data.GetNbinsX()
+                len(toy), stitched_data.GetNbinsX()
             )
         )
 
@@ -432,21 +435,17 @@ def run_one_lambda(sample_histogram, lam, exclude_samples, mask_spec):
     row = {
         "lambda": lam,
         "log_lambda": np.log10(lam),
-
         "chi2_null": chi2_null,
         "resid_null": resid_null,
         "penalty_null": pen_null,
         "norm_a_null": norm_null,
         "max_abs_a_null": max_null,
-
         "chi2_bf": chi2_bf,
         "resid_bf": resid_bf,
         "penalty_bf": pen_bf,
         "norm_a_bf": norm_bf,
         "max_abs_a_bf": max_bf,
-
         "delta_chi2": chi2_null - chi2_bf,
-
         "dm2": res["m"],
         "ue4": res["ue4"],
         "umu4": res["umu4"],
@@ -536,8 +535,12 @@ def main():
     toy_source_hist.Load(file_path)
 
     print("\n===== Loaded stitched covariance check =====")
-    print("full covariance shape      =", toy_source_hist.GetCovarianceMatrix(False).shape)
-    print("sans-flux covariance shape =", toy_source_hist.GetCovarianceMatrix(True).shape)
+    print(
+        "full covariance shape      =", toy_source_hist.GetCovarianceMatrix(False).shape
+    )
+    print(
+        "sans-flux covariance shape =", toy_source_hist.GetCovarianceMatrix(True).shape
+    )
 
     # Generate toys using the same method as fitAsimovs_quinn.py:
     # MC CV -> Gaussian systematic throw -> Poisson throw.
@@ -576,7 +579,11 @@ def main():
 
     print("\n===== Generated experiments =====")
     print("experiments shape =", experiments.shape)
-    print("sum min/max       =", np.min(np.sum(experiments, axis=1)), np.max(np.sum(experiments, axis=1)))
+    print(
+        "sum min/max       =",
+        np.min(np.sum(experiments, axis=1)),
+        np.max(np.sum(experiments, axis=1)),
+    )
     print("bin min/max       =", np.min(experiments), np.max(experiments))
 
     rows = []
@@ -605,8 +612,9 @@ def main():
             )
             check_data = np.array(sample_histogram.GetDataHistogram())[1:-1]
             print("check data sum after SetDataHistogram =", np.sum(check_data))
-            print("check max |data - toy| =", np.max(np.abs(check_data - pseudo_vector)))
-
+            print(
+                "check max |data - toy| =", np.max(np.abs(check_data - pseudo_vector))
+            )
 
             row = run_one_lambda(
                 sample_histogram=sample_histogram,

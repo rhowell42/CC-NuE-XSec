@@ -9,6 +9,7 @@ from collections import defaultdict, Counter
 import numpy as np
 
 import matplotlib
+
 matplotlib.use("Agg")
 import matplotlib.pyplot as plt
 
@@ -47,10 +48,7 @@ def read_csv(path):
             if not all(key in row for key in required):
                 continue
 
-            if not all(
-                finite(row[key])
-                for key in required
-            ):
+            if not all(finite(row[key]) for key in required):
                 continue
 
             row["toy_index"] = int(row["toy_index"])
@@ -64,11 +62,7 @@ def read_csv(path):
 
 def percentile_summary(values):
     values = np.asarray(
-        [
-            float(value)
-            for value in values
-            if finite(value)
-        ],
+        [float(value) for value in values if finite(value)],
         dtype=float,
     )
 
@@ -99,13 +93,9 @@ def group_rows(rows):
         by_nprof_toy[nprof][toy] = rows sorted by lambda
         by_nprof_lambda[nprof][lambda] = rows over toys
     """
-    by_nprof_toy = defaultdict(
-        lambda: defaultdict(list)
-    )
+    by_nprof_toy = defaultdict(lambda: defaultdict(list))
 
-    by_nprof_lambda = defaultdict(
-        lambda: defaultdict(list)
-    )
+    by_nprof_lambda = defaultdict(lambda: defaultdict(list))
 
     for row in rows:
         nprof = int(row["nprof"])
@@ -117,9 +107,7 @@ def group_rows(rows):
 
     for nprof in by_nprof_toy:
         for toy in by_nprof_toy[nprof]:
-            by_nprof_toy[nprof][toy].sort(
-                key=lambda row: row["lambda"]
-            )
+            by_nprof_toy[nprof][toy].sort(key=lambda row: row["lambda"])
 
     return by_nprof_toy, by_nprof_lambda
 
@@ -140,9 +128,7 @@ def safe_name(value):
 def get_lambda1_row(rows):
     return min(
         rows,
-        key=lambda row: abs(
-            math.log10(float(row["lambda"]))
-        ),
+        key=lambda row: abs(math.log10(float(row["lambda"]))),
     )
 
 
@@ -158,36 +144,25 @@ def median_curve_for_nprof(
     for lam in lambdas:
         point_rows = by_lambda[lam]
 
-        x_summary = percentile_summary(
-            [
-                row[xkey]
-                for row in point_rows
-            ]
+        x_summary = percentile_summary([row[xkey] for row in point_rows])
+
+        y_summary = percentile_summary([row[ykey] for row in point_rows])
+
+        output.append(
+            {
+                "lambda": float(lam),
+                "x_median": x_summary["median"],
+                "x_p16": x_summary["p16"],
+                "x_p84": x_summary["p84"],
+                "y_median": y_summary["median"],
+                "y_p16": y_summary["p16"],
+                "y_p84": y_summary["p84"],
+                "count": min(
+                    x_summary["count"],
+                    y_summary["count"],
+                ),
+            }
         )
-
-        y_summary = percentile_summary(
-            [
-                row[ykey]
-                for row in point_rows
-            ]
-        )
-
-        output.append({
-            "lambda": float(lam),
-
-            "x_median": x_summary["median"],
-            "x_p16": x_summary["p16"],
-            "x_p84": x_summary["p84"],
-
-            "y_median": y_summary["median"],
-            "y_p16": y_summary["p16"],
-            "y_p84": y_summary["p84"],
-
-            "count": min(
-                x_summary["count"],
-                y_summary["count"],
-            ),
-        })
 
     return output
 
@@ -219,23 +194,14 @@ def plot_lcurve_by_nprof(
         plt.figure(figsize=(8, 6))
 
         # Individual toy curves.
-        for toy, toy_rows in sorted(
-            by_nprof_toy[nprof].items()
-        ):
+        for toy, toy_rows in sorted(by_nprof_toy[nprof].items()):
             residual = []
             penalty = []
 
             for row in toy_rows:
-                if (
-                    finite(row.get("resid_null"))
-                    and finite(row.get("penalty_null"))
-                ):
-                    residual.append(
-                        float(row["resid_null"])
-                    )
-                    penalty.append(
-                        float(row["penalty_null"])
-                    )
+                if finite(row.get("resid_null")) and finite(row.get("penalty_null")):
+                    residual.append(float(row["resid_null"]))
+                    penalty.append(float(row["penalty_null"]))
 
             if len(residual) < 2:
                 continue
@@ -253,15 +219,9 @@ def plot_lcurve_by_nprof(
             ykey="penalty_null",
         )
 
-        x = [
-            point["x_median"]
-            for point in median_curve
-        ]
+        x = [point["x_median"] for point in median_curve]
 
-        y = [
-            point["y_median"]
-            for point in median_curve
-        ]
+        y = [point["y_median"] for point in median_curve]
 
         plt.plot(
             x,
@@ -276,10 +236,7 @@ def plot_lcurve_by_nprof(
             lam = point["lambda"]
 
             if any(
-                abs(
-                    math.log10(lam)
-                    - math.log10(target)
-                ) < 1e-8
+                abs(math.log10(lam) - math.log10(target)) < 1e-8
                 for target in label_lambdas
             ):
                 plt.text(
@@ -291,10 +248,7 @@ def plot_lcurve_by_nprof(
 
         plt.xlabel(r"Residual $\chi^2$")
         plt.ylabel(r"Flux penalty $\lambda a^T a$")
-        plt.title(
-            "Null pseudo-data L-curves, "
-            r"$N_{\rm prof}={}$".format(nprof)
-        )
+        plt.title("Null pseudo-data L-curves, " r"$N_{\rm prof}={}$".format(nprof))
         plt.grid(True, alpha=0.30)
         plt.legend(fontsize=9)
         plt.tight_layout()
@@ -329,15 +283,9 @@ def plot_median_lcurves_all_nprof(
             ykey="penalty_null",
         )
 
-        x = [
-            point["x_median"]
-            for point in curve
-        ]
+        x = [point["x_median"] for point in curve]
 
-        y = [
-            point["y_median"]
-            for point in curve
-        ]
+        y = [point["y_median"] for point in curve]
 
         plt.plot(
             x,
@@ -351,9 +299,7 @@ def plot_median_lcurves_all_nprof(
         # Mark lambda=1.
         lambda1_point = min(
             curve,
-            key=lambda point: abs(
-                math.log10(point["lambda"])
-            ),
+            key=lambda point: abs(math.log10(point["lambda"])),
         )
 
         plt.scatter(
@@ -365,10 +311,7 @@ def plot_median_lcurves_all_nprof(
 
     plt.xlabel(r"Median residual $\chi^2$")
     plt.ylabel(r"Median flux penalty $\lambda a^T a$")
-    plt.title(
-        "Median null pseudo-data L-curves\n"
-        r"cross marks indicate $\lambda=1$"
-    )
+    plt.title("Median null pseudo-data L-curves\n" r"cross marks indicate $\lambda=1$")
     plt.grid(True, alpha=0.30)
     plt.legend(fontsize=8, ncol=2)
     plt.tight_layout()
@@ -400,9 +343,7 @@ def plot_metric_vs_lambda(
     plt.figure(figsize=(9, 6))
 
     for nprof in sorted(by_nprof_lambda):
-        lambdas = sorted(
-            by_nprof_lambda[nprof].keys()
-        )
+        lambdas = sorted(by_nprof_lambda[nprof].keys())
 
         medians = []
         lower = []
@@ -410,11 +351,7 @@ def plot_metric_vs_lambda(
 
         for lam in lambdas:
             summary = percentile_summary(
-                [
-                    row[metric]
-                    for row
-                    in by_nprof_lambda[nprof][lam]
-                ]
+                [row[metric] for row in by_nprof_lambda[nprof][lam]]
             )
 
             medians.append(summary["median"])
@@ -460,18 +397,14 @@ def plot_metric_vs_lambda(
     plt.xscale("log")
     plt.xlabel(r"$\lambda$")
     plt.ylabel(ylabel)
-    plt.title(
-        "Null pseudo-data median and 16–84% toy band"
-    )
+    plt.title("Null pseudo-data median and 16–84% toy band")
     plt.grid(True, alpha=0.30)
     plt.legend(fontsize=8, ncol=2)
     plt.tight_layout()
 
     outpath = os.path.join(
         outdir,
-        "{}_vs_lambda_all_nprof.png".format(
-            metric
-        ),
+        "{}_vs_lambda_all_nprof.png".format(metric),
     )
 
     plt.savefig(
@@ -505,9 +438,7 @@ def plot_lambda1_metric_vs_nprof(
             row = get_lambda1_row(toy_rows)
 
             if finite(row.get(metric)):
-                values.append(
-                    float(row[metric])
-                )
+                values.append(float(row[metric]))
 
         summary = percentile_summary(values)
 
@@ -554,22 +485,16 @@ def plot_lambda1_metric_vs_nprof(
         label="16–84%",
     )
 
-    plt.xlabel(
-        "Number of profiled flux universes"
-    )
+    plt.xlabel("Number of profiled flux universes")
     plt.ylabel(ylabel)
-    plt.title(
-        r"Null pseudo-data at $\lambda=1$"
-    )
+    plt.title(r"Null pseudo-data at $\lambda=1$")
     plt.grid(True, alpha=0.30)
     plt.legend(fontsize=9)
     plt.tight_layout()
 
     outpath = os.path.join(
         outdir,
-        "lambda1_{}_vs_nprof.png".format(
-            metric
-        ),
+        "lambda1_{}_vs_nprof.png".format(metric),
     )
 
     plt.savefig(
@@ -607,59 +532,42 @@ def estimate_bend_lambda(rows):
         penalty = row.get("penalty_null")
         lam = row.get("lambda")
 
-        if not (
-            finite(residual)
-            and finite(penalty)
-            and finite(lam)
-        ):
+        if not (finite(residual) and finite(penalty) and finite(lam)):
             continue
 
         residual = float(residual)
         penalty = float(penalty)
         lam = float(lam)
 
-        if (
-            residual <= 0.0
-            or penalty <= 0.0
-            or lam <= 0.0
-        ):
+        if residual <= 0.0 or penalty <= 0.0 or lam <= 0.0:
             continue
 
-        valid_rows.append({
-            "lambda": lam,
-            "t": math.log10(lam),
-            "x": math.log10(residual),
-            "y": math.log10(penalty),
-        })
+        valid_rows.append(
+            {
+                "lambda": lam,
+                "t": math.log10(lam),
+                "x": math.log10(residual),
+                "y": math.log10(penalty),
+            }
+        )
 
-    valid_rows.sort(
-        key=lambda point: point["t"]
-    )
+    valid_rows.sort(key=lambda point: point["t"])
 
     if len(valid_rows) < 3:
         return np.nan, np.nan
 
     t = np.asarray(
-        [
-            point["t"]
-            for point in valid_rows
-        ],
+        [point["t"] for point in valid_rows],
         dtype=float,
     )
 
     x = np.asarray(
-        [
-            point["x"]
-            for point in valid_rows
-        ],
+        [point["x"] for point in valid_rows],
         dtype=float,
     )
 
     y = np.asarray(
-        [
-            point["y"]
-            for point in valid_rows
-        ],
+        [point["y"] for point in valid_rows],
         dtype=float,
     )
 
@@ -669,15 +577,9 @@ def estimate_bend_lambda(rows):
     d2x_dt2 = np.gradient(dx_dt, t)
     d2y_dt2 = np.gradient(dy_dt, t)
 
-    denominator = (
-        dx_dt * dx_dt
-        + dy_dt * dy_dt
-    ) ** 1.5
+    denominator = (dx_dt * dx_dt + dy_dt * dy_dt) ** 1.5
 
-    numerator = np.abs(
-        dx_dt * d2y_dt2
-        - dy_dt * d2x_dt2
-    )
+    numerator = np.abs(dx_dt * d2y_dt2 - dy_dt * d2x_dt2)
 
     curvature = np.divide(
         numerator,
@@ -695,11 +597,7 @@ def estimate_bend_lambda(rows):
     if len(candidate_indices) == 0:
         return np.nan, np.nan
 
-    best_index = candidate_indices[
-        np.argmax(
-            curvature[candidate_indices]
-        )
-    ]
+    best_index = candidate_indices[np.argmax(curvature[candidate_indices])]
 
     return (
         float(valid_rows[best_index]["lambda"]),
@@ -712,22 +610,21 @@ def calculate_bend_results(by_nprof_toy):
 
     for nprof in sorted(by_nprof_toy):
         for toy in sorted(by_nprof_toy[nprof]):
-            bend_lambda, curvature = estimate_bend_lambda(
-                by_nprof_toy[nprof][toy]
-            )
+            bend_lambda, curvature = estimate_bend_lambda(by_nprof_toy[nprof][toy])
 
-            results.append({
-                "toy_index": int(toy),
-                "nprof": int(nprof),
-                "bend_lambda": float(bend_lambda),
-                "bend_log10_lambda": (
-                    float(math.log10(bend_lambda))
-                    if finite(bend_lambda)
-                    and bend_lambda > 0.0
-                    else np.nan
-                ),
-                "bend_curvature": float(curvature),
-            })
+            results.append(
+                {
+                    "toy_index": int(toy),
+                    "nprof": int(nprof),
+                    "bend_lambda": float(bend_lambda),
+                    "bend_log10_lambda": (
+                        float(math.log10(bend_lambda))
+                        if finite(bend_lambda) and bend_lambda > 0.0
+                        else np.nan
+                    ),
+                    "bend_curvature": float(curvature),
+                }
+            )
 
     return results
 
@@ -763,13 +660,8 @@ def plot_bend_lambda_vs_nprof(
     grouped = defaultdict(list)
 
     for row in bend_results:
-        if (
-            finite(row["bend_lambda"])
-            and row["bend_lambda"] > 0.0
-        ):
-            grouped[int(row["nprof"])].append(
-                float(row["bend_lambda"])
-            )
+        if finite(row["bend_lambda"]) and row["bend_lambda"] > 0.0:
+            grouped[int(row["nprof"])].append(float(row["bend_lambda"]))
 
     nprof_values = []
     medians = []
@@ -785,20 +677,12 @@ def plot_bend_lambda_vs_nprof(
             )
         )
 
-        summary = percentile_summary(
-            log_values
-        )
+        summary = percentile_summary(log_values)
 
         nprof_values.append(nprof)
-        medians.append(
-            10.0 ** summary["median"]
-        )
-        lower.append(
-            10.0 ** summary["p16"]
-        )
-        upper.append(
-            10.0 ** summary["p84"]
-        )
+        medians.append(10.0 ** summary["median"])
+        lower.append(10.0 ** summary["p16"])
+        upper.append(10.0 ** summary["p84"])
 
     x = np.asarray(
         nprof_values,
@@ -846,15 +730,9 @@ def plot_bend_lambda_vs_nprof(
     )
 
     plt.yscale("log")
-    plt.xlabel(
-        "Number of profiled flux universes"
-    )
-    plt.ylabel(
-        r"Estimated bend $\lambda$"
-    )
-    plt.title(
-        "L-curve bend location across null toys"
-    )
+    plt.xlabel("Number of profiled flux universes")
+    plt.ylabel(r"Estimated bend $\lambda$")
+    plt.title("L-curve bend location across null toys")
     plt.grid(True, alpha=0.30)
     plt.legend(fontsize=9)
     plt.tight_layout()
@@ -883,14 +761,10 @@ def select_nprof_per_toy(
     by_toy = defaultdict(list)
 
     for row in bend_results:
-        if not finite(
-            row["bend_log10_lambda"]
-        ):
+        if not finite(row["bend_log10_lambda"]):
             continue
 
-        by_toy[int(row["toy_index"])].append(
-            row
-        )
+        by_toy[int(row["toy_index"])].append(row)
 
     selections = []
 
@@ -903,22 +777,14 @@ def select_nprof_per_toy(
             ),
         )
 
-        selections.append({
-            "toy_index": int(toy),
-            "selected_nprof": int(
-                selected["nprof"]
-            ),
-            "bend_lambda": float(
-                selected["bend_lambda"]
-            ),
-            "distance_from_lambda1": float(
-                abs(
-                    selected[
-                        "bend_log10_lambda"
-                    ]
-                )
-            ),
-        })
+        selections.append(
+            {
+                "toy_index": int(toy),
+                "selected_nprof": int(selected["nprof"]),
+                "bend_lambda": float(selected["bend_lambda"]),
+                "distance_from_lambda1": float(abs(selected["bend_log10_lambda"])),
+            }
+        )
 
     return selections
 
@@ -950,37 +816,22 @@ def plot_selected_nprof(
     selections,
     outdir,
 ):
-    counts = Counter(
-        int(row["selected_nprof"])
-        for row in selections
-    )
+    counts = Counter(int(row["selected_nprof"]) for row in selections)
 
-    nprof_values = sorted(
-        counts.keys()
-    )
+    nprof_values = sorted(counts.keys())
 
-    values = [
-        counts[nprof]
-        for nprof in nprof_values
-    ]
+    values = [counts[nprof] for nprof in nprof_values]
 
     plt.figure(figsize=(8, 5.5))
 
     plt.bar(
-        [
-            str(nprof)
-            for nprof in nprof_values
-        ],
+        [str(nprof) for nprof in nprof_values],
         values,
     )
 
-    plt.xlabel(
-        "Selected number of profiled flux universes"
-    )
+    plt.xlabel("Selected number of profiled flux universes")
     plt.ylabel("Number of toys")
-    plt.title(
-        r"$N_{\rm prof}$ whose L-curve bend is closest to $\lambda=1$"
-    )
+    plt.title(r"$N_{\rm prof}$ whose L-curve bend is closest to $\lambda=1$")
     plt.grid(
         True,
         axis="y",
@@ -1020,64 +871,44 @@ def write_lambda1_summary(
     ]
 
     for metric in metrics:
-        fieldnames.extend([
-            "{}_median".format(metric),
-            "{}_p16".format(metric),
-            "{}_p84".format(metric),
-            "{}_mean".format(metric),
-            "{}_std".format(metric),
-        ])
+        fieldnames.extend(
+            [
+                "{}_median".format(metric),
+                "{}_p16".format(metric),
+                "{}_p84".format(metric),
+                "{}_mean".format(metric),
+                "{}_std".format(metric),
+            ]
+        )
 
     rows = []
 
     for nprof in sorted(by_nprof_toy):
         row = {
             "nprof": int(nprof),
-            "ntoys": int(
-                len(by_nprof_toy[nprof])
-            ),
+            "ntoys": int(len(by_nprof_toy[nprof])),
         }
 
         for metric in metrics:
             values = []
 
-            for toy_rows in (
-                by_nprof_toy[nprof].values()
-            ):
-                lambda1_row = get_lambda1_row(
-                    toy_rows
-                )
+            for toy_rows in by_nprof_toy[nprof].values():
+                lambda1_row = get_lambda1_row(toy_rows)
 
-                if finite(
-                    lambda1_row.get(metric)
-                ):
-                    values.append(
-                        lambda1_row[metric]
-                    )
+                if finite(lambda1_row.get(metric)):
+                    values.append(lambda1_row[metric])
 
-            summary = percentile_summary(
-                values
-            )
+            summary = percentile_summary(values)
 
-            row[
-                "{}_median".format(metric)
-            ] = summary["median"]
+            row["{}_median".format(metric)] = summary["median"]
 
-            row[
-                "{}_p16".format(metric)
-            ] = summary["p16"]
+            row["{}_p16".format(metric)] = summary["p16"]
 
-            row[
-                "{}_p84".format(metric)
-            ] = summary["p84"]
+            row["{}_p84".format(metric)] = summary["p84"]
 
-            row[
-                "{}_mean".format(metric)
-            ] = summary["mean"]
+            row["{}_mean".format(metric)] = summary["mean"]
 
-            row[
-                "{}_std".format(metric)
-            ] = summary["std"]
+            row["{}_std".format(metric)] = summary["std"]
 
         rows.append(row)
 
@@ -1095,10 +926,7 @@ def write_lambda1_summary(
 
 def main():
     parser = argparse.ArgumentParser(
-        description=(
-            "Plot null pseudo-data lambda and Nprof "
-            "L-curve diagnostics."
-        )
+        description=("Plot null pseudo-data lambda and Nprof " "L-curve diagnostics.")
     )
 
     parser.add_argument(
@@ -1116,60 +944,41 @@ def main():
     args = parser.parse_args()
 
     if not os.path.exists(args.input):
-        raise RuntimeError(
-            "Missing input CSV: {}".format(
-                args.input
-            )
-        )
+        raise RuntimeError("Missing input CSV: {}".format(args.input))
 
     os.makedirs(
         args.outdir,
         exist_ok=True,
     )
 
-    rows = read_csv(
-        args.input
-    )
+    rows = read_csv(args.input)
 
     if len(rows) == 0:
-        raise RuntimeError(
-            "No valid rows found in {}".format(
-                args.input
-            )
-        )
+        raise RuntimeError("No valid rows found in {}".format(args.input))
 
     (
         by_nprof_toy,
         by_nprof_lambda,
     ) = group_rows(rows)
 
-    nprof_values = sorted(
-        by_nprof_toy.keys()
-    )
+    nprof_values = sorted(by_nprof_toy.keys())
 
-    toy_values = sorted(
-        set(
-            row["toy_index"]
-            for row in rows
-        )
-    )
+    toy_values = sorted(set(row["toy_index"] for row in rows))
 
-    lambda_values = sorted(
-        set(
-            row["lambda"]
-            for row in rows
-        )
-    )
+    lambda_values = sorted(set(row["lambda"] for row in rows))
 
     print("")
     print("===== PSEUDO-DATA L-CURVE PLOT SETUP =====")
     print("input         =", args.input)
     print("rows          =", len(rows))
     print("toys          =", len(toy_values))
-    print("toy range     =", (
-        min(toy_values),
-        max(toy_values),
-    ))
+    print(
+        "toy range     =",
+        (
+            min(toy_values),
+            max(toy_values),
+        ),
+    )
     print("Nprof values  =", nprof_values)
     print("lambda values =", lambda_values)
     print("outdir        =", args.outdir)
@@ -1222,9 +1031,7 @@ def main():
             args.outdir,
         )
 
-    bend_results = calculate_bend_results(
-        by_nprof_toy
-    )
+    bend_results = calculate_bend_results(by_nprof_toy)
 
     write_bend_results(
         bend_results,
@@ -1239,9 +1046,7 @@ def main():
         args.outdir,
     )
 
-    selections = select_nprof_per_toy(
-        bend_results
-    )
+    selections = select_nprof_per_toy(bend_results)
 
     write_nprof_selections(
         selections,

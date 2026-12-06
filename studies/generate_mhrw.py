@@ -51,9 +51,12 @@ def main():
 
     print(
         "[MHRW GENERATE]",
-        "tree =", chain.GetTree().GetName(),
-        "MAT playlist =", cv.GetPlaylist(),
-        "IsTruth =", cv.IsTruth(),
+        "tree =",
+        chain.GetTree().GetName(),
+        "MAT playlist =",
+        cv.GetPlaylist(),
+        "IsTruth =",
+        cv.IsTruth(),
     )
 
     if chain.GetTree().GetName() != "Truth":

@@ -5,7 +5,6 @@ base = "/exp/minerva/data/users/qvuong"
 files = {
     "LE1 DATA": f"{base}/nu_mu/kin_dist_datale1_ValidateCuts_CCnumu_Inclusive_Curvature_v1_MAD.root",
     "LE1 MC": f"{base}/nu_mu/kin_dist_mcle1_ValidateCuts_CCnumu_Inclusive_Curvature_v1_MAD.root",
-
     "LE5 DATA": f"{base}/antinu_mu/kin_dist_datale5_ValidateCuts_CCnumubar_Inclusive_Curvature_v1_MAD.root",
     "LE5 STANDARD MC": f"{base}/antinu_mu/kin_dist_mcle5_ValidateCuts_CCnumubar_Inclusive_Curvature_v1_MAD_no2p2h.root",
     "LE5 COMBINED MC": f"{base}/antinu_mu/kin_dist_mcle5_ValidateCuts_CCnumubar_Inclusive_Curvature_v1_MAD.root",

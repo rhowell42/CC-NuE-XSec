@@ -3,47 +3,52 @@ import os, time, sys, math
 import PlotUtils
 from array import array
 
-#f1 = ROOT.TFile.Open("/minerva/data/users/hsu/nu_e/kin_dist_mcme1A-E_col12.1_MAD.root")
-f2 = ROOT.TFile.Open("/minerva/data/users/hsu/nu_e/kin_dist_mcme1A-F-BigNuE_col12.2_MAD.root")
+# f1 = ROOT.TFile.Open("/minerva/data/users/hsu/nu_e/kin_dist_mcme1A-E_col12.1_MAD.root")
+f2 = ROOT.TFile.Open(
+    "/minerva/data/users/hsu/nu_e/kin_dist_mcme1A-F-BigNuE_col12.2_MAD.root"
+)
 
-hists = ["Eavail_Lepton_Pt_migration",
-#          "Eavail_Lepton_Pt_migration_truth",
-#          "Eavail_Lepton_Pt_migration_reco",
-    "Eavail_q3_migration"]
-    #"Lepton_Pt_migration"]
+hists = [
+    "Eavail_Lepton_Pt_migration",
+    #          "Eavail_Lepton_Pt_migration_truth",
+    #          "Eavail_Lepton_Pt_migration_reco",
+    "Eavail_q3_migration",
+]
+# "Lepton_Pt_migration"]
 threshold = 10
 p_value = 0.1
 
 
-def exclude(h1,h2):
+def exclude(h1, h2):
     if not threshold:
         return False
     for i in range(h1.GetSize()):
-        if h1.GetBinContent(i) + h2.GetBinContent(i)<threshold:
-            h1.SetBinContent(i,0)
-            h2.SetBinContent(i,0)
+        if h1.GetBinContent(i) + h2.GetBinContent(i) < threshold:
+            h1.SetBinContent(i, 0)
+            h2.SetBinContent(i, 0)
     return True
+
 
 for hname in hists:
     h = f2.Get(hname)
-    n = h.GetNbinsX()+2
+    n = h.GetNbinsX() + 2
     for i in range(n):
-        for j in [i-9,i+9]:
-            if not 0<j<n:
+        for j in [i - 9, i + 9]:
+            if not 0 < j < n:
                 continue
-            print(i,j)
-            h1 = h.ProjectionX("_Px1",i,i)
-            h2 = h.ProjectionX("_Px2",j,j)
-            if h1.Integral(0,-1)==0 or h2.Integral(0,-1)==0:
+            print(i, j)
+            h1 = h.ProjectionX("_Px1", i, i)
+            h2 = h.ProjectionX("_Px2", j, j)
+            if h1.Integral(0, -1) == 0 or h2.Integral(0, -1) == 0:
                 continue
-            exclude(h1,h2)
-            
-            p = h1.Chi2Test(h2,"WW P")
-            if p>p_value:
-                print ("i and j are same distribution: {},{}. ".format(i,j))
+            exclude(h1, h2)
+
+            p = h1.Chi2Test(h2, "WW P")
+            if p > p_value:
+                print("i and j are same distribution: {},{}. ".format(i, j))
 
 
-#likely rejects
+# likely rejects
 
 # for h in hists:
 

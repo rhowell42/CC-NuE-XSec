@@ -1,9 +1,9 @@
 """
-  Analysis cut values and the functions that represent them.
-  Tune them using studies/CutTuning.py
-  
-   author: J. Wolcott <jwolcott@fnal.gov>
-   date: December 2013
+Analysis cut values and the functions that represent them.
+Tune them using studies/CutTuning.py
+
+ author: J. Wolcott <jwolcott@fnal.gov>
+ date: December 2013
 
 """
 
@@ -28,42 +28,42 @@ UPSTREAM_OD_ENERGY_CUT = 5000
 EXUV_CUT = 0.2
 EUV_CUT = 0.3
 
-DEDX_PLANES = [5,9]
-HELICITY= 1
+DEDX_PLANES = [5, 9]
+HELICITY = 1
 
-#OLD
+# OLD
 FIDUCIAL_APOTHEM = 850
-FIDUCIAL_Z_RANGE = [5980,8422]        # This is Ryan's ME Z range
+FIDUCIAL_Z_RANGE = [5980, 8422]  # This is Ryan's ME Z range
 # FIDUCIAL_Z_RANGE = [5991.29,8422]       # This is standard inclusive CC selection FV
 
 # FIDUCIAL_APOTHEM = 881.25
 # FIDUCIAL_Z_RANGE = [5980,8422]
 
 # Kinematics cutoffs
-ELECTRON_ENERGY_RANGE = [1.5, float("inf")] # in GeV
-NEUTRINO_ENERGY_RANGE = [0, 100] # in GeV.
-LEPTON_ANGLE_RANGE = [0, 20] # in deg
-RECO_Q3_RANGE = [0,4]
+ELECTRON_ENERGY_RANGE = [1.5, float("inf")]  # in GeV
+NEUTRINO_ENERGY_RANGE = [0, 100]  # in GeV.
+LEPTON_ANGLE_RANGE = [0, 20]  # in deg
+RECO_Q3_RANGE = [0, 4]
 
 # Ryans ME PT range
-RECO_PT_RANGE= [.2,1.0]
-TRUE_PT_RANGE= [.2,1.0]
+RECO_PT_RANGE = [0.2, 1.0]
+TRUE_PT_RANGE = [0.2, 1.0]
 
 # # My LE PT range
 # RECO_PT_RANGE= [.2,1.2]
 # TRUE_PT_RANGE= [.2,1.2]
 
-TRUE_Q3_RANGE = [0,4]
+TRUE_Q3_RANGE = [0, 4]
 
 PSIEE_FLAT_CUT = 0.5
 WEXP_CUT = 2
 
 # Ryans ME Eavail range
-visE_RANGE = [0.0,0.3]
+visE_RANGE = [0.0, 0.3]
 # # My LE Eavail range
 # visE_RANGE = [0.0,0.5]
 
-Ethetasquared_CUT = .0032
+Ethetasquared_CUT = 0.0032
 FRONT_DEDX_PI0_UPPERBOUND = 5
 
 MIN_MINOS_CURVE = 5.0
@@ -72,47 +72,38 @@ MIN_MINOS_CURVE = 5.0
 # choose the cuts you want from cut library
 
 SAMPLE_CUTS = {
-    "Signal" : [ 
+    "Signal": [
         "NoCut",
         "Vertex_Z",
         "Vertex_Apothem",
         "InverseHasNoBackExitingTracks",
         "DeadTime",
         "LeptonAngle",
-
         "Neutrino Helicity",
         # "MuonCurvature",
-
         "Etheta",
         "Eavail",
         "Pt",
-
-
-
         # "Ppar",
         # "HasNoImprovedMichelElectrons",
         # "ExtraTracksAreProtons",
-        # "PassQEBlobSelection",        
-
+        # "PassQEBlobSelection",
         # "HasNoBackExitingTracks",
         # "HasMINOSMatch",
-
         # # inclusive CC cuts
         # "Vertex_Z",
         # "Vertex_Apothem",
-        # "HasMINOSMatch",        
+        # "HasMINOSMatch",
         # "LeptonAngle",
         # "DeadTime",
         # "IsNeutrino",
-
         # "Neutrino Helicity",
         # "MariaMuonCurvature",
-
         # Removed Cuts
-        #"ZDifference",
-        #"ZDifference_vtx",
-        #"ProtonEnd",
-        #"ContainedProton",
+        # "ZDifference",
+        # "ZDifference_vtx",
+        # "ProtonEnd",
+        # "ContainedProton",
     ]
 }
 

@@ -18,7 +18,7 @@ PDG_NAMES = {
     13: "mu-",
     -13: "mu+",
     311: "K0",
-    999999: "Others"
+    999999: "Others",
 }
 
 colors = {
@@ -27,14 +27,16 @@ colors = {
     321: ROOT.kGreen + 2,
     -321: ROOT.kGreen - 3,  # New color for K-
     130: ROOT.kBlue + 1,
-    13:  ROOT.kOrange + 7,
+    13: ROOT.kOrange + 7,
     -13: ROOT.kMagenta + 2,
     311: ROOT.kCyan + 1,
     other_pdg: ROOT.kGray + 2,
 }
 
 # Histogram stack
-stack = ROOT.THStack("flux_stack", "Stacked Flux by Parent;E_{#nu} (GeV);Flux / m^{2} / POT / GeV")
+stack = ROOT.THStack(
+    "flux_stack", "Stacked Flux by Parent;E_{#nu} (GeV);Flux / m^{2} / POT / GeV"
+)
 
 # Legend
 legend = ROOT.TLegend(0.65, 0.6, 0.88, 0.88)
@@ -62,7 +64,7 @@ for pdg in parent_pdgs + [other_pdg]:
 canvas = ROOT.TCanvas("c", "", 800, 600)
 canvas.SetLogy()
 stack.SetMinimum(1e-10)  # for example
-stack.SetMaximum(1e-6)   # optional
+stack.SetMaximum(1e-6)  # optional
 stack.Draw("HIST")
 stack.SetTitle("Flux Contribution by Parent (Stacked)")
 stack.GetYaxis().SetTitleOffset(1.2)

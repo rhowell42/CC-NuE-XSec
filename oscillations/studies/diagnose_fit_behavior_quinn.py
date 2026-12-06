@@ -62,7 +62,7 @@ class DiagnosticOscillationFitter:
         # x[0] is scaled to dm2 = x[0] * dm2_max
         bounds = np.array(
             [
-                [0.0, 1.0],   # scaled dm2
+                [0.0, 1.0],  # scaled dm2
                 [0.0, 0.15],  # |Ue4|^2
                 [0.0, 0.41],  # |Umu4|^2
                 [0.0, 0.66],  # |Utau4|^2
@@ -261,7 +261,6 @@ if __name__ == "__main__":
     # Force this diagnostic to use flux profiling unless you intentionally disable it.
     profile_flux = True
 
-
     # cases = [
     #     {
     #         "case_name": "noRatio_profileAll_dm2max10",
@@ -302,7 +301,6 @@ if __name__ == "__main__":
             "exclude": "ratio",
             "dm2_max": 100.0,
         },
-
         # Diagnostic:
         # allow ratio samples to pull the flux profiling solve.
         {
@@ -341,8 +339,7 @@ if __name__ == "__main__":
     print("=" * 100)
 
     header = (
-        "{:28s} {:12s} {:8s} {:12s} {:12s} {:12s} {:12s} {:10s} {:10s} {:10s}"
-        .format(
+        "{:28s} {:12s} {:8s} {:12s} {:12s} {:12s} {:12s} {:10s} {:10s} {:10s}".format(
             "case",
             "exclude",
             "dm2max",
@@ -360,8 +357,7 @@ if __name__ == "__main__":
 
     for r in results:
         print(
-            "{:28s} {:12s} {:8.1f} {:12.4f} {:12.4f} {:12.4f} {:12.4f} {:10.4g} {:10.4g} {:10.4g}"
-            .format(
+            "{:28s} {:12s} {:8.1f} {:12.4f} {:12.4f} {:12.4f} {:12.4f} {:10.4g} {:10.4g} {:10.4g}".format(
                 r["case"],
                 repr(r["exclude"]),
                 r["dm2_max"],
@@ -384,8 +380,9 @@ if __name__ == "__main__":
         )
         for r in results:
             f.write(
-                "{case},{exclude},{dm2_max},{null_chi2},{null_penalty},{best_chi2},{delta_chi2},{dm2},{ue4},{umu4},{utau4}\n"
-                .format(**r)
+                "{case},{exclude},{dm2_max},{null_chi2},{null_penalty},{best_chi2},{delta_chi2},{dm2},{ue4},{umu4},{utau4}\n".format(
+                    **r
+                )
             )
 
     print("\nWrote summary CSV:", outname)

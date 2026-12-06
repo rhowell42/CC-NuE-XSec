@@ -29,7 +29,7 @@ def get_edges(path, hname="flux_E_cvweighted"):
 
 
 numu_le_file = "custom_plotutils/data/flux/flux-gen2thin-pdg14-minerva1.root"
-nue_le_file  = "custom_plotutils/data/flux/flux-gen2thin-pdg12-minerva1.root"
+nue_le_file = "custom_plotutils/data/flux/flux-gen2thin-pdg12-minerva1.root"
 
 numu_edges = get_edges(numu_le_file)
 nue_edges = get_edges(nue_le_file)
@@ -48,7 +48,9 @@ for x in numu_edges:
     print(f"    {float(x):.10g},")
 print("]")
 
-if len(numu_edges) == len(nue_edges) and all(abs(a-b) < 1e-12 for a, b in zip(numu_edges, nue_edges)):
+if len(numu_edges) == len(nue_edges) and all(
+    abs(a - b) < 1e-12 for a, b in zip(numu_edges, nue_edges)
+):
     print("\nnumu LE and nue LE files have identical binning.")
 else:
     print("\nnumu LE and nue LE files do NOT have identical binning.")

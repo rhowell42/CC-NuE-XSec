@@ -1,9 +1,9 @@
 """
-  Analysis cut values and the functions that represent them.
-  Tune them using studies/CutTuning.py
-  
-   author: J. Wolcott <jwolcott@fnal.gov>
-   date: December 2013
+Analysis cut values and the functions that represent them.
+Tune them using studies/CutTuning.py
+
+ author: J. Wolcott <jwolcott@fnal.gov>
+ date: December 2013
 
 """
 
@@ -33,9 +33,9 @@ UPSTREAM_OD_ENERGY_CUT = 5000
 # DEDX_PLANES = [5,9]
 # HELICITY= 1
 
-#OLD
+# OLD
 FIDUCIAL_APOTHEM = 850
-FIDUCIAL_Z_RANGE = [5980,8422]        # This is Ryan's ME Z range
+FIDUCIAL_Z_RANGE = [5980, 8422]  # This is Ryan's ME Z range
 # FIDUCIAL_Z_RANGE = [5991.29,8422]       # This is standard inclusive CC selection FV
 
 
@@ -44,38 +44,38 @@ FIDUCIAL_Z_RANGE = [5980,8422]        # This is Ryan's ME Z range
 
 
 # Kinematics cutoffs
-ELECTRON_ENERGY_RANGE = [1.5, float("inf")] # in GeV
-NEUTRINO_ENERGY_RANGE = [0, 100] # in GeV.
-LEPTON_ANGLE_RANGE = [0, 20] # in deg
-RECO_Q3_RANGE = [0,4]
-RECO_PT_RANGE= [.2,1.6]
-TRUE_PT_RANGE= [.2,1.6]
-TRUE_Q3_RANGE = [0,4]
+ELECTRON_ENERGY_RANGE = [1.5, float("inf")]  # in GeV
+NEUTRINO_ENERGY_RANGE = [0, 100]  # in GeV.
+LEPTON_ANGLE_RANGE = [0, 20]  # in deg
+RECO_Q3_RANGE = [0, 4]
+RECO_PT_RANGE = [0.2, 1.6]
+TRUE_PT_RANGE = [0.2, 1.6]
+TRUE_Q3_RANGE = [0, 4]
 
 PSIEE_FLAT_CUT = 0.5
 WEXP_CUT = 2
 
 # Ryans ME Eavail range
-visE_RANGE = [0.0,0.6]
+visE_RANGE = [0.0, 0.6]
 # # My LE Eavail range
 # visE_RANGE = [0.0,0.65]
 
-Ethetasquared_CUT = .0032
+Ethetasquared_CUT = 0.0032
 FRONT_DEDX_PI0_UPPERBOUND = 5
 
-EAVAIL_LOW = [0.0,0.05]
-EAVAIL_HIGH = [0.0,0.2]
+EAVAIL_LOW = [0.0, 0.05]
+EAVAIL_HIGH = [0.0, 0.2]
 ELECTRON_ENERGY_CUTOFF = 2.5
 
 ############################################################################
 # choose the cuts you want from cut library
 
 SAMPLE_CUTS = {
-    "Signal" : [ 
+    "Signal": [
         "NoCut",
         "HasNoBackExitingTracks",
         "HasTracks",
-        "HasNoVertexMismatch", 
+        "HasNoVertexMismatch",
         "StartPointVertexMultiplicity",
         "VertexTrackMultiplicity",
         "Vertex_Z",
@@ -90,12 +90,11 @@ SAMPLE_CUTS = {
         "Eavail",
         "Pt",
         "LeptonAngle",
-
         ## REMOVED CUTS
         # "NonMIPClusFrac",
         # "TransverseGapScore",
     ],
-    "dEdX" : [
+    "dEdX": [
         "NoCut",
         "HasNoBackExitingTracks",
         "HasTracks",
@@ -114,11 +113,10 @@ SAMPLE_CUTS = {
         "Eavail",
         "Pt",
         "LeptonAngle",
-
         ## REMOVED CUTS
         # "NonMIPClusFrac",
         # "TransverseGapScore",
-    ]
+    ],
 }
 
 KINEMATICS_CUTS = [

@@ -15,7 +15,9 @@ def to_list(v):
     return [str(v[i]) for i in range(v.size())]
 
 
-def check_flux_bin(infile, histname="flux_E_cvweighted", band="Flux", energy=None, bin_number=None):
+def check_flux_bin(
+    infile, histname="flux_E_cvweighted", band="Flux", energy=None, bin_number=None
+):
     f = ROOT.TFile.Open(infile)
     if not f or f.IsZombie():
         raise RuntimeError("Could not open {}".format(infile))
@@ -71,8 +73,16 @@ def check_flux_bin(infile, histname="flux_E_cvweighted", band="Flux", energy=Non
     print("Energy requested: {}".format(energy))
     print("Bin {}: [{:.6g}, {:.6g}] GeV".format(b, xlo, xhi))
     print("CV = {:.12g}".format(cv))
-    print("min universe = {:.12g}  universe {}  ratio = {:.8g}".format(min_u, min_i, min_r))
-    print("max universe = {:.12g}  universe {}  ratio = {:.8g}".format(max_u, max_i, max_r))
+    print(
+        "min universe = {:.12g}  universe {}  ratio = {:.8g}".format(
+            min_u, min_i, min_r
+        )
+    )
+    print(
+        "max universe = {:.12g}  universe {}  ratio = {:.8g}".format(
+            max_u, max_i, max_r
+        )
+    )
     print("universes above CV: {} / {}".format(n_above, nuniv))
     print("universes below CV: {} / {}".format(n_below, nuniv))
     print("universes equal CV: {} / {}".format(n_equal, nuniv))
@@ -104,7 +114,11 @@ def check_multiple(infile, histname, energies, bands):
 
 
 if __name__ == "__main__":
-    infile = sys.argv[1] if len(sys.argv) > 1 else "custom_plotutils/data/flux/flux-gen2thin-pdg12-minerva1.root"
+    infile = (
+        sys.argv[1]
+        if len(sys.argv) > 1
+        else "custom_plotutils/data/flux/flux-gen2thin-pdg12-minerva1.root"
+    )
 
     histname = "flux_E_cvweighted"
 

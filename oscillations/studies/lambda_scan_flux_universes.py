@@ -293,7 +293,6 @@ def run_one_lambda(
     row = {
         "lambda": lam,
         "log_lambda": np.log10(lam),
-
         "chi2_null": chi2_null,
         "resid_null": resid_null,
         "penalty_null": pen_null,
@@ -359,9 +358,7 @@ def run_one_lambda(
             "penalty_bf": pen_bf,
             "norm_a_bf": norm_bf,
             "max_abs_a_bf": max_bf,
-
             "delta_chi2": chi2_null - chi2_bf,
-
             "dm2": res["m"],
             "ue4": res["ue4"],
             "umu4": res["umu4"],
@@ -551,7 +548,10 @@ def main():
 
             check_data = np.array(sample_histogram.GetDataHistogram())[1:-1]
             print("check data sum after SetDataHistogram =", np.sum(check_data))
-            print("check max |data - pseudo| =", np.max(np.abs(check_data - pseudo_vector)))
+            print(
+                "check max |data - pseudo| =",
+                np.max(np.abs(check_data - pseudo_vector)),
+            )
 
             row = run_one_lambda(
                 sample_histogram=sample_histogram,
@@ -566,7 +566,9 @@ def main():
             row["thrown_universe"] = thrown_universe
             row["n_flux_universes_total"] = n_flux_universes
             row["profile_n_universes"] = (
-                profile_n_universes if profile_n_universes is not None else n_flux_universes
+                profile_n_universes
+                if profile_n_universes is not None
+                else n_flux_universes
             )
             row["profile_n_universes_label"] = (
                 "all" if profile_n_universes is None else str(profile_n_universes)
@@ -577,7 +579,11 @@ def main():
             row["hist_config_tag"] = plot_tag
             row["exclude"] = exclude_samples if exclude_samples != "" else "none"
             row["mask"] = args.mask
-            row["profile_only"] = args.profile_only if args.profile_only not in [None, "", "none", "None"] else "none"
+            row["profile_only"] = (
+                args.profile_only
+                if args.profile_only not in [None, "", "none", "None"]
+                else "none"
+            )
 
             rows.append(row)
 

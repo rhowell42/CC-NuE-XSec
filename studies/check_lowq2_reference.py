@@ -11,9 +11,7 @@ root_dir = os.environ.get("MPARAMFILESROOT")
 if not root_dir:
     raise RuntimeError("MPARAMFILESROOT is not set")
 
-path = os.path.join(
-    root_dir, "data", "Reweight", "lowQ2pi_weights.root"
-)
+path = os.path.join(root_dir, "data", "Reweight", "lowQ2pi_weights.root")
 
 f = ROOT.TFile.Open(path)
 if not f or f.IsZombie():
@@ -56,9 +54,7 @@ for channel in ("JOINT", "MENU1PI"):
     graph = f.Get(f"{channel}_weights")
 
     if not graph:
-        raise RuntimeError(
-            f"Missing graph {channel}_weights"
-        )
+        raise RuntimeError(f"Missing graph {channel}_weights")
 
     print("Graph points:", graph.GetN())
 
@@ -74,9 +70,7 @@ for channel in ("JOINT", "MENU1PI"):
     for q2 in q2_values:
         graph_value = float(graph.Eval(q2))
 
-        actual = float(
-            weighter.getWeight(q2, channel, 0, 1000060120)
-        )
+        actual = float(weighter.getWeight(q2, channel, 0, 1000060120))
 
         if channel == "JOINT" and (q2 < 0 or q2 >= 0.7):
             expected = 1.0
@@ -85,13 +79,11 @@ for channel in ("JOINT", "MENU1PI"):
 
         difference = actual - expected
 
-        passed = (
-            math.isfinite(actual)
-            and math.isclose(
-                actual, expected,
-                rel_tol=1e-10,
-                abs_tol=1e-10,
-            )
+        passed = math.isfinite(actual) and math.isclose(
+            actual,
+            expected,
+            rel_tol=1e-10,
+            abs_tol=1e-10,
         )
 
         if not passed:
@@ -109,9 +101,7 @@ for channel in ("JOINT", "MENU1PI"):
     print("\nHydrogen target check:")
 
     for q2 in (0.05, 0.2, 0.5, 0.8, 1.0):
-        actual = float(
-            weighter.getWeight(q2, channel, 0, 2212)
-        )
+        actual = float(weighter.getWeight(q2, channel, 0, 2212))
 
         if channel == "MENU1PI":
             expected = 1.0
@@ -121,7 +111,8 @@ for channel in ("JOINT", "MENU1PI"):
             expected = float(graph.Eval(q2))
 
         passed = math.isclose(
-            actual, expected,
+            actual,
+            expected,
             rel_tol=1e-10,
             abs_tol=1e-10,
         )

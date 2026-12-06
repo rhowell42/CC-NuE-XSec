@@ -1,6 +1,7 @@
 #!/usr/bin/env python3
 
 import ROOT
+
 ROOT.gROOT.SetBatch(True)
 
 SAMPLES = {
@@ -24,6 +25,7 @@ HISTS = {
     "EN4": "Reconstructed Energy Estimator",
 }
 
+
 def get_hist(f, name):
     h = f.Get(name)
     if not h:
@@ -35,12 +37,14 @@ def get_hist(f, name):
     h.SetDirectory(0)
     return h
 
+
 def get_pot(f):
     tree = f.Get("Meta")
     if not tree:
         return None
     pot = sum(float(e.POT_Used) for e in tree)
     return pot if pot > 0 else None
+
 
 for mode, (directory, playlist, sample) in SAMPLES.items():
 
@@ -49,8 +53,7 @@ for mode, (directory, playlist, sample) in SAMPLES.items():
 
     for tag in TAGS:
         path = (
-            f"{directory}/kin_dist_mc{playlist}_"
-            f"Validation_{sample}_{tag}_MAD.root"
+            f"{directory}/kin_dist_mc{playlist}_" f"Validation_{sample}_{tag}_MAD.root"
         )
         f = ROOT.TFile.Open(path)
         if not f or f.IsZombie():

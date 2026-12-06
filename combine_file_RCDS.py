@@ -66,7 +66,11 @@ def AddOneFile(input_string, output_string, pot_scale, bigGenie=False):
         output_hist = output_file.Get(hist.GetName())
         if output_hist and not bigGenie:
             output_hist.Add(hist)
-        elif output_hist and bigGenie and any(signal in key.GetName() for signal in SIGNAL_DEFINITION):
+        elif (
+            output_hist
+            and bigGenie
+            and any(signal in key.GetName() for signal in SIGNAL_DEFINITION)
+        ):
             print("cloning {} from BigGenie selection".format(key.GetName()))
             output_hist = hist.Clone()
         elif output_hist:
@@ -86,7 +90,9 @@ def AddOneFile(input_string, output_string, pot_scale, bigGenie=False):
 
 def MaddWrapper(output_playlist, input_files, is_data):
     valid_files = [f for f in input_files if is_valid_root_file(f)]
-    print(f"✅ Found {len(valid_files)} valid input files for playlist {output_playlist}")
+    print(
+        f"✅ Found {len(valid_files)} valid input files for playlist {output_playlist}"
+    )
 
     if not valid_files:
         print(f"❌ No valid files to combine for {output_playlist} — skipping.")
@@ -123,12 +129,16 @@ def MergeHistograms():
         if "BigGenie" in list(dict_of_special_mc_samples[special_sample].keys())[0]:
             MaddWrapper(
                 AnalysisConfig.playlist + str(special_sample),
-                chain.from_iterable(iter(dict_of_special_mc_samples[special_sample].values())),
+                chain.from_iterable(
+                    iter(dict_of_special_mc_samples[special_sample].values())
+                ),
                 False,
             )
             MergeTuples(
                 AnalysisConfig.SelectionHistoPath(AnalysisConfig.playlist, False),
-                AnalysisConfig.SelectionHistoPath(AnalysisConfig.playlist + str(special_sample), False),
+                AnalysisConfig.SelectionHistoPath(
+                    AnalysisConfig.playlist + str(special_sample), False
+                ),
                 None,
                 None,
                 True,
@@ -136,12 +146,16 @@ def MergeHistograms():
         else:
             MaddWrapper(
                 AnalysisConfig.playlist + str(special_sample),
-                chain.from_iterable(iter(dict_of_special_mc_samples[special_sample].values())),
+                chain.from_iterable(
+                    iter(dict_of_special_mc_samples[special_sample].values())
+                ),
                 False,
             )
             MergeTuples(
                 AnalysisConfig.SelectionHistoPath(AnalysisConfig.playlist, False),
-                AnalysisConfig.SelectionHistoPath(AnalysisConfig.playlist + str(special_sample), False),
+                AnalysisConfig.SelectionHistoPath(
+                    AnalysisConfig.playlist + str(special_sample), False
+                ),
             )
 
 
@@ -164,15 +178,15 @@ def AddRegexMatchedFiles(dir_path, f=None):
     for string in files:
         match = re.match(SelectionFilesRegex, string)
         if match is not None:
-            filesmap.setdefault(match.group(2), {}).setdefault(match.group(1), {}).setdefault(match.group(3), []).append(
-                dir_path + "/" + match.string
-            )
+            filesmap.setdefault(match.group(2), {}).setdefault(
+                match.group(1), {}
+            ).setdefault(match.group(3), []).append(dir_path + "/" + match.string)
             count += 1
     print(("added {} files".format(count)))
     return filesmap
 
 
-if __name__ == '__main__':
+if __name__ == "__main__":
 
     dict_of_files = AddRegexMatchedFiles(AnalysisConfig.input_dir)
     for sample_type in dict_of_files:
@@ -191,7 +205,9 @@ if __name__ == '__main__':
         elif os.path.isdir(path):
             tmp = AddRegexMatchedFiles(path)
         elif os.path.isfile(path):
-            tmp = AddRegexMatchedFiles("/".join(path.split("/")[:-1]), path.split("/")[-1])
+            tmp = AddRegexMatchedFiles(
+                "/".join(path.split("/")[:-1]), path.split("/")[-1]
+            )
         else:
             tmp = {}
         if tmp:

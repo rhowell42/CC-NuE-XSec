@@ -46,8 +46,11 @@ def _load_generated_flux(flux_dir, playlist_tag, pdg):
 def _flux_value(hist, energy):
     axis = hist.GetXaxis()
     if not axis.GetXmin() <= energy < axis.GetXmax():
-        raise ValueError("True energy {} GeV outside generated-flux range [{}, {})".format(
-            energy, axis.GetXmin(), axis.GetXmax()))
+        raise ValueError(
+            "True energy {} GeV outside generated-flux range [{}, {})".format(
+                energy, axis.GetXmin(), axis.GetXmax()
+            )
+        )
     # Match GetFluxCVWeight: interpolate, except above 75 GeV.
     if energy > 75.0:
         return float(hist.GetBinContent(axis.FindFixBin(energy)))
@@ -59,18 +62,27 @@ def _get_flux_pair(flux_dir, playlist_tag, source_pdg):
     source = _load_generated_flux(flux_dir, playlist_tag, source_pdg)
     target = _load_generated_flux(flux_dir, playlist_tag, _SWAP_PDG[source_pdg])
     if source.GetNbinsX() != target.GetNbinsX():
-        raise ValueError("Generated flux bin counts differ: {} PDG {} vs {}".format(
-            playlist_tag, source_pdg, _SWAP_PDG[source_pdg]))
+        raise ValueError(
+            "Generated flux bin counts differ: {} PDG {} vs {}".format(
+                playlist_tag, source_pdg, _SWAP_PDG[source_pdg]
+            )
+        )
     previous = None
     for i in range(1, source.GetNbinsX() + 2):
         a = float(source.GetXaxis().GetBinLowEdge(i))
         b = float(target.GetXaxis().GetBinLowEdge(i))
-        if (not math.isfinite(a) or not math.isfinite(b)
-                or not math.isclose(a, b, rel_tol=0.0, abs_tol=1e-10)
-                or (previous is not None and a <= previous)):
-            raise ValueError("Generated flux edges differ or are invalid: {} PDGs {}/{} "
-                             "edge {}: {} vs {}".format(
-                                 playlist_tag, source_pdg, _SWAP_PDG[source_pdg], i, a, b))
+        if (
+            not math.isfinite(a)
+            or not math.isfinite(b)
+            or not math.isclose(a, b, rel_tol=0.0, abs_tol=1e-10)
+            or (previous is not None and a <= previous)
+        ):
+            raise ValueError(
+                "Generated flux edges differ or are invalid: {} PDGs {}/{} "
+                "edge {}: {} vs {}".format(
+                    playlist_tag, source_pdg, _SWAP_PDG[source_pdg], i, a, b
+                )
+            )
         previous = a
     return source, target
 
@@ -94,18 +106,27 @@ def get_swapped_flux_ratio(universe, flux_dir=None):
     energy = float(universe.mc_incomingE) * 1e-3
     if not math.isfinite(energy):
         raise ValueError("Nonfinite true neutrino energy")
-    directory = str(Path(flux_dir).expanduser().resolve() if flux_dir is not None
-                    else _DEFAULT_FLUX_DIR)
+    directory = str(
+        Path(flux_dir).expanduser().resolve()
+        if flux_dir is not None
+        else _DEFAULT_FLUX_DIR
+    )
     tag = _LE_FLUX_TAG[playlist]
     source, target = _get_flux_pair(directory, tag, source_pdg)
     denominator = _flux_value(source, energy)
     numerator = _flux_value(target, energy)
     if not math.isfinite(denominator) or denominator <= 0:
-        raise ValueError("Invalid generated source flux: playlist={}, PDG={}, E={}, flux={}".format(
-            tag, source_pdg, energy, denominator))
+        raise ValueError(
+            "Invalid generated source flux: playlist={}, PDG={}, E={}, flux={}".format(
+                tag, source_pdg, energy, denominator
+            )
+        )
     if not math.isfinite(numerator) or numerator < 0:
-        raise ValueError("Invalid generated target flux: playlist={}, PDG={}, E={}, flux={}".format(
-            tag, _SWAP_PDG[source_pdg], energy, numerator))
+        raise ValueError(
+            "Invalid generated target flux: playlist={}, PDG={}, E={}, flux={}".format(
+                tag, _SWAP_PDG[source_pdg], energy, numerator
+            )
+        )
     ratio = numerator / denominator
     if not math.isfinite(ratio):
         raise ValueError("Nonfinite generated-flux ratio")

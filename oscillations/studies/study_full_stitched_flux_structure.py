@@ -33,6 +33,8 @@ SAMPLE_LABELS_COMPARE = [
     r"FHC $\nu_\mu$",
     r"RHC $\bar{\nu}_\mu$",
 ]
+
+
 def draw_sample_boundaries_1d(ax):
     for b in SAMPLE_BREAKS:
         ax.axvline(
@@ -42,6 +44,8 @@ def draw_sample_boundaries_1d(ax):
             linewidth=1,
             alpha=0.6,
         )
+
+
 def draw_sample_boundaries_2d(ax):
     for b in SAMPLE_BREAKS:
         pos = b - 0.5
@@ -61,6 +65,7 @@ def draw_sample_boundaries_2d(ax):
             linewidth=1,
             alpha=0.8,
         )
+
 
 def parse_args():
     parser = argparse.ArgumentParser(
@@ -115,18 +120,15 @@ def get_hist(root_file, name):
     hist = root_file.Get(name)
 
     if not hist:
-        raise RuntimeError(
-            "Could not find histogram '{}'".format(name)
-        )
+        raise RuntimeError("Could not find histogram '{}'".format(name))
 
     return hist
 
 
 def get_cv(hist):
-    return np.array([
-        hist.GetBinContent(i)
-        for i in range(1, hist.GetNbinsX() + 1)
-    ], dtype=float)
+    return np.array(
+        [hist.GetBinContent(i) for i in range(1, hist.GetNbinsX() + 1)], dtype=float
+    )
 
 
 def get_universes(hist, band_name):
@@ -168,9 +170,7 @@ def fractional_shifts(universes, cv):
 
     good = cv != 0.0
 
-    delta[:, good] = (
-        universes[:, good] - cv[good]
-    ) / cv[good]
+    delta[:, good] = (universes[:, good] - cv[good]) / cv[good]
 
     return delta
 
@@ -223,9 +223,7 @@ def eigensystem(cov):
 
 
 def modes_for_fraction(cumulative, target):
-    where = np.where(
-        cumulative >= target
-    )[0]
+    where = np.where(cumulative >= target)[0]
 
     if len(where) == 0:
         return len(cumulative)
@@ -254,9 +252,7 @@ def analyze(root_file, hist_name, band_name):
     cov = covariance(delta)
     corr = correlation(cov)
 
-    eigvals, eigvecs, eigfrac, cumulative = eigensystem(
-        cov
-    )
+    eigvals, eigvecs, eigfrac, cumulative = eigensystem(cov)
 
     sigma = np.sqrt(np.diag(cov))
 
@@ -346,9 +342,7 @@ def plot_matrix(
     vmin=None,
     vmax=None,
 ):
-    fig, ax = plt.subplots(
-        figsize=(9, 8)
-    )
+    fig, ax = plt.subplots(figsize=(9, 8))
 
     im = ax.imshow(
         matrix,
@@ -363,9 +357,7 @@ def plot_matrix(
         ax=ax,
     )
 
-    cbar.set_label(
-        cbar_label
-    )
+    cbar.set_label(cbar_label)
 
     ax.set_xlabel("Stitched bin")
     ax.set_ylabel("Stitched bin")
@@ -454,10 +446,7 @@ def plot_ratio_component_comparison(
         sample_edges = [0] + SAMPLE_BREAKS + [len(total["sigma"])]
 
         for i, label in enumerate(sample_labels):
-            center = 0.5 * (
-                sample_edges[i] +
-                sample_edges[i + 1]
-            ) + 0.5
+            center = 0.5 * (sample_edges[i] + sample_edges[i + 1]) + 0.5
 
             ax.text(
                 center,
@@ -485,9 +474,7 @@ def plot_eigen_fraction(
     direct,
     outname,
 ):
-    fig, ax = plt.subplots(
-        figsize=(8, 6)
-    )
+    fig, ax = plt.subplots(figsize=(8, 6))
 
     xr = np.arange(
         1,
@@ -515,13 +502,9 @@ def plot_eigen_fraction(
 
     ax.set_yscale("log")
 
-    ax.set_xlabel(
-        "Flux covariance eigenmode"
-    )
+    ax.set_xlabel("Flux covariance eigenmode")
 
-    ax.set_ylabel(
-        "Fraction of total variance"
-    )
+    ax.set_ylabel("Fraction of total variance")
 
     ax.grid(
         True,
@@ -540,9 +523,7 @@ def plot_cumulative(
     direct,
     outname,
 ):
-    fig, ax = plt.subplots(
-        figsize=(8, 6)
-    )
+    fig, ax = plt.subplots(figsize=(8, 6))
 
     xr = np.arange(
         1,
@@ -579,13 +560,9 @@ def plot_cumulative(
             linewidth=1,
         )
 
-    ax.set_xlabel(
-        "Number of eigenmodes"
-    )
+    ax.set_xlabel("Number of eigenmodes")
 
-    ax.set_ylabel(
-        "Cumulative fraction of flux variance"
-    )
+    ax.set_ylabel("Cumulative fraction of flux variance")
 
     ax.set_ylim(
         0.0,
@@ -621,9 +598,7 @@ def save_eigenvectors(
 
     for k in range(nmodes):
 
-        fig, ax = plt.subplots(
-            figsize=(10, 5)
-        )
+        fig, ax = plt.subplots(figsize=(10, 5))
 
         ax.plot(
             x,
@@ -636,13 +611,9 @@ def save_eigenvectors(
             linewidth=1,
         )
 
-        ax.set_xlabel(
-            "Stitched bin"
-        )
+        ax.set_xlabel("Stitched bin")
 
-        ax.set_ylabel(
-            "Eigenvector component"
-        )
+        ax.set_ylabel("Eigenvector component")
 
         ax.set_title(
             "Mode {} — {:.2f}% of flux variance".format(
@@ -674,9 +645,7 @@ def open_root(path):
     f = ROOT.TFile.Open(path, "READ")
 
     if not f or f.IsZombie():
-        raise RuntimeError(
-            "Could not open {}".format(path)
-        )
+        raise RuntimeError("Could not open {}".format(path))
 
     return f
 
@@ -878,11 +847,7 @@ def print_first_fhc_bin_diagnostic(
     )[0, 1]
 
     # What sigma_ratio would be from the covariance formula
-    sigma_ratio_from_cov = np.sqrt(
-        sigma_mu**2
-        + sigma_e**2
-        - 2.0 * cov_mu_e
-    )
+    sigma_ratio_from_cov = np.sqrt(sigma_mu**2 + sigma_e**2 - 2.0 * cov_mu_e)
 
     print("\n")
     print("============================================================")
@@ -895,21 +860,9 @@ def print_first_fhc_bin_diagnostic(
     print()
 
     print("CV values:")
-    print(
-        "  CCnue  CV = {:.8e}".format(
-            direct["cv"][idx_e]
-        )
-    )
-    print(
-        "  CCnumu CV = {:.8e}".format(
-            direct["cv"][idx_mu]
-        )
-    )
-    print(
-        "  mu/e   CV = {:.8e}".format(
-            ratio["cv"][idx_ratio]
-        )
-    )
+    print("  CCnue  CV = {:.8e}".format(direct["cv"][idx_e]))
+    print("  CCnumu CV = {:.8e}".format(direct["cv"][idx_mu]))
+    print("  mu/e   CV = {:.8e}".format(ratio["cv"][idx_ratio]))
 
     print()
     print("Fractional sigmas:")
@@ -946,39 +899,15 @@ def print_first_fhc_bin_diagnostic(
 
     print()
     print("mu/e relationship:")
-    print(
-        "  covariance(mu,e) = {:.8e}".format(
-            cov_mu_e
-        )
-    )
-    print(
-        "  rho(mu,e)        = {:.8f}".format(
-            rho_mu_e
-        )
-    )
+    print("  covariance(mu,e) = {:.8e}".format(cov_mu_e))
+    print("  rho(mu,e)        = {:.8f}".format(rho_mu_e))
 
     print()
     print("Mean fractional shifts:")
-    print(
-        "  <delta_e>        = {:+.8e}".format(
-            np.mean(delta_e)
-        )
-    )
-    print(
-        "  <delta_mu>       = {:+.8e}".format(
-            np.mean(delta_mu)
-        )
-    )
-    print(
-        "  <delta_mu/e>     = {:+.8e}".format(
-            np.mean(delta_ratio)
-        )
-    )
-    print(
-        "  <delta_mu-e>     = {:+.8e}".format(
-            np.mean(delta_diff)
-        )
-    )
+    print("  <delta_e>        = {:+.8e}".format(np.mean(delta_e)))
+    print("  <delta_mu>       = {:+.8e}".format(np.mean(delta_mu)))
+    print("  <delta_mu/e>     = {:+.8e}".format(np.mean(delta_ratio)))
+    print("  <delta_mu-e>     = {:+.8e}".format(np.mean(delta_diff)))
 
     print()
     print("First {} universes:".format(nprint))
@@ -1030,9 +959,13 @@ def print_all_electron_bin_diagnostics(
     for sample_name, start, end in samples:
 
         print("")
-        print("================================================================================================================")
+        print(
+            "================================================================================================================"
+        )
         print("{} : ALL BINS".format(sample_name))
-        print("================================================================================================================")
+        print(
+            "================================================================================================================"
+        )
 
         print(
             "{:>5s} {:>6s} {:>14s} "
@@ -1091,8 +1024,7 @@ def print_all_electron_bin_diagnostics(
 
             if not (
                 np.isclose(cv_total, cv_ppfx, rtol=1e-10, atol=1e-12)
-                and
-                np.isclose(cv_total, cv_beam, rtol=1e-10, atol=1e-12)
+                and np.isclose(cv_total, cv_beam, rtol=1e-10, atol=1e-12)
             ):
                 print(
                     "WARNING: CV mismatch in global bin {}: "

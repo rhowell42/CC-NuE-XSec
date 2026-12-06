@@ -65,9 +65,7 @@ def run_fixed_point(
     utau4,
     use_relative_a,
 ):
-    os.environ["USE_RELATIVE_FLUX_A"] = (
-        "1" if use_relative_a else "0"
-    )
+    os.environ["USE_RELATIVE_FLUX_A"] = "1" if use_relative_a else "0"
 
     histogram = StitchedHistogram("sample")
     histogram.Load(file_path)
@@ -137,16 +135,10 @@ def main():
     hist_config = "HIST_CONFIG_{}.json".format(plot_tag)
 
     if not os.path.exists(hist_config):
-        raise RuntimeError(
-            "Missing requested hist config file: {}".format(
-                hist_config
-            )
-        )
+        raise RuntimeError("Missing requested hist config file: {}".format(hist_config))
 
     if not os.path.exists(file_path):
-        raise RuntimeError(
-            "Missing stitched ROOT file: {}".format(file_path)
-        )
+        raise RuntimeError("Missing stitched ROOT file: {}".format(file_path))
 
     shutil.copyfile(
         hist_config,

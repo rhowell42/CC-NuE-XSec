@@ -84,7 +84,9 @@ def plot_flux_universes(
         c.SetLogy()
 
     cv.SetStats(False)
-    cv.SetTitle(f"{histname}: CV and {band} universes;E_{{#nu}} [GeV];Flux / m^{{2}} / POT / GeV")
+    cv.SetTitle(
+        f"{histname}: CV and {band} universes;E_{{#nu}} [GeV];Flux / m^{{2}} / POT / GeV"
+    )
     cv.SetLineColor(ROOT.kBlack)
     cv.SetLineWidth(3)
 
@@ -139,10 +141,20 @@ if __name__ == "__main__":
     )
 
     # Also useful for checking component bands separately:
-    plot_flux_universes(infile, "flux_E_cvweighted", "ppfx1_Total",
-                        "flux_cvweighted_ppfx1_Total_universes.png",
-                        xmin=0, xmax=20)
-    
-    plot_flux_universes(infile, "flux_E_cvweighted", "Flux_BeamFocus",
-                        "flux_cvweighted_Flux_BeamFocus_universes.png",
-                        xmin=0, xmax=20)
+    plot_flux_universes(
+        infile,
+        "flux_E_cvweighted",
+        "ppfx1_Total",
+        "flux_cvweighted_ppfx1_Total_universes.png",
+        xmin=0,
+        xmax=20,
+    )
+
+    plot_flux_universes(
+        infile,
+        "flux_E_cvweighted",
+        "Flux_BeamFocus",
+        "flux_cvweighted_Flux_BeamFocus_universes.png",
+        xmin=0,
+        xmax=20,
+    )

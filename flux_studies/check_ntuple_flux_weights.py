@@ -93,7 +93,7 @@ def classify_values(cv_vals, univ_vals, ratio_vals):
         if not v:
             return None
         v = sorted(v)
-        return v[len(v)//2]
+        return v[len(v) // 2]
 
     cv_med = median(abs_cv)
     univ_med = median(abs_univ)
@@ -114,7 +114,9 @@ def classify_values(cv_vals, univ_vals, ratio_vals):
         print("  If you divide universe by CV, that is probably wrong.")
     elif cv_med > 0 and 0.05 <= univ_med / cv_med <= 20.0:
         print("  Universe branch looks ABSOLUTE-ish, same scale as CV.")
-        print("  Making relative as universe/CV is probably correct, assuming CV is the matching denominator.")
+        print(
+            "  Making relative as universe/CV is probably correct, assuming CV is the matching denominator."
+        )
     else:
         print("  Ambiguous. Inspect event-by-event values below.")
 
@@ -123,23 +125,44 @@ def main():
     ap = argparse.ArgumentParser()
 
     ap.add_argument("files", nargs="+", help="Input ntuple ROOT files")
-    ap.add_argument("--tree", default=None, help="Tree name. If omitted, auto-uses first TTree.")
+    ap.add_argument(
+        "--tree", default=None, help="Tree name. If omitted, auto-uses first TTree."
+    )
     ap.add_argument("--list", action="store_true", help="List keys/branches and exit")
 
     ap.add_argument("--energy-branch", default="mc_incomingE")
     ap.add_argument("--pdg-branch", default="mc_incoming")
 
     ap.add_argument("--cv-branch", required=False, help="CV flux weight branch")
-    ap.add_argument("--univ-branch", required=False, help="Universe flux weight branch or vector branch")
+    ap.add_argument(
+        "--univ-branch",
+        required=False,
+        help="Universe flux weight branch or vector branch",
+    )
 
-    ap.add_argument("--univ-index", type=int, default=0, help="Universe index if --univ-branch is vector-like")
-    ap.add_argument("--univ-scale", type=float, default=1.0, help="Scale factor applied to universe branch value")
+    ap.add_argument(
+        "--univ-index",
+        type=int,
+        default=0,
+        help="Universe index if --univ-branch is vector-like",
+    )
+    ap.add_argument(
+        "--univ-scale",
+        type=float,
+        default=1.0,
+        help="Scale factor applied to universe branch value",
+    )
     ap.add_argument("--max-events", type=int, default=50000)
     ap.add_argument("--print-max", type=int, default=200)
 
     ap.add_argument("--emin", type=float, default=4.5)
     ap.add_argument("--emax", type=float, default=7.5)
-    ap.add_argument("--pdg", type=int, default=None, help="Only inspect this incoming neutrino PDG, e.g. 14 or 12")
+    ap.add_argument(
+        "--pdg",
+        type=int,
+        default=None,
+        help="Only inspect this incoming neutrino PDG, e.g. 14 or 12",
+    )
 
     args = ap.parse_args()
 
@@ -161,7 +184,9 @@ def main():
     else:
         # Auto tree mode only supports one file cleanly
         if len(args.files) != 1:
-            raise RuntimeError("Auto tree mode supports one file. Use --tree for multiple files.")
+            raise RuntimeError(
+                "Auto tree mode supports one file. Use --tree for multiple files."
+            )
         f = ROOT.TFile.Open(args.files[0])
         if not f or f.IsZombie():
             raise RuntimeError("Could not open {}".format(args.files[0]))
@@ -227,9 +252,7 @@ def main():
         if n_print < args.print_max:
             print(
                 "[EVT] entry={:8d} E={:8.4f} cv={:16.8e} "
-                "univ={:16.8e} univ/cv={:16.8e}".format(
-                    i, e_gev, cv, univ, ratio
-                )
+                "univ={:16.8e} univ/cv={:16.8e}".format(i, e_gev, cv, univ, ratio)
             )
             n_print += 1
 

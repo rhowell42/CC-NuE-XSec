@@ -1,4 +1,3 @@
-
 #!/usr/bin/env python3
 """Figure-2-style pT panels of Eavail for a chosen p_parallel slice.
 
@@ -49,10 +48,7 @@ STEM = "Eavail_Pt_Ppar_3D"
 
 SCALE = 1e-5
 
-DAN_LE_PANEL_SCALES = [
-    4.0, 1.2, 1.3, 1.4,
-    1.5, 1.9, 2.9, 6.7, 18.4
-]
+DAN_LE_PANEL_SCALES = [4.0, 1.2, 1.3, 1.4, 1.5, 1.9, 2.9, 6.7, 18.4]
 
 SIGNAL = [
     ("QE", "CCNuMuQE", "#27823d"),
@@ -73,8 +69,14 @@ BACKGROUND = [
 
 # Plot layout: four + four + one.
 PANEL_POSITIONS = [
-    (0, 0), (0, 1), (0, 2), (0, 3),
-    (1, 0), (1, 1), (1, 2), (1, 3),
+    (0, 0),
+    (0, 1),
+    (0, 2),
+    (0, 3),
+    (1, 0),
+    (1, 1),
+    (1, 2),
+    (1, 3),
     (2, 0),
 ]
 
@@ -91,23 +93,19 @@ BOTTOM_ROW_BY_COLUMN = {
 # HISTOGRAM UTILITIES
 # ============================================================
 
+
 def get_th3(f, name):
     h = f.Get(name)
 
     if not h or not h.InheritsFrom("TH3"):
-        raise RuntimeError(
-            f"Missing TH3: {name} in {f.GetName()}"
-        )
+        raise RuntimeError(f"Missing TH3: {name} in {f.GetName()}")
 
     return h
 
 
 def axis_edges(axis):
     return np.array(
-        [
-            axis.GetBinLowEdge(i)
-            for i in range(1, axis.GetNbins() + 2)
-        ],
+        [axis.GetBinLowEdge(i) for i in range(1, axis.GetNbins() + 2)],
         dtype=float,
     )
 
@@ -124,18 +122,12 @@ def density_slice(h, pt_bin, ppar_bin):
     )
 
     vals = np.array(
-        [
-            h.GetBinContent(i, pt_bin, ppar_bin)
-            for i in range(1, h.GetNbinsX() + 1)
-        ],
+        [h.GetBinContent(i, pt_bin, ppar_bin) for i in range(1, h.GetNbinsX() + 1)],
         dtype=float,
     )
 
     errs = np.array(
-        [
-            h.GetBinError(i, pt_bin, ppar_bin)
-            for i in range(1, h.GetNbinsX() + 1)
-        ],
+        [h.GetBinError(i, pt_bin, ppar_bin) for i in range(1, h.GetNbinsX() + 1)],
         dtype=float,
     )
 
@@ -145,6 +137,7 @@ def density_slice(h, pt_bin, ppar_bin):
 # ============================================================
 # MAIN
 # ============================================================
+
 
 def main():
 
@@ -205,20 +198,14 @@ def main():
     args = ap.parse_args()
 
     if args.no_panel_scale and args.panel_scales is not None:
-        ap.error(
-            "--no-panel-scale cannot be combined with --panel-scales"
-        )
+        ap.error("--no-panel-scale cannot be combined with --panel-scales")
 
     if args.no_panel_scale:
         args.panel_scales = [1.0] * 9
     elif args.panel_scales is None:
         args.panel_scales = DAN_LE_PANEL_SCALES.copy()
 
-    if (
-        args.mc_scale <= 0
-        or args.ymax <= 0
-        or any(x <= 0 for x in args.panel_scales)
-    ):
+    if args.mc_scale <= 0 or args.ymax <= 0 or any(x <= 0 for x in args.panel_scales):
         ap.error("MC scale, ymax and panel scales must be positive")
 
     # --------------------------------------------------------
@@ -228,10 +215,7 @@ def main():
     data_file = ROOT.TFile.Open(args.data_file, "READ")
     mc_file = ROOT.TFile.Open(args.mc_file, "READ")
 
-    if (
-        not data_file or data_file.IsZombie()
-        or not mc_file or mc_file.IsZombie()
-    ):
+    if not data_file or data_file.IsZombie() or not mc_file or mc_file.IsZombie():
         raise RuntimeError("Cannot open ROOT data/MC files")
 
     try:
@@ -248,10 +232,7 @@ def main():
             for label, suffix, color in SIGNAL
         ]
 
-        backgrounds = [
-            get_th3(mc_file, STEM + "_" + suffix)
-            for suffix in BACKGROUND
-        ]
+        backgrounds = [get_th3(mc_file, STEM + "_" + suffix) for suffix in BACKGROUND]
 
         e_edges = axis_edges(data.GetXaxis())
         pt_edges = axis_edges(data.GetYaxis())
@@ -260,30 +241,19 @@ def main():
         npt = len(pt_edges) - 1
 
         if npt != 9:
-            raise RuntimeError(
-                "4-4-1 layout expects nine pT bins"
-            )
+            raise RuntimeError("4-4-1 layout expects nine pT bins")
 
         if not 1 <= args.ppar_bin < len(par_edges):
-            ap.error(
-                f"--ppar-bin must be 1 to {len(par_edges) - 1}"
-            )
+            ap.error(f"--ppar-bin must be 1 to {len(par_edges) - 1}")
 
-        if (
-            args.max_eavail is not None
-            and args.max_eavail <= e_edges[0]
-        ):
+        if args.max_eavail is not None and args.max_eavail <= e_edges[0]:
             ap.error("--max-eavail must exceed minimum Eavail")
 
         # ----------------------------------------------------
         # Validate histogram binning
         # ----------------------------------------------------
 
-        all_mc_hists = (
-            [total]
-            + [h for _, h, _ in signals]
-            + backgrounds
-        )
+        all_mc_hists = [total] + [h for _, h, _ in signals] + backgrounds
 
         for h in all_mc_hists:
 
@@ -297,18 +267,13 @@ def main():
 
                 candidate = axis_edges(axis)
 
-                if (
-                    len(reference) != len(candidate)
-                    or not np.allclose(
-                        reference,
-                        candidate,
-                        rtol=0,
-                        atol=1e-10,
-                    )
+                if len(reference) != len(candidate) or not np.allclose(
+                    reference,
+                    candidate,
+                    rtol=0,
+                    atol=1e-10,
                 ):
-                    raise RuntimeError(
-                        f"Histogram binning differs: {h.GetName()}"
-                    )
+                    raise RuntimeError(f"Histogram binning differs: {h.GetName()}")
 
         # ----------------------------------------------------
         # Create compact 4-4-1 layout
@@ -342,9 +307,7 @@ def main():
 
             axes.append(ax)
 
-        e_centers = 0.5 * (
-            e_edges[:-1] + e_edges[1:]
-        )
+        e_centers = 0.5 * (e_edges[:-1] + e_edges[1:])
 
         max_mismatch = 0.0
         max_displayed_value = 0.0
@@ -389,34 +352,17 @@ def main():
                     args.ppar_bin,
                 )
 
-                v = (
-                    v
-                    * args.mc_scale
-                    * SCALE
-                    * factor
-                )
+                v = v * args.mc_scale * SCALE * factor
 
-                components.append(
-                    (label, v, color)
-                )
+                components.append((label, v, color))
 
             # Combined background
             bg = sum(
-                (
-                    density_slice(
-                        h, j, args.ppar_bin
-                    )[0]
-                    for h in backgrounds
-                ),
+                (density_slice(h, j, args.ppar_bin)[0] for h in backgrounds),
                 np.zeros(len(e_centers)),
             )
 
-            bg = (
-                bg
-                * args.mc_scale
-                * SCALE
-                * factor
-            )
+            bg = bg * args.mc_scale * SCALE * factor
 
             # Check component sum
             predicted = bg + sum(
@@ -424,9 +370,7 @@ def main():
                 np.zeros_like(bg),
             )
 
-            mismatch = float(
-                np.max(np.abs(predicted - t))
-            )
+            mismatch = float(np.max(np.abs(predicted - t)))
 
             max_mismatch = max(
                 max_mismatch,
@@ -496,10 +440,7 @@ def main():
             # pT label INSIDE the panel
             # ------------------------------------------------
 
-            pt_label = (
-                rf"${pt_edges[j-1]:g} < p_T < "
-                rf"{pt_edges[j]:g}$ GeV/c"
-            )
+            pt_label = rf"${pt_edges[j-1]:g} < p_T < " rf"{pt_edges[j]:g}$ GeV/c"
 
             ax.text(
                 0.04,
@@ -533,30 +474,24 @@ def main():
 
             ax.set_xlim(
                 e_edges[0],
-                args.max_eavail
-                if args.max_eavail is not None
-                else e_edges[-1],
+                args.max_eavail if args.max_eavail is not None else e_edges[-1],
             )
 
             ax.set_ylim(0, args.ymax)
 
             # Consistent y ticks across panels
-            ax.set_yticks(
-                np.linspace(0, args.ymax, 6)
-            )
+            ax.set_yticks(np.linspace(0, args.ymax, 6))
 
             # No repeated axis titles
             ax.set_xlabel("")
             ax.set_ylabel("")
 
             # Only left column shows y tick labels
-            show_y = (col == 0)
+            show_y = col == 0
 
             # Only lowest panel in each column
             # shows x tick labels
-            show_x = (
-                row == BOTTOM_ROW_BY_COLUMN[col]
-            )
+            show_x = row == BOTTOM_ROW_BY_COLUMN[col]
 
             ax.tick_params(
                 axis="y",
@@ -592,29 +527,16 @@ def main():
 
             volume = (
                 np.diff(e_edges)
-                * (
-                    pt_edges[j]
-                    - pt_edges[j - 1]
-                )
-                * (
-                    par_edges[args.ppar_bin]
-                    - par_edges[args.ppar_bin - 1]
-                )
+                * (pt_edges[j] - pt_edges[j - 1])
+                * (par_edges[args.ppar_bin] - par_edges[args.ppar_bin - 1])
             )
 
             # Undo display scaling before integration.
-            nev_data = np.sum(
-                (d / (SCALE * factor)) * volume
-            )
+            nev_data = np.sum((d / (SCALE * factor)) * volume)
 
-            nev_mc = np.sum(
-                (t / (SCALE * factor)) * volume
-            )
+            nev_mc = np.sum((t / (SCALE * factor)) * volume)
 
-            ratio = (
-                nev_data / nev_mc
-                if nev_mc else float("nan")
-            )
+            ratio = nev_data / nev_mc if nev_mc else float("nan")
 
             print(
                 f"pT {pt_edges[j-1]:g}-{pt_edges[j]:g}: "
@@ -645,14 +567,16 @@ def main():
 
         legend = [
             Line2D(
-                [0], [0],
+                [0],
+                [0],
                 color="black",
                 marker="o",
                 linestyle="None",
                 label="Data",
             ),
             Line2D(
-                [0], [0],
+                [0],
+                [0],
                 color="#bb2a27",
                 lw=2,
                 label="Total MC",
@@ -661,7 +585,8 @@ def main():
 
         legend += [
             Line2D(
-                [0], [0],
+                [0],
+                [0],
                 color=color,
                 lw=2,
                 label=label,
@@ -671,7 +596,8 @@ def main():
 
         legend.append(
             Line2D(
-                [0], [0],
+                [0],
+                [0],
                 color="#a74491",
                 lw=2,
                 label="Background",
@@ -708,10 +634,7 @@ def main():
         # ----------------------------------------------------
 
         if args.out is None:
-            out = (
-                OUTPUT_DIR
-                / f"dans_figure2_reco_{TAG}.png"
-            )
+            out = OUTPUT_DIR / f"dans_figure2_reco_{TAG}.png"
         else:
             out = Path(args.out)
 

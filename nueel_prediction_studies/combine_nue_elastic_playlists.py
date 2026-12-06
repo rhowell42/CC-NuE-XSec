@@ -65,13 +65,9 @@ def make_output_hist(template, name, n_universes):
     ROOT.SetOwnership(h, False)
     h.SetDirectory(0)
 
-    h.GetXaxis().SetTitle(
-        template.GetXaxis().GetTitle()
-    )
+    h.GetXaxis().SetTitle(template.GetXaxis().GetTitle())
 
-    h.GetYaxis().SetTitle(
-        template.GetYaxis().GetTitle()
-    )
+    h.GetYaxis().SetTitle(template.GetYaxis().GetTitle())
 
     h.AddVertErrorBand(
         FLUX_BAND,
@@ -93,9 +89,7 @@ def combine_hist(h1, h2, name):
     """
 
     if h1.GetNbinsX() != h2.GetNbinsX():
-        raise RuntimeError(
-            f"Binning mismatch for {name}"
-        )
+        raise RuntimeError(f"Binning mismatch for {name}")
 
     # Check actual bin edges.
     for i in range(1, h1.GetNbinsX() + 2):
@@ -107,14 +101,10 @@ def combine_hist(h1, h2, name):
             )
 
     if not h1.HasVertErrorBand(FLUX_BAND):
-        raise RuntimeError(
-            f"{name}: LE1 histogram has no {FLUX_BAND} band"
-        )
+        raise RuntimeError(f"{name}: LE1 histogram has no {FLUX_BAND} band")
 
     if not h2.HasVertErrorBand(FLUX_BAND):
-        raise RuntimeError(
-            f"{name}: LE13 histogram has no {FLUX_BAND} band"
-        )
+        raise RuntimeError(f"{name}: LE13 histogram has no {FLUX_BAND} band")
 
     b1 = h1.GetVertErrorBand(FLUX_BAND)
     b2 = h2.GetVertErrorBand(FLUX_BAND)
@@ -123,10 +113,7 @@ def combine_hist(h1, h2, name):
     n2 = b2.GetNHists()
 
     if n1 != n2:
-        raise RuntimeError(
-            f"{name}: universe mismatch: "
-            f"LE1={n1}, LE13={n2}"
-        )
+        raise RuntimeError(f"{name}: universe mismatch: " f"LE1={n1}, LE13={n2}")
 
     n_universes = n1
 
@@ -144,10 +131,7 @@ def combine_hist(h1, h2, name):
         0,
         hout.GetNbinsX() + 2,
     ):
-        value = (
-            h1.GetBinContent(i)
-            + h2.GetBinContent(i)
-        )
+        value = h1.GetBinContent(i) + h2.GetBinContent(i)
 
         hout.SetBinContent(
             i,
@@ -158,9 +142,7 @@ def combine_hist(h1, h2, name):
     # Flux universes
     # --------------------------------------------------
 
-    bout = hout.GetVertErrorBand(
-        FLUX_BAND
-    )
+    bout = hout.GetVertErrorBand(FLUX_BAND)
 
     for u in range(n_universes):
 
@@ -172,10 +154,7 @@ def combine_hist(h1, h2, name):
             0,
             hout.GetNbinsX() + 2,
         ):
-            value = (
-                hu1.GetBinContent(i)
-                + hu2.GetBinContent(i)
-            )
+            value = hu1.GetBinContent(i) + hu2.GetBinContent(i)
 
             huout.SetBinContent(
                 i,
@@ -190,16 +169,12 @@ def main():
     f1 = ROOT.TFile.Open(INPUT_LE1)
 
     if not f1 or f1.IsZombie():
-        raise RuntimeError(
-            f"Could not open {INPUT_LE1}"
-        )
+        raise RuntimeError(f"Could not open {INPUT_LE1}")
 
     f13 = ROOT.TFile.Open(INPUT_LE13)
 
     if not f13 or f13.IsZombie():
-        raise RuntimeError(
-            f"Could not open {INPUT_LE13}"
-        )
+        raise RuntimeError(f"Could not open {INPUT_LE13}")
 
     print()
     print("Combining nu-e predictions")
@@ -220,14 +195,10 @@ def main():
         h13 = f13.Get(name)
 
         if not h1:
-            raise RuntimeError(
-                f"Could not find {name} in {INPUT_LE1}"
-            )
+            raise RuntimeError(f"Could not find {name} in {INPUT_LE1}")
 
         if not h13:
-            raise RuntimeError(
-                f"Could not find {name} in {INPUT_LE13}"
-            )
+            raise RuntimeError(f"Could not find {name} in {INPUT_LE13}")
 
         hout = combine_hist(
             h1,
@@ -267,9 +238,7 @@ def main():
     f13.Close()
 
     print()
-    print(
-        f"Wrote combined prediction to {OUTPUT}"
-    )
+    print(f"Wrote combined prediction to {OUTPUT}")
 
 
 if __name__ == "__main__":

@@ -6,9 +6,11 @@ import argparse
 import numpy as np
 
 import ROOT
+
 ROOT.TH1.AddDirectory(False)
 
 import matplotlib
+
 matplotlib.use("Agg")
 import matplotlib.pyplot as plt
 
@@ -24,7 +26,9 @@ def get_hist(root_file, hist_name):
         for key in f.GetListOfKeys():
             obj = key.ReadObj()
             print("  {:40s} {}".format(key.GetName(), obj.ClassName()))
-        raise RuntimeError("Could not find histogram {} in {}".format(hist_name, root_file))
+        raise RuntimeError(
+            "Could not find histogram {} in {}".format(hist_name, root_file)
+        )
 
     h.SetDirectory(0)
     f.Close()
@@ -32,13 +36,17 @@ def get_hist(root_file, hist_name):
 
 
 def hist_to_array(h):
-    return np.array([h.GetBinContent(i) for i in range(1, h.GetNbinsX() + 1)], dtype=float)
+    return np.array(
+        [h.GetBinContent(i) for i in range(1, h.GetNbinsX() + 1)], dtype=float
+    )
 
 
 def get_universe_arrays(h, band_name):
     band = h.GetVertErrorBand(band_name)
     if not band:
-        raise RuntimeError("Histogram does not have vertical error band: {}".format(band_name))
+        raise RuntimeError(
+            "Histogram does not have vertical error band: {}".format(band_name)
+        )
 
     arrs = []
     for i in range(band.GetNHists()):
@@ -89,16 +97,18 @@ def compare_pair(label, A, B, outdir):
 
         diff = A_rel - B_rel
 
-        rows.append({
-            "universe": i,
-            "A_integral_ratio": float(np.sum(A_u) / np.sum(A_cv)),
-            "B_integral_ratio": float(np.sum(B_u) / np.sum(B_cv)),
-            "A_rel_norm": float(np.linalg.norm(A_rel)),
-            "B_rel_norm": float(np.linalg.norm(B_rel)),
-            "same_index_corr": safe_corr(A_rel, B_rel),
-            "rms_rel_diff": float(np.sqrt(np.mean(diff * diff))),
-            "max_abs_rel_diff": float(np.max(np.abs(diff))),
-        })
+        rows.append(
+            {
+                "universe": i,
+                "A_integral_ratio": float(np.sum(A_u) / np.sum(A_cv)),
+                "B_integral_ratio": float(np.sum(B_u) / np.sum(B_cv)),
+                "A_rel_norm": float(np.linalg.norm(A_rel)),
+                "B_rel_norm": float(np.linalg.norm(B_rel)),
+                "same_index_corr": safe_corr(A_rel, B_rel),
+                "rms_rel_diff": float(np.sqrt(np.mean(diff * diff))),
+                "max_abs_rel_diff": float(np.max(np.abs(diff))),
+            }
+        )
 
     safe = label.replace(" ", "_").replace("/", "_")
 
@@ -203,9 +213,15 @@ def main():
         newp = load_flux_file(args.new_produced, cfg["produced_hist"], args.band)
         exist = load_flux_file(cfg["existing_file"], cfg["existing_hist"], args.band)
 
-        compare_pair("{} old produced vs existing".format(cfg["tag"]), oldp, exist, tag_outdir)
-        compare_pair("{} new produced vs existing".format(cfg["tag"]), newp, exist, tag_outdir)
-        compare_pair("{} new produced vs old produced".format(cfg["tag"]), newp, oldp, tag_outdir)
+        compare_pair(
+            "{} old produced vs existing".format(cfg["tag"]), oldp, exist, tag_outdir
+        )
+        compare_pair(
+            "{} new produced vs existing".format(cfg["tag"]), newp, exist, tag_outdir
+        )
+        compare_pair(
+            "{} new produced vs old produced".format(cfg["tag"]), newp, oldp, tag_outdir
+        )
 
     print("\nDone. Output:", args.outdir)
 

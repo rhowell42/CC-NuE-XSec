@@ -7,9 +7,9 @@ import ROOT
 
 
 PDG_NAMES = {
-    14:  "nu_mu",
+    14: "nu_mu",
     -14: "nubar_mu",
-    12:  "nu_e",
+    12: "nu_e",
     -12: "nubar_e",
 }
 
@@ -35,42 +35,36 @@ def main():
     )
 
     parser.add_argument(
-        "--filelist",
-        required=True,
-        help="Text file containing the input ROOT files."
+        "--filelist", required=True, help="Text file containing the input ROOT files."
     )
 
     parser.add_argument(
-        "--tree",
-        default="Truth",
-        help="Input tree name. Default: Truth"
+        "--tree", default="Truth", help="Input tree name. Default: Truth"
     )
 
     parser.add_argument(
         "--n_universes",
         type=int,
         default=1000,
-        help="Number of BeamFocus universes. Default: 1000"
+        help="Number of BeamFocus universes. Default: 1000",
     )
 
     parser.add_argument(
         "--max_events",
         type=int,
         default=10000,
-        help="Maximum number of entries to inspect. Use -1 for all entries."
+        help="Maximum number of entries to inspect. Use -1 for all entries.",
     )
 
     parser.add_argument(
-        "--RHC",
-        action="store_true",
-        help="Treat the input as RHC. Default is FHC."
+        "--RHC", action="store_true", help="Treat the input as RHC. Default is FHC."
     )
 
     parser.add_argument(
         "--tolerance",
         type=float,
         default=1.0e-6,
-        help="Universe range considered nontrivial. Default: 1e-6"
+        help="Universe range considered nontrivial. Default: 1e-6",
     )
 
     args = parser.parse_args()
@@ -133,8 +127,7 @@ def main():
             continue
 
         relative_weights = [
-            beam_weights_int[u] * 1.0e-7 / cv
-            for u in range(args.n_universes)
+            beam_weights_int[u] * 1.0e-7 / cv for u in range(args.n_universes)
         ]
 
         event_mean = sum(relative_weights) / args.n_universes
@@ -150,10 +143,7 @@ def main():
             species["events_nontrivial"] += 1
 
         species["sum_event_rms"] += event_rms
-        species["max_universe_range"] = max(
-            species["max_universe_range"],
-            event_range
-        )
+        species["max_universe_range"] = max(species["max_universe_range"], event_range)
 
         if species["first_relative_weights"] is None:
             species["first_relative_weights"] = relative_weights[:10]
@@ -181,42 +171,25 @@ def main():
         valid_events = species["events"] - species["skipped"]
 
         if valid_events > 0:
-            mean_event_rms = (
-                species["sum_event_rms"] / valid_events
-            )
+            mean_event_rms = species["sum_event_rms"] / valid_events
 
-            nontrivial_fraction = (
-                float(species["events_nontrivial"])
-                / valid_events
-            )
+            nontrivial_fraction = float(species["events_nontrivial"]) / valid_events
         else:
             mean_event_rms = 0.0
             nontrivial_fraction = 0.0
 
-        sign_label = (
-            "RIGHT SIGN"
-            if pdg == right_sign_pdg
-            else "NON-RIGHT SIGN"
-        )
+        sign_label = "RIGHT SIGN" if pdg == right_sign_pdg else "NON-RIGHT SIGN"
 
-        print("{} ({:+d}) [{}]".format(
-            PDG_NAMES.get(pdg, "unknown"),
-            pdg,
-            sign_label
-        ))
+        print("{} ({:+d}) [{}]".format(PDG_NAMES.get(pdg, "unknown"), pdg, sign_label))
 
         print("  Events                    :", species["events"])
         print("  Invalid CV events         :", species["skipped"])
         print("  Events with nonzero spread:", species["events_nontrivial"])
-        print("  Nontrivial event fraction : {:.6f}".format(
-            nontrivial_fraction
-        ))
-        print("  Mean RMS across universes : {:.8e}".format(
-            mean_event_rms
-        ))
-        print("  Maximum universe range    : {:.8e}".format(
-            species["max_universe_range"]
-        ))
+        print("  Nontrivial event fraction : {:.6f}".format(nontrivial_fraction))
+        print("  Mean RMS across universes : {:.8e}".format(mean_event_rms))
+        print(
+            "  Maximum universe range    : {:.8e}".format(species["max_universe_range"])
+        )
 
         if species["first_relative_weights"] is not None:
             print(
@@ -224,7 +197,7 @@ def main():
                 " ".join(
                     "{:.7f}".format(weight)
                     for weight in species["first_relative_weights"]
-                )
+                ),
             )
 
         print()

@@ -9,19 +9,29 @@ import subprocess
 argv_backup = sys.argv[:]
 sys.argv = [sys.argv[0]]
 from config.AnalysisConfig import AnalysisConfig
+
 sys.argv = argv_backup
 
 from typing import Dict, Optional, List, Tuple
 
-RE_PLAYLIST_LINE = re.compile(r'^\s*playlist\s*=\s*(\S+)\s*$')
-RE_SAMPLE_LINE = re.compile(r'^\s*sample\s*=\s*(mc|data)\s*$', re.IGNORECASE)
-RE_NJOBS_LINE = re.compile(r'^\s*njobs\s*=\s*(\d+)\s*$')
-RE_OUTTAG_LINE = re.compile(r'^\s*out_tag\s*=\s*(\S+)\s*$')
-RE_RUNNING_COMMAND = re.compile(r'^\s*jobsub_submit\b')
-RE_NOTES_STAMP = re.compile(r'(.+_\d{4}-\d{2}-\d{2}_\d{6})(?:_logs(?:_rerun)?)?\.txt$')
+RE_PLAYLIST_LINE = re.compile(r"^\s*playlist\s*=\s*(\S+)\s*$")
+RE_SAMPLE_LINE = re.compile(r"^\s*sample\s*=\s*(mc|data)\s*$", re.IGNORECASE)
+RE_NJOBS_LINE = re.compile(r"^\s*njobs\s*=\s*(\d+)\s*$")
+RE_OUTTAG_LINE = re.compile(r"^\s*out_tag\s*=\s*(\S+)\s*$")
+RE_RUNNING_COMMAND = re.compile(r"^\s*jobsub_submit\b")
+RE_NOTES_STAMP = re.compile(r"(.+_\d{4}-\d{2}-\d{2}_\d{6})(?:_logs(?:_rerun)?)?\.txt$")
 
 EXPECTED_MC_PLAYLISTS = ["le1", "le7", "le9", "le13C"]
-EXPECTED_DATA_PLAYLISTS = ["le1", "le7", "le9", "le13A", "le13B", "le13C", "le13D", "le13E"]
+EXPECTED_DATA_PLAYLISTS = [
+    "le1",
+    "le7",
+    "le9",
+    "le13A",
+    "le13B",
+    "le13C",
+    "le13D",
+    "le13E",
+]
 
 
 def strip_p6(s: str) -> str:
@@ -71,7 +81,11 @@ def format_block_log(block: dict, file_counts: Dict[str, int]) -> List[str]:
     exp_data = block["expected_data_jobs"]
     exp_total = exp_mc + exp_data
 
-    in_dir = f"/pnfs/minerva/scratch/users/qvuong/{config}/{out_tag}_{tag}_hists/" if config and out_tag else "(unknown)"
+    in_dir = (
+        f"/pnfs/minerva/scratch/users/qvuong/{config}/{out_tag}_{tag}_hists/"
+        if config and out_tag
+        else "(unknown)"
+    )
 
     seen_mc = file_counts["mc"]
     seen_data = file_counts["data"]
@@ -117,8 +131,8 @@ def format_block_log(block: dict, file_counts: Dict[str, int]) -> List[str]:
 
 
 def block_ok(block: dict, file_counts: Dict[str, int]) -> Tuple[bool, bool]:
-    ok_mc = (file_counts["mc"] == block["expected_mc_jobs"])
-    ok_data = (file_counts["data"] == block["expected_data_jobs"])
+    ok_mc = file_counts["mc"] == block["expected_mc_jobs"]
+    ok_data = file_counts["data"] == block["expected_data_jobs"]
     return ok_mc, ok_data
 
 
@@ -155,7 +169,9 @@ def scan_block(block: dict, log_sink: Optional[List[str]] = None) -> bool:
     return not (ok_mc and ok_data)
 
 
-def combined_output_path(playlist: str, selection_tag: str, is_data: bool, ntuple_tag: str = "MAD") -> str:
+def combined_output_path(
+    playlist: str, selection_tag: str, is_data: bool, ntuple_tag: str = "MAD"
+) -> str:
     old_playlist = getattr(AnalysisConfig, "playlist", None)
     old_selection_tag = getattr(AnalysisConfig, "selection_tag", None)
     old_ntuple_tag = getattr(AnalysisConfig, "ntuple_tag", None)
@@ -180,12 +196,17 @@ def run_combine(block: dict, dry_run: bool, log_sink: Optional[List[str]] = None
     in_dir = f"/pnfs/minerva/scratch/users/qvuong/{config}/{out_tag}_{tag}_hists/"
 
     cmd = [
-        "python", "combine_file_RCDS.py",
-        "--playlist", playlist,
-        "--i", in_dir,
+        "python",
+        "combine_file_RCDS.py",
+        "--playlist",
+        playlist,
+        "--i",
+        in_dir,
         "--cal_POT",
-        "--ntuple_tag", "MAD",
-        "--selection_tag", tag,
+        "--ntuple_tag",
+        "MAD",
+        "--selection_tag",
+        tag,
     ]
 
     print("Command:")
@@ -210,12 +231,10 @@ def run_combine(block: dict, dry_run: bool, log_sink: Optional[List[str]] = None
 
 def run_hadd_fhc(selection_tag: str, dry_run: bool, log_sink=None):
     mc_files = [
-        combined_output_path(pl, selection_tag, False)
-        for pl in EXPECTED_MC_PLAYLISTS
+        combined_output_path(pl, selection_tag, False) for pl in EXPECTED_MC_PLAYLISTS
     ]
     data_files = [
-        combined_output_path(pl, selection_tag, True)
-        for pl in EXPECTED_DATA_PLAYLISTS
+        combined_output_path(pl, selection_tag, True) for pl in EXPECTED_DATA_PLAYLISTS
     ]
 
     mc_dir = os.path.dirname(mc_files[0]) if mc_files else "."
@@ -233,7 +252,9 @@ def run_hadd_fhc(selection_tag: str, dry_run: bool, log_sink=None):
     lines.append(f"MC output dir : {mc_dir}")
     lines.append(f"DATA output dir: {data_dir}")
     lines.append(f"Found MC      : {len(mc_files) - len(missing_mc)}/{len(mc_files)}")
-    lines.append(f"Found DATA    : {len(data_files) - len(missing_data)}/{len(data_files)}")
+    lines.append(
+        f"Found DATA    : {len(data_files) - len(missing_data)}/{len(data_files)}"
+    )
 
     if missing_mc:
         lines.append("[WARN] Missing MC files:")
@@ -315,7 +336,7 @@ def parse_jobsub_command(line: str) -> Dict[str, Optional[str]]:
     if wrapper_idx is None:
         return result
 
-    tail = toks[wrapper_idx + 1:]
+    tail = toks[wrapper_idx + 1 :]
     if len(tail) < 6:
         return result
 
@@ -412,10 +433,10 @@ def main():
 
                 if sample == "mc":
                     grouped[key]["count_per_job_mc"] = int(count)
-                    grouped[key]["expected_mc_jobs"] += (current_njobs or 0)
+                    grouped[key]["expected_mc_jobs"] += current_njobs or 0
                 elif sample == "data":
                     grouped[key]["count_per_job_data"] = int(count)
-                    grouped[key]["expected_data_jobs"] += (current_njobs or 0)
+                    grouped[key]["expected_data_jobs"] += current_njobs or 0
 
                 tags_seen.add(selection_tag)
 
@@ -426,7 +447,7 @@ def main():
 
     ordered_blocks = list(grouped.values())
     if args.max_blocks is not None:
-        ordered_blocks = ordered_blocks[:args.max_blocks]
+        ordered_blocks = ordered_blocks[: args.max_blocks]
 
     # pass 1: scan counts only
     block_warnings: List[bool] = []

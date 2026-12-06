@@ -1,4 +1,3 @@
-
 import ROOT
 import numpy as np
 
@@ -20,16 +19,19 @@ ours_path = (
 fm = ROOT.TFile.Open(maria_path)
 fo = ROOT.TFile.Open(ours_path)
 
+
 def values(file, name, transpose=False):
     h = file.Get(name)
     if not h:
         raise RuntimeError(f"Missing histogram: {name}")
-    a = np.array([
-        [h.GetBinContent(ix, iy)
-         for iy in range(1, h.GetNbinsY() + 1)]
-        for ix in range(1, h.GetNbinsX() + 1)
-    ])
+    a = np.array(
+        [
+            [h.GetBinContent(ix, iy) for iy in range(1, h.GetNbinsY() + 1)]
+            for ix in range(1, h.GetNbinsX() + 1)
+        ]
+    )
     return a.T if transpose else a
+
 
 m_qe = values(fm, "reco_QE_pZmu_pTmu")
 m_other = values(fm, "reco_other_pZmu_pTmu")

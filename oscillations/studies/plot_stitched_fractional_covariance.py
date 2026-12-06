@@ -89,10 +89,7 @@ def get_available_error_bands(hist):
 
 def get_cv(hist):
     return np.array(
-        [
-            hist.GetBinContent(i)
-            for i in range(1, hist.GetNbinsX() + 1)
-        ],
+        [hist.GetBinContent(i) for i in range(1, hist.GetNbinsX() + 1)],
         dtype=float,
     )
 
@@ -192,11 +189,7 @@ def check_grouping(groups, available):
         for band in bands:
             assigned_to.setdefault(band, []).append(group_name)
 
-    duplicates = {
-        band: names
-        for band, names in assigned_to.items()
-        if len(names) > 1
-    }
+    duplicates = {band: names for band, names in assigned_to.items() if len(names) > 1}
 
     grouped_set = set(assigned_to)
 
@@ -263,7 +256,6 @@ def get_group_definitions():
         "GENIE_Rvp2pi",
         "GENIE_Theta_Delta2Npi",
         "GENIE_VecFFCCQEshape",
-
         # GENIE final-state interaction uncertainties
         "GENIE_FrAbs_N",
         "GENIE_FrAbs_pi",
@@ -276,7 +268,6 @@ def get_group_definitions():
         "GENIE_FrPiProd_pi",
         "GENIE_MFP_N",
         "GENIE_MFP_pi",
-
         # MINERvA-specific interaction-model variations
         "RPA_HighQ2",
         "RPA_LowQ2",
@@ -290,24 +281,20 @@ def get_group_definitions():
         # Beam direction
         "BeamAngleX",
         "BeamAngleY",
-
         # Electron reconstruction
         "eltheta",
         "elE_ECAL",
         "elE_HCAL",
         "electron_scale",
         "Leakage_Uncertainty",
-
         # Hadronic detector response
         "response_p",
         "response_meson",
         "response_em",
         "response_other",
         "response_xtalk",
-
         # Fiducial detector mass
         "Target_Mass_CH",
-
         # Muon reconstruction
         "Muon_Energy_MINERvA",
         "Muon_Energy_MINOS",
@@ -369,15 +356,9 @@ def add_sample_boundaries(ax, samples):
             color="black",
         )
 
-    centers = [
-        0.5 * (sample["start"] + sample["end"])
-        for sample in samples
-    ]
+    centers = [0.5 * (sample["start"] + sample["end"]) for sample in samples]
 
-    labels = [
-        SAMPLE_LABELS.get(sample["name"], sample["name"])
-        for sample in samples
-    ]
+    labels = [SAMPLE_LABELS.get(sample["name"], sample["name"]) for sample in samples]
 
     ax.set_xticks(centers)
     ax.set_yticks(centers)
@@ -442,9 +423,7 @@ def plot_matrix(
         cbar_label = "Fractional covariance"
 
     else:
-        raise ValueError(
-            "Unknown matrix_type '{}'".format(matrix_type)
-        )
+        raise ValueError("Unknown matrix_type '{}'".format(matrix_type))
 
     cbar = fig.colorbar(im, ax=ax)
     cbar.set_label(cbar_label)
@@ -470,9 +449,7 @@ def main():
     root_file = ROOT.TFile.Open(args.input_file)
 
     if not root_file or root_file.IsZombie():
-        raise RuntimeError(
-            "Could not open {}".format(args.input_file)
-        )
+        raise RuntimeError("Could not open {}".format(args.input_file))
 
     hist = root_file.Get(args.hist)
 
@@ -584,9 +561,7 @@ def main():
         # Plot fractional covariance.
         plot_matrix(
             frac_cov,
-            "{} fractional covariance".format(
-                group_name.replace("_", " ").title()
-            ),
+            "{} fractional covariance".format(group_name.replace("_", " ").title()),
             os.path.join(
                 args.outdir,
                 "{}_fractional_covariance.png".format(group_name),
@@ -598,9 +573,7 @@ def main():
         # Plot correlation.
         plot_matrix(
             corr,
-            "{} correlation".format(
-                group_name.replace("_", " ").title()
-            ),
+            "{} correlation".format(group_name.replace("_", " ").title()),
             os.path.join(
                 args.outdir,
                 "{}_correlation.png".format(group_name),

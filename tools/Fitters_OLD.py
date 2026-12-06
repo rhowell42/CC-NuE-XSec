@@ -3,6 +3,7 @@ import time
 import logging, sys
 import argparse
 import math
+
 try:
     import psutil
 except ImportError:
@@ -13,14 +14,15 @@ from array import array
 import numpy as np
 from scipy import optimize
 
-ccnueroot = os.environ.get('CCNUEROOT')
+ccnueroot = os.environ.get("CCNUEROOT")
 
 import ROOT
 import ctypes
 import PlotUtils
-#insert path for modules of this package.
+
+# insert path for modules of this package.
 from tools.PlotLibrary import HistHolder
-from config.SystematicsConfig import CONSOLIDATED_ERROR_GROUPS 
+from config.SystematicsConfig import CONSOLIDATED_ERROR_GROUPS
 
 from tools.StitchedHistogram import *
 from tools.Helper import *
@@ -29,11 +31,11 @@ logging.basicConfig(stream=sys.stderr, level=logging.INFO)
 
 MNVPLOTTER = PlotUtils.MnvPlotter()
 MNVPLOTTER.error_summary_group_map.clear()
-for k,v in CONSOLIDATED_ERROR_GROUPS.items():
+for k, v in CONSOLIDATED_ERROR_GROUPS.items():
     vec = ROOT.vector("std::string")()
-    for vs in v :
+    for vs in v:
         vec.push_back(vs)
-    MNVPLOTTER.error_summary_group_map[k]= vec
+    MNVPLOTTER.error_summary_group_map[k] = vec
 
 # Get This from Rob. Thanks Rob.
 # This helps python and ROOT not fight over deleting something, by stopping ROOT from trying to own the histogram. Thanks, Phil!
@@ -45,6 +47,7 @@ _PRINTED_FLUXFITTER_DIAGNOSTIC = False
 _PRINTED_FLUX_SVD = set()
 _PRINTED_FLUX_WEIGHTED_SVD = set()
 _PRINTED_RELATIVE_A_DIAGNOSTIC = False
+
 
 def GetMaskedBinIndices(mask_spec, hist_config="HIST_CONFIG.json", verbose=False):
     """
@@ -87,7 +90,10 @@ def GetMaskedBinIndices(mask_spec, hist_config="HIST_CONFIG.json", verbose=False
 
     return masked
 
-def GetProfileOnlyBinIndices(profile_only, hist_keys, hist_config="HIST_CONFIG.json", verbose=False):
+
+def GetProfileOnlyBinIndices(
+    profile_only, hist_keys, hist_config="HIST_CONFIG.json", verbose=False
+):
     """
     Return zero-based global bin indices to use in the flux solve only.
 
@@ -110,11 +116,19 @@ def GetProfileOnlyBinIndices(profile_only, hist_keys, hist_config="HIST_CONFIG.j
 
     for sample in keep_samples:
         if sample not in cfg:
-            print("WARNING: profile_only sample {} not found in HIST_CONFIG.json".format(sample))
+            print(
+                "WARNING: profile_only sample {} not found in HIST_CONFIG.json".format(
+                    sample
+                )
+            )
             continue
 
         if sample not in hist_keys:
-            print("WARNING: profile_only sample {} not found in histogram keys".format(sample))
+            print(
+                "WARNING: profile_only sample {} not found in histogram keys".format(
+                    sample
+                )
+            )
             continue
 
         start = int(cfg[sample]["start"])
@@ -133,6 +147,7 @@ def GetProfileOnlyBinIndices(profile_only, hist_keys, hist_config="HIST_CONFIG.j
         print("profile-only ROOT/global bin numbers, one-based:", [x + 1 for x in keep])
 
     return keep
+
 
 def GetFluxSolveBinIndices(hist_keys, exclude, profile_only=None, mask_bins=None):
     """
@@ -166,6 +181,7 @@ def GetFluxSolveBinIndices(hist_keys, exclude, profile_only=None, mask_bins=None
 
     return solve_inds
 
+
 def GetSampleBinRanges(hist_keys, hist_config="HIST_CONFIG.json"):
     """
     Return zero-based global bin ranges for each stitched sample.
@@ -193,7 +209,7 @@ def GetSampleBinRanges(hist_keys, hist_config="HIST_CONFIG.json"):
     return ranges
 
 
-class OscillationFitter():
+class OscillationFitter:
     def __init__(
         self,
         histogram,
@@ -222,17 +238,19 @@ class OscillationFitter():
             profile_n_universes=self.profile_n_universes,
         )
 
-
     def DoFit(self):
         x0 = np.array([0.0, 0.0, 0.0, 0.0], dtype=float)
 
         # Current convention: dm2 = x[0] * 100
-        bounds = np.array([
-            [0.0, 1.0],   # dm2 / 100
-            [0.0, 0.394],  # Ue4^2
-            [0.0, 0.489],  # Umu4^2
-            [0.0, 0.718],  # Utau4^2
-        ], dtype=float)
+        bounds = np.array(
+            [
+                [0.0, 1.0],  # dm2 / 100
+                [0.0, 0.394],  # Ue4^2
+                [0.0, 0.489],  # Umu4^2
+                [0.0, 0.718],  # Utau4^2
+            ],
+            dtype=float,
+        )
 
         cons = optimize.LinearConstraint([[0, 1, 1, 1]], -np.inf, 1)
 
@@ -328,12 +346,15 @@ class OscillationFitter():
 
         for dm2_seed in dm2_seeds:
             for ue_seed, umu_seed, utau_seed in mixing_seeds:
-                x_seed = np.array([
-                    dm2_seed / 100.0,
-                    ue_seed,
-                    umu_seed,
-                    utau_seed,
-                ], dtype=float)
+                x_seed = np.array(
+                    [
+                        dm2_seed / 100.0,
+                        ue_seed,
+                        umu_seed,
+                        utau_seed,
+                    ],
+                    dtype=float,
+                )
 
                 # Clip to bounds
                 x_seed[0] = min(max(x_seed[0], bounds[0, 0]), bounds[0, 1])
@@ -444,22 +465,21 @@ class OscillationFitter():
             },
         )
 
-    def CalChi2(self,x):
-        ms = x[0]*100
+    def CalChi2(self, x):
+        ms = x[0] * 100
         U_e4 = x[1]
         U_mu4 = x[2]
         U_tau4 = x[3]
-        self.hist.OscillateHistogram(ms,U_e4,U_mu4,U_tau4,False,False)
+        self.hist.OscillateHistogram(ms, U_e4, U_mu4, U_tau4, False, False)
 
         chi2, penalty = self.statistic.Chi2DataMC(
-            marginalize=self.marginalize_flux,
-            useOsc=True
+            marginalize=self.marginalize_flux, useOsc=True
         )
 
         return chi2
 
 
-class FluxFitter():
+class FluxFitter:
     def __init__(
         self,
         histogram,
@@ -525,9 +545,7 @@ class FluxFitter():
             dtype=float,
         )
 
-        use_relative_A = (
-            os.environ.get("USE_RELATIVE_FLUX_A", "0") == "1"
-        )
+        use_relative_A = os.environ.get("USE_RELATIVE_FLUX_A", "0") == "1"
 
         unosc_cv = None
         current_mc = None
@@ -578,9 +596,7 @@ class FluxFitter():
 
             if nprof <= 0:
                 raise RuntimeError(
-                    "profile_n_universes must be positive, got {}".format(
-                        nprof
-                    )
+                    "profile_n_universes must be positive, got {}".format(nprof)
                 )
 
             if nprof > A.shape[0]:
@@ -598,11 +614,7 @@ class FluxFitter():
         # Print only at the first genuinely oscillated point.
         global _PRINTED_RELATIVE_A_DIAGNOSTIC
 
-        if (
-            use_relative_A
-            and self.useOsc
-            and not _PRINTED_RELATIVE_A_DIAGNOSTIC
-        ):
+        if use_relative_A and self.useOsc and not _PRINTED_RELATIVE_A_DIAGNOSTIC:
             osc_to_cv = np.divide(
                 current_mc,
                 unosc_cv,
@@ -610,16 +622,14 @@ class FluxFitter():
                 where=np.abs(unosc_cv) > 1e-12,
             )
 
-            nontrivial = (
-                np.max(np.abs(osc_to_cv - 1.0)) > 1e-6
-            )
+            nontrivial = np.max(np.abs(osc_to_cv - 1.0)) > 1e-6
 
             if nontrivial:
                 A_abs_used = A_abs
 
                 if self.profile_n_universes is not None:
                     A_abs_used = A_abs_used[
-                        :int(self.profile_n_universes),
+                        : int(self.profile_n_universes),
                         :,
                     ]
 
@@ -699,8 +709,8 @@ class FluxFitter():
             )
 
         data = slicer(data, sliceInds)
-        mc   = slicer(mc, sliceInds)
-        A    = slicer(A, sliceInds, axis=1)
+        mc = slicer(mc, sliceInds)
+        A = slicer(A, sliceInds, axis=1)
 
         # -------------------------------------------------
         # SVD diagnostic for the actual profiling matrix
@@ -728,9 +738,7 @@ class FluxFitter():
             )
 
             tolerance = (
-                np.finfo(float).eps
-                * max(A.shape)
-                * singular_values[0]
+                np.finfo(float).eps * max(A.shape) * singular_values[0]
                 if len(singular_values) > 0
                 else 0.0
             )
@@ -771,9 +779,7 @@ class FluxFitter():
 
             for target in [0.90, 0.95, 0.99, 0.999]:
                 if total_variance > 0:
-                    n_required = (
-                        int(np.searchsorted(cumulative_fraction, target)) + 1
-                    )
+                    n_required = int(np.searchsorted(cumulative_fraction, target)) + 1
                 else:
                     n_required = 0
 
@@ -841,11 +847,7 @@ class FluxFitter():
             # Protect against tiny negative eigenvalues from numerical precision.
             eigvals = np.clip(eigvals, 0.0, None)
 
-            sqrtV = (
-                eigvecs
-                @ np.diag(np.sqrt(eigvals))
-                @ eigvecs.T
-            )
+            sqrtV = eigvecs @ np.diag(np.sqrt(eigvals)) @ eigvecs.T
 
             A_weighted = A @ sqrtV
 
@@ -859,25 +861,19 @@ class FluxFitter():
             total_weighted_variance = np.sum(weighted_variance)
 
             if total_weighted_variance > 0:
-                weighted_fraction = (
-                    weighted_variance / total_weighted_variance
-                )
+                weighted_fraction = weighted_variance / total_weighted_variance
                 weighted_cumulative = np.cumsum(weighted_fraction)
             else:
                 weighted_fraction = np.zeros_like(S_weighted)
                 weighted_cumulative = np.zeros_like(S_weighted)
 
             tolerance_weighted = (
-                np.finfo(float).eps
-                * max(A_weighted.shape)
-                * S_weighted[0]
+                np.finfo(float).eps * max(A_weighted.shape) * S_weighted[0]
                 if len(S_weighted) > 0
                 else 0.0
             )
 
-            weighted_rank = int(
-                np.sum(S_weighted > tolerance_weighted)
-            )
+            weighted_rank = int(np.sum(S_weighted > tolerance_weighted))
 
             print("")
             print("===== covariance-weighted flux A-matrix SVD =====")
@@ -930,10 +926,7 @@ class FluxFitter():
                 )
 
             print("")
-            print(
-                " index      weighted singular value   "
-                "frac S^2       cumulative"
-            )
+            print(" index      weighted singular value   " "frac S^2       cumulative")
 
             for i, value in enumerate(S_weighted):
                 print(
@@ -945,9 +938,7 @@ class FluxFitter():
                     )
                 )
 
-            print(
-                "===== end covariance-weighted flux A-matrix SVD ====="
-            )
+            print("===== end covariance-weighted flux A-matrix SVD =====")
             print("")
 
         C = data - mc
@@ -968,7 +959,9 @@ class FluxFitter():
 
             def grad(a_test):
                 # derivative of (C-aA)^T V (C-aA) + lambda a^T a
-                return 2.0 * ((A @ V @ A.T + self.lam * np.identity(len(a_test))) @ a_test - rhs)
+                return 2.0 * (
+                    (A @ V @ A.T + self.lam * np.identity(len(a_test))) @ a_test - rhs
+                )
 
             chi2_zero = obj(np.zeros_like(a))
             chi2_sol = obj(a)
@@ -1001,12 +994,13 @@ class FluxFitter():
             print("===== end flux analytic solution check =====")
             print("")
 
-
-    def SetFluxSolution(self,solution):
+    def SetFluxSolution(self, solution):
         self.fluxSolution = solution
 
-    def GetFluxSolution(self,):
-        return(self.fluxSolution)
+    def GetFluxSolution(
+        self,
+    ):
+        return self.fluxSolution
 
     def MarginalizeFlux(self):
         universes, A = self.GetProfileAMatrixAndUniverses()
@@ -1015,9 +1009,9 @@ class FluxFitter():
         penalty = solution @ solution * self.lam
         new_cv = np.array(self.mcHist)[1:-1] + solution @ A
 
-        return(new_cv, penalty)
+        return (new_cv, penalty)
 
-    def ReweightToFluxSolution(self,histogram):
+    def ReweightToFluxSolution(self, histogram):
         mc = np.array(histogram)[1:-1]
         band = histogram.GetVertErrorBand("Flux")
         nhists = self.mcHist.GetVertErrorBand("Flux").GetNHists()
@@ -1028,7 +1022,9 @@ class FluxFitter():
             nprof = int(self.profile_n_universes)
 
             if nprof <= 0:
-                raise RuntimeError("profile_n_universes must be positive, got {}".format(nprof))
+                raise RuntimeError(
+                    "profile_n_universes must be positive, got {}".format(nprof)
+                )
 
             if nprof > A.shape[0]:
                 raise RuntimeError(
@@ -1043,12 +1039,16 @@ class FluxFitter():
         weights = histogram.GetCVHistoWithStatError()
         new_cv = mc + self.fluxSolution @ A
 
-        for j in range(1,weights.GetNbinsX()+1):
-            weight = weights.GetBinContent(j) / new_cv[j-1] if new_cv[j-1] != 0 else weights.GetBinContent(j)
-            weights.SetBinContent(j,weight)
-            weights.SetBinError(j,0)
+        for j in range(1, weights.GetNbinsX() + 1):
+            weight = (
+                weights.GetBinContent(j) / new_cv[j - 1]
+                if new_cv[j - 1] != 0
+                else weights.GetBinContent(j)
+            )
+            weights.SetBinContent(j, weight)
+            weights.SetBinError(j, 0)
 
-        histogram.DivideSingle(histogram,weights)
+        histogram.DivideSingle(histogram, weights)
 
     def ReweightToFluxSolutionStoredA(self, histogram):
         mc = np.array(histogram)[1:-1]
@@ -1057,14 +1057,18 @@ class FluxFitter():
 
         weights = histogram.GetCVHistoWithStatError()
         for j in range(1, weights.GetNbinsX() + 1):
-            weight = weights.GetBinContent(j) / new_cv[j-1] if new_cv[j-1] != 0 else weights.GetBinContent(j)
+            weight = (
+                weights.GetBinContent(j) / new_cv[j - 1]
+                if new_cv[j - 1] != 0
+                else weights.GetBinContent(j)
+            )
             weights.SetBinContent(j, weight)
             weights.SetBinError(j, 0)
 
         histogram.DivideSingle(histogram, weights)
 
 
-class Statistics():
+class Statistics:
     def __init__(
         self,
         histogram,
@@ -1080,7 +1084,11 @@ class Statistics():
         self.mask_spec = mask_spec
         self.profile_only = profile_only
         self.profile_n_universes = profile_n_universes
-        self.mask_bins = GetMaskedBinIndices(mask_spec, verbose=False) if mask_spec is not None else []
+        self.mask_bins = (
+            GetMaskedBinIndices(mask_spec, verbose=False)
+            if mask_spec is not None
+            else []
+        )
         self.nulFluxFitter = None
         self.oscFluxFitter = None
         self._printed_chi2_by_sample = False
@@ -1113,15 +1121,14 @@ class Statistics():
 
         return data_m, mc_m, invCov_m
 
-    def GetFluxFitter(self,useOsc=False):
+    def GetFluxFitter(self, useOsc=False):
         if useOsc:
-            return(self.oscFluxFitter)
+            return self.oscFluxFitter
         else:
-            return(self.nulFluxFitter)
+            return self.nulFluxFitter
 
-    def SetHistogram(self,histogram):
+    def SetHistogram(self, histogram):
         self.hist = histogram
-
 
     def PrintChi2BinDiagnostics(self, label, data, mc, invCov, diff, max_bins=20):
         q = diff * (invCov @ diff)
@@ -1132,6 +1139,7 @@ class Statistics():
         print("residual chi2 from sum q_i =", np.sum(q))
 
         import json
+
         sample_ranges = []
         try:
             with open("HIST_CONFIG.json", "r") as f:
@@ -1148,22 +1156,26 @@ class Statistics():
                     return sample
             return "unknown"
 
-        print("{:>5s} {:>25s} {:>12s} {:>12s} {:>12s} {:>12s} {:>12s}".format(
-            "bin", "sample", "data", "mc", "diff", "q_i", "frac"
-        ))
+        print(
+            "{:>5s} {:>25s} {:>12s} {:>12s} {:>12s} {:>12s} {:>12s}".format(
+                "bin", "sample", "data", "mc", "diff", "q_i", "frac"
+            )
+        )
 
         total = np.sum(q)
         for idx0 in order[:max_bins]:
             frac = q[idx0] / total if total != 0 else 0.0
-            print("{:5d} {:>25s} {:12.6g} {:12.6g} {:12.6g} {:12.6g} {:12.6f}".format(
-                idx0 + 1,
-                sample_name(idx0),
-                data[idx0],
-                mc[idx0],
-                diff[idx0],
-                q[idx0],
-                frac
-            ))
+            print(
+                "{:5d} {:>25s} {:12.6g} {:12.6g} {:12.6g} {:12.6g} {:12.6f}".format(
+                    idx0 + 1,
+                    sample_name(idx0),
+                    data[idx0],
+                    mc[idx0],
+                    diff[idx0],
+                    q[idx0],
+                    frac,
+                )
+            )
 
     def DebugChi2BySample(self, data_vec, mc_vec, cov, label=""):
         """
@@ -1255,12 +1267,14 @@ class Statistics():
             resid = float(diff_m.T @ inv_m @ diff_m)
             total = resid + float(penalty)
 
-            print("{:<35s} residual={:12.6f}  penalty={:12.6f}  total={:12.6f}".format(
-                label,
-                resid,
-                float(penalty),
-                total,
-            ))
+            print(
+                "{:<35s} residual={:12.6f}  penalty={:12.6f}  total={:12.6f}".format(
+                    label,
+                    resid,
+                    float(penalty),
+                    total,
+                )
+            )
 
         print("")
         print("===== Hybrid flux-covariance chi2 diagnostic =====")
@@ -1271,7 +1285,10 @@ class Statistics():
         print("number of total bins =", n)
         print("number of flux-solve bins =", len(solve_inds))
         print("number of excluded/non-profiled bins =", len(excluded_inds))
-        print("excluded/non-profiled global bins, one-based =", [i + 1 for i in excluded_inds])
+        print(
+            "excluded/non-profiled global bins, one-based =",
+            [i + 1 for i in excluded_inds],
+        )
         print("")
 
         calc("current: sansFlux all bins", cov_sans)
@@ -1329,7 +1346,9 @@ class Statistics():
 
         return cov_hybrid
 
-    def Chi2DataMC(self, marginalize=True, usePseudo=False, useOsc=False, printBinDiagnostics=False): 
+    def Chi2DataMC(
+        self, marginalize=True, usePseudo=False, useOsc=False, printBinDiagnostics=False
+    ):
         if useOsc:
             mcHist = self.hist.GetOscillatedHistogram()
         else:
@@ -1347,7 +1366,7 @@ class Statistics():
                     dataHist.GetNbinsX(), mcHist.GetNbinsX()
                 )
             )
-            return(-1)
+            return -1
 
         mc = np.array(mcHist)[1:-1]
         data = np.array(dataHist)[1:-1]
@@ -1398,9 +1417,7 @@ class Statistics():
                 self.nulFluxFitter = fluxFitter
 
         data_chi2, mc_chi2, invCov_chi2 = self.ApplyMaskToVectorAndCovariance(
-            data,
-            mc,
-            cov
+            data, mc, cov
         )
 
         diff = data_chi2 - mc_chi2
@@ -1419,7 +1436,10 @@ class Statistics():
                 penalty,
             )
 
-        if os.environ.get("DEBUG_CHI2_BY_SAMPLE", "0") == "1" and not self._printed_chi2_by_sample:
+        if (
+            os.environ.get("DEBUG_CHI2_BY_SAMPLE", "0") == "1"
+            and not self._printed_chi2_by_sample
+        ):
             self._printed_chi2_by_sample = True
             if useOsc:
                 label = "oscillated"
@@ -1469,20 +1489,12 @@ class Statistics():
                 label += "_raw"
 
             self.PrintChi2BinDiagnostics(
-                label,
-                data_chi2,
-                mc_chi2,
-                invCov_chi2,
-                diff,
-                max_bins=20
+                label, data_chi2, mc_chi2, invCov_chi2, diff, max_bins=20
             )
-
-
-
 
         if abs(chi2) > 1e30:
             logging.error("chi2 has invalid value: {}".format(chi2))
             print("chi2 has invalid value: {}".format(chi2))
-            return(-1)
+            return -1
 
-        return(chi2, penalty)
+        return (chi2, penalty)

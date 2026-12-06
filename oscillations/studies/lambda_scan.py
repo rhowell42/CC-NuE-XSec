@@ -5,6 +5,7 @@ import csv
 import shutil
 import numpy as np
 
+
 def parse_scan_args():
     parser = argparse.ArgumentParser()
     parser.add_argument("--hist-config-tag", default=None)
@@ -15,7 +16,7 @@ def parse_scan_args():
         "--lambdas",
         # default="0.01,0.03,0.1,0.3,1,3,10,30,100",
         default="0.01,0.03,0.1,0.2,0.3,0.5,0.7,0.85,1,1.15,1.3,1.5,2,3,5,10,30,100",
-        help="Comma-separated lambda values"
+        help="Comma-separated lambda values",
     )
     parser.add_argument(
         "--skip-bf",
@@ -40,6 +41,7 @@ def parse_scan_args():
 
     return args
 
+
 args = parse_scan_args()
 
 import ROOT
@@ -52,6 +54,7 @@ from tools.Fitters import Statistics, OscillationFitter
 ROOT.TH1.AddDirectory(False)
 ROOT.SetMemoryPolicy(ROOT.kMemoryStrict)
 
+
 def write_rows_csv(rows, out_csv):
     if len(rows) == 0:
         return
@@ -63,6 +66,7 @@ def write_rows_csv(rows, out_csv):
         writer.writeheader()
         for row in rows:
             writer.writerow(row)
+
 
 def parse_mask(mask_name, hist_config):
     """
@@ -132,10 +136,7 @@ def get_residual_and_penalty(stat, useOsc=False):
     """
     Calls Chi2DataMC and returns total chi2, residual chi2, penalty, norm(a), max|a|.
     """
-    chi2, penalty = stat.Chi2DataMC(
-        marginalize=True,
-        useOsc=useOsc
-    )
+    chi2, penalty = stat.Chi2DataMC(marginalize=True, useOsc=useOsc)
 
     flux_fitter = stat.GetFluxFitter(useOsc=useOsc)
     a = flux_fitter.GetFluxSolution()
@@ -173,15 +174,13 @@ def run_one_lambda(
     )
 
     chi2_null, resid_null, pen_null, norm_null, max_null = get_residual_and_penalty(
-        stat_null,
-        useOsc=False
+        stat_null, useOsc=False
     )
 
     row = {
         "lambda": lam,
         "log_lambda": np.log10(lam),
         "nprof": profile_n_universes if profile_n_universes is not None else -1,
-
         "chi2_null": chi2_null,
         "resid_null": resid_null,
         "penalty_null": pen_null,
@@ -190,18 +189,20 @@ def run_one_lambda(
     }
 
     if skip_bf:
-        row.update({
-            "chi2_bf": np.nan,
-            "resid_bf": np.nan,
-            "penalty_bf": np.nan,
-            "norm_a_bf": np.nan,
-            "max_abs_a_bf": np.nan,
-            "delta_chi2": np.nan,
-            "dm2": np.nan,
-            "ue4": np.nan,
-            "umu4": np.nan,
-            "utau4": np.nan,
-        })
+        row.update(
+            {
+                "chi2_bf": np.nan,
+                "resid_bf": np.nan,
+                "penalty_bf": np.nan,
+                "norm_a_bf": np.nan,
+                "max_abs_a_bf": np.nan,
+                "delta_chi2": np.nan,
+                "dm2": np.nan,
+                "ue4": np.nan,
+                "umu4": np.nan,
+                "utau4": np.nan,
+            }
+        )
         return row
 
     # Fit BF at this lambda
@@ -219,12 +220,7 @@ def run_one_lambda(
     chi2_bf_fit, res = fitter.DoFit()
 
     # Recompute BF components cleanly at final point
-    sample_histogram.OscillateHistogram(
-        res["m"],
-        res["ue4"],
-        res["umu4"],
-        res["utau4"]
-    )
+    sample_histogram.OscillateHistogram(res["m"], res["ue4"], res["umu4"], res["utau4"])
 
     stat_bf = Statistics(
         sample_histogram,
@@ -237,24 +233,23 @@ def run_one_lambda(
     )
 
     chi2_bf, resid_bf, pen_bf, norm_bf, max_bf = get_residual_and_penalty(
-        stat_bf,
-        useOsc=True
+        stat_bf, useOsc=True
     )
 
-    row.update({
-        "chi2_bf": chi2_bf,
-        "resid_bf": resid_bf,
-        "penalty_bf": pen_bf,
-        "norm_a_bf": norm_bf,
-        "max_abs_a_bf": max_bf,
-
-        "delta_chi2": chi2_null - chi2_bf,
-
-        "dm2": res["m"],
-        "ue4": res["ue4"],
-        "umu4": res["umu4"],
-        "utau4": res["utau4"],
-    })
+    row.update(
+        {
+            "chi2_bf": chi2_bf,
+            "resid_bf": resid_bf,
+            "penalty_bf": pen_bf,
+            "norm_a_bf": norm_bf,
+            "max_abs_a_bf": max_bf,
+            "delta_chi2": chi2_null - chi2_bf,
+            "dm2": res["m"],
+            "ue4": res["ue4"],
+            "umu4": res["umu4"],
+            "utau4": res["utau4"],
+        }
+    )
 
     return row
 
@@ -292,7 +287,7 @@ def main():
         raise RuntimeError("Missing requested hist config file: {}".format(hist_config))
 
     mask_spec = parse_mask(args.mask, hist_config)
-    
+
     shutil.copyfile(hist_config, "HIST_CONFIG.json")
 
     lambda_values = [float(x) for x in args.lambdas.split(",")]
@@ -301,9 +296,7 @@ def main():
         mask_label = args.mask if args.mask not in [None, ""] else "none"
         exclude_label = exclude_samples if exclude_samples not in [None, ""] else "none"
         out_csv = "lambda_scan_{}_exclude_{}_mask_{}.csv".format(
-            plot_tag,
-            exclude_label.replace(",", "_"),
-            mask_label
+            plot_tag, exclude_label.replace(",", "_"), mask_label
         )
     else:
         out_csv = args.out

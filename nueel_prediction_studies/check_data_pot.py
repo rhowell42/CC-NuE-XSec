@@ -7,17 +7,12 @@ ROOT.gROOT.SetBatch(True)
 
 base_dir = "/exp/minerva/data/users/qvuong/nu_e"
 
-pattern = (
-    f"{base_dir}/"
-    "kin_dist_datale13*_CCnue_newResponse_MAD.root"
-)
+pattern = f"{base_dir}/" "kin_dist_datale13*_CCnue_newResponse_MAD.root"
 
 files = sorted(glob.glob(pattern))
 
 if not files:
-    raise RuntimeError(
-        f"No files matched: {pattern}"
-    )
+    raise RuntimeError(f"No files matched: {pattern}")
 
 print(f"Found {len(files)} files\n")
 
@@ -40,15 +35,9 @@ for filename in files:
         f.Close()
         continue
 
-    branches = [
-        b.GetName()
-        for b in meta.GetListOfBranches()
-    ]
+    branches = [b.GetName() for b in meta.GetListOfBranches()]
 
-    pot_branches = [
-        b for b in branches
-        if "pot" in b.lower()
-    ]
+    pot_branches = [b for b in branches if "pot" in b.lower()]
 
     if not pot_branches:
         print("  No POT-like branches found.")
@@ -64,10 +53,7 @@ for filename in files:
 
     print()
 
-    file_sums = {
-        b: 0.0
-        for b in pot_branches
-    }
+    file_sums = {b: 0.0 for b in pot_branches}
 
     nentries = meta.GetEntries()
 
@@ -86,31 +72,21 @@ for filename in files:
                 except Exception:
                     pass
 
-                print(
-                    f"    entry {i:3d}  "
-                    f"{b:20s} = {value}"
-                )
+                print(f"    entry {i:3d}  " f"{b:20s} = {value}")
 
                 if isinstance(value, (int, float)):
                     file_sums[b] += value
 
             except Exception as e:
-                print(
-                    f"    Could not read {b}: {e}"
-                )
+                print(f"    Could not read {b}: {e}")
 
     print()
     print("  File sums:")
 
     for b, val in file_sums.items():
-        print(
-            f"    {b:20s} = {val:.12e}"
-        )
+        print(f"    {b:20s} = {val:.12e}")
 
-        grand_totals[b] = (
-            grand_totals.get(b, 0.0)
-            + val
-        )
+        grand_totals[b] = grand_totals.get(b, 0.0) + val
 
     f.Close()
 
@@ -121,6 +97,4 @@ print("SUM OVER ALL LE13 DATA FILES")
 print("=" * 100)
 
 for b, val in grand_totals.items():
-    print(
-        f"{b:20s} = {val:.12e}"
-    )
+    print(f"{b:20s} = {val:.12e}")

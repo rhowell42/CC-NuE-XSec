@@ -63,17 +63,11 @@ SAMPLES = {
 
 TAGS = {
     "V1": "v1_D2_LECOH_DiffCOH",
-
     "JOINT": "v1_D2_JOINT_LECOH_DiffCOH",
-
     "V4_MENU": "v4_D2_MENU1PI_LECOH_DiffCOH",
-
     "V4_MENU_MECOH": "v4_D2_MENU1PI_MECOH_DiffCOH",
-
     "V4P3_MENU": "v4p3p0_D2_MENU1PI_LECOH_DiffCOH",
-
-    "V4P3_MENU_MECOH":
-        "v4p3p0_D2_MENU1PI_MECOH_DiffCOH",
+    "V4P3_MENU_MECOH": "v4p3p0_D2_MENU1PI_MECOH_DiffCOH",
 }
 
 COMPARISONS = [
@@ -134,13 +128,24 @@ SOURCE_PATTERNS = {
 }
 
 SOURCE_SUFFIXES = {
-    ".py", ".cpp", ".cxx", ".cc", ".c",
-    ".h", ".hpp", ".hxx",
+    ".py",
+    ".cpp",
+    ".cxx",
+    ".cc",
+    ".c",
+    ".h",
+    ".hpp",
+    ".hxx",
 }
 
 SKIP_DIRS = {
-    ".git", "__pycache__", "build", "node_modules",
-    ".venv", "venv", ".tox",
+    ".git",
+    "__pycache__",
+    "build",
+    "node_modules",
+    ".venv",
+    "venv",
+    ".tox",
 }
 
 EPS = 1e-7
@@ -149,6 +154,7 @@ EPS = 1e-7
 # ============================================================
 # HELPERS
 # ============================================================
+
 
 def section(title):
     print()
@@ -160,9 +166,8 @@ def section(title):
 def input_path(mode, tag):
     c = SAMPLES[mode]
     return (
-        Path(c["directory"])
-        / f"kin_dist_mc{c['playlist']}_"
-          f"Validation_{c['sample']}_{tag}_MAD.root"
+        Path(c["directory"]) / f"kin_dist_mc{c['playlist']}_"
+        f"Validation_{c['sample']}_{tag}_MAD.root"
     )
 
 
@@ -198,9 +203,7 @@ def get_hist(f, name):
     obj = f.Get(name)
 
     if not obj:
-        raise RuntimeError(
-            f"Missing histogram {name} in {f.GetName()}"
-        )
+        raise RuntimeError(f"Missing histogram {name} in {f.GetName()}")
 
     if hasattr(obj, "GetCVHistoWithStatError"):
         h = obj.GetCVHistoWithStatError()
@@ -248,9 +251,7 @@ def get_pair(files, pots, left, right, name):
     b = get_hist(files[right], name)
 
     if not axes_match(a, b):
-        raise RuntimeError(
-            f"Binning differs: {name}, {left} -> {right}"
-        )
+        raise RuntimeError(f"Binning differs: {name}, {left} -> {right}")
 
     b.Scale(pots[left] / pots[right])
 
@@ -259,10 +260,7 @@ def get_pair(files, pots, left, right, name):
 
 def visible_integral(h):
     if dimension(h) == 1:
-        return sum(
-            h.GetBinContent(ix)
-            for ix in range(1, h.GetNbinsX() + 1)
-        )
+        return sum(h.GetBinContent(ix) for ix in range(1, h.GetNbinsX() + 1))
 
     return sum(
         h.GetBinContent(ix, iy)
@@ -273,10 +271,7 @@ def visible_integral(h):
 
 def full_integral(h):
     if dimension(h) == 1:
-        return sum(
-            h.GetBinContent(ix)
-            for ix in range(0, h.GetNbinsX() + 2)
-        )
+        return sum(h.GetBinContent(ix) for ix in range(0, h.GetNbinsX() + 2))
 
     return sum(
         h.GetBinContent(ix, iy)
@@ -312,8 +307,7 @@ def integral_1d_range(h, low, high):
     """
     return integral_1d_bins(
         h,
-        lambda lo, hi, center:
-            lo >= low - EPS and hi <= high + EPS,
+        lambda lo, hi, center: lo >= low - EPS and hi <= high + EPS,
     )
 
 
@@ -346,15 +340,12 @@ def print_delta(label, base, tuned):
 # 1. POT AND CONFIGURATION COMPARISONS
 # ============================================================
 
+
 def compare_configurations(files, pots):
     section("1. POT AND CONFIGURATION COMPARISONS")
 
     for key in TAGS:
-        print(
-            f"{key:19s}"
-            f"POT = {pots[key]:.10e}"
-            f"  {TAGS[key]}"
-        )
+        print(f"{key:19s}" f"POT = {pots[key]:.10e}" f"  {TAGS[key]}")
 
     section("SELECTED YIELD DIFFERENCES BY CONFIGURATION")
 
@@ -369,24 +360,24 @@ def compare_configurations(files, pots):
     rows = []
 
     for left, right, label in COMPARISONS:
-        a, b = get_pair(
-            files, pots, left, right, "mc_intType"
-        )
+        a, b = get_pair(files, pots, left, right, "mc_intType")
 
         na = visible_integral(a)
         nb = visible_integral(b)
 
         delta = print_delta(label, na, nb)
 
-        rows.append({
-            "comparison": label,
-            "left": left,
-            "right": right,
-            "baseline": na,
-            "tuned": nb,
-            "delta": delta,
-            "percent_change": percent(delta, na),
-        })
+        rows.append(
+            {
+                "comparison": label,
+                "left": left,
+                "right": right,
+                "baseline": na,
+                "tuned": nb,
+                "delta": delta,
+                "percent_change": percent(delta, na),
+            }
+        )
 
     return rows
 
@@ -395,14 +386,11 @@ def compare_configurations(files, pots):
 # 2. HISTOGRAM FLOW AND POPULATION CONSISTENCY
 # ============================================================
 
-def audit_flows(files, pots, left, right):
-    section(
-        f"2. HISTOGRAM FLOW AUDIT: {left} -> {right}"
-    )
 
-    a_ref, b_ref = get_pair(
-        files, pots, left, right, "mc_intType"
-    )
+def audit_flows(files, pots, left, right):
+    section(f"2. HISTOGRAM FLOW AUDIT: {left} -> {right}")
+
+    a_ref, b_ref = get_pair(files, pots, left, right, "mc_intType")
 
     ref_base = visible_integral(a_ref)
     ref_tuned = visible_integral(b_ref)
@@ -425,9 +413,7 @@ def audit_flows(files, pots, left, right):
 
     for name in HISTOGRAMS:
         try:
-            a, b = get_pair(
-                files, pots, left, right, name
-            )
+            a, b = get_pair(files, pots, left, right, name)
 
             va = visible_integral(a)
             vb = visible_integral(b)
@@ -462,33 +448,21 @@ def audit_flows(files, pots, left, right):
 # 3. APPLICABILITY CHECKS
 # ============================================================
 
+
 def check_expected_zero(label, delta, reference):
     tolerance = max(1e-4, abs(reference) * 1e-7)
 
-    status = (
-        "PASS"
-        if abs(delta) <= tolerance
-        else "CHECK"
-    )
+    status = "PASS" if abs(delta) <= tolerance else "CHECK"
 
-    print(
-        f"  [{status}] {label:44s}"
-        f"delta = {delta:+.6f}"
-    )
+    print(f"  [{status}] {label:44s}" f"delta = {delta:+.6f}")
 
 
 def audit_applicability(files, pots, left, right, tune):
-    section(
-        f"3. APPLICABILITY: {tune}, {left} -> {right}"
-    )
+    section(f"3. APPLICABILITY: {tune}, {left} -> {right}")
 
-    a_ref, b_ref = get_pair(
-        files, pots, left, right, "mc_intType"
-    )
+    a_ref, b_ref = get_pair(files, pots, left, right, "mc_intType")
 
-    total_delta = (
-        visible_integral(b_ref) - visible_integral(a_ref)
-    )
+    total_delta = visible_integral(b_ref) - visible_integral(a_ref)
 
     eligibility_name = f"{tune}_eligible"
 
@@ -496,9 +470,7 @@ def audit_applicability(files, pots, left, right, tune):
     # Eligibility
     # --------------------------------------------------------
 
-    a, b = get_pair(
-        files, pots, left, right, eligibility_name
-    )
+    a, b = get_pair(files, pots, left, right, eligibility_name)
 
     ia = integral_1d_range(a, -0.5, 0.5)
     ib = integral_1d_range(b, -0.5, 0.5)
@@ -527,10 +499,7 @@ def audit_applicability(files, pots, left, right, tune):
         total_delta,
     )
 
-    print(
-        "  Eligible closure residual: "
-        f"{total_delta - d_eligible:+.6f}"
-    )
+    print("  Eligible closure residual: " f"{total_delta - d_eligible:+.6f}")
 
     # --------------------------------------------------------
     # GENIE interaction type
@@ -538,9 +507,7 @@ def audit_applicability(files, pots, left, right, tune):
 
     print("\nInteraction types:")
 
-    expected_types = (
-        {2} if tune == "JOINT" else {2, 3}
-    )
+    expected_types = {2} if tune == "JOINT" else {2, 3}
 
     for i in range(1, a_ref.GetNbinsX() + 1):
         code = round(a_ref.GetXaxis().GetBinCenter(i))
@@ -569,7 +536,10 @@ def audit_applicability(files, pots, left, right, tune):
     # --------------------------------------------------------
 
     a, b = get_pair(
-        files, pots, left, right,
+        files,
+        pots,
+        left,
+        right,
         "true_n_beamsign_pion",
     )
 
@@ -603,9 +573,7 @@ def audit_applicability(files, pots, left, right, tune):
     # Raw W
     # --------------------------------------------------------
 
-    a, b = get_pair(
-        files, pots, left, right, "mc_w_raw"
-    )
+    a, b = get_pair(files, pots, left, right, "mc_w_raw")
 
     print("\nRaw W:")
 
@@ -638,16 +606,10 @@ def audit_applicability(files, pots, left, right, tune):
     # --------------------------------------------------------
 
     if tune == "JOINT":
-        a, b = get_pair(
-            files, pots, left, right, "Q2"
-        )
+        a, b = get_pair(files, pots, left, right, "Q2")
 
-        va = integral_1d_range(
-            a, 0.7, float("inf")
-        )
-        vb = integral_1d_range(
-            b, 0.7, float("inf")
-        )
+        va = integral_1d_range(a, 0.7, float("inf"))
+        vb = integral_1d_range(b, 0.7, float("inf"))
 
         check_expected_zero(
             "Q2 >= 0.7 unchanged",
@@ -659,6 +621,7 @@ def audit_applicability(files, pots, left, right, tune):
 # ============================================================
 # 4. COMPARE CHANGES BETWEEN VERSIONS
 # ============================================================
+
 
 def audit_version_differences(files, pots):
     section("4. V4 / V4p3p0 / MECOH CROSS-CHECKS")
@@ -695,9 +658,7 @@ def audit_version_differences(files, pots):
             "trueEnu_trueQ2",
         ]:
             try:
-                a, b = get_pair(
-                    files, pots, left, right, name
-                )
+                a, b = get_pair(files, pots, left, right, name)
 
                 va = visible_integral(a)
                 vb = visible_integral(b)
@@ -717,6 +678,7 @@ def audit_version_differences(files, pots):
 # ============================================================
 # 5. CHECK THE WEIGHT HISTOGRAM'S UNITY BIN
 # ============================================================
+
 
 def audit_unity_bin(files, pots):
     section("5. DIAGNOSTIC WEIGHT BINNING CHECK")
@@ -739,8 +701,7 @@ def audit_unity_bin(files, pots):
             center = yaxis.GetBinCenter(iy)
 
             population = sum(
-                h.GetBinContent(ix, iy)
-                for ix in range(1, h.GetNbinsX() + 1)
+                h.GetBinContent(ix, iy) for ix in range(1, h.GetNbinsX() + 1)
             )
 
             print(f"\n{tune}")
@@ -755,9 +716,7 @@ def audit_unity_bin(files, pots):
                 "  Artificial shift if every event in this "
                 "bin were assigned the center:"
             )
-            print(
-                f"    {population * (center - 1.0):+.4f}"
-            )
+            print(f"    {population * (center - 1.0):+.4f}")
 
             print(
                 "  [NOTE] This only diagnoses histogram-level "
@@ -772,6 +731,7 @@ def audit_unity_bin(files, pots):
 # ============================================================
 # 6. SOURCE-CODE AUDIT
 # ============================================================
+
 
 def source_files(root):
     for path in root.rglob("*"):
@@ -816,9 +776,7 @@ def source_audit(root, output_dir):
             if path.stat().st_size > 3_000_000:
                 continue
 
-            lines = path.read_text(
-                encoding="utf-8", errors="replace"
-            ).splitlines()
+            lines = path.read_text(encoding="utf-8", errors="replace").splitlines()
 
         except OSError:
             continue
@@ -830,12 +788,14 @@ def source_audit(root, output_dir):
                 if not any(p.search(line) for p in patterns):
                     continue
 
-                matches.append({
-                    "group": group,
-                    "path": str(path.relative_to(root)),
-                    "line": number,
-                    "content": line.strip(),
-                })
+                matches.append(
+                    {
+                        "group": group,
+                        "path": str(path.relative_to(root)),
+                        "line": number,
+                        "content": line.strip(),
+                    }
+                )
 
     print(f"\nFiles examined: {files_examined}")
     print(f"Matching source lines: {len(matches)}")
@@ -850,32 +810,20 @@ def source_audit(root, output_dir):
             out.write(group + "\n")
             out.write("=" * 100 + "\n")
 
-            group_matches = [
-                m for m in matches
-                if m["group"] == group
-            ]
+            group_matches = [m for m in matches if m["group"] == group]
 
-            print(
-                f"\n{group}: {len(group_matches)} matching lines"
-            )
+            print(f"\n{group}: {len(group_matches)} matching lines")
 
-            paths = sorted(set(
-                m["path"] for m in group_matches
-            ))
+            paths = sorted(set(m["path"] for m in group_matches))
 
             for path in paths[:25]:
                 print(f"  {path}")
 
             if len(paths) > 25:
-                print(
-                    f"  ... and {len(paths) - 25} more files"
-                )
+                print(f"  ... and {len(paths) - 25} more files")
 
             for m in group_matches:
-                out.write(
-                    f"\n{m['path']}:{m['line']} "
-                    f"[{m['group']}]\n"
-                )
+                out.write(f"\n{m['path']}:{m['line']} " f"[{m['group']}]\n")
 
                 path = root / m["path"]
 
@@ -891,17 +839,13 @@ def source_audit(root, output_dir):
                 last = min(len(lines), m["line"] + 5)
 
                 for line_number in range(first, last + 1):
-                    out.write(
-                        f"{line_number:5d} | "
-                        f"{lines[line_number - 1]}\n"
-                    )
+                    out.write(f"{line_number:5d} | " f"{lines[line_number - 1]}\n")
 
     print(f"\nSaved source audit: {audit_txt}")
 
     print("\nIMPORTANT MANUAL QUESTIONS:")
     print(
-        "  1. Is GetMyLowQ2PiWeight called exactly once "
-        "in the production CV weight?"
+        "  1. Is GetMyLowQ2PiWeight called exactly once " "in the production CV weight?"
     )
     print(
         "  2. Are other tune-weight functions also applied "
@@ -932,6 +876,7 @@ def source_audit(root, output_dir):
 # MAIN
 # ============================================================
 
+
 def run_mode(mode):
     section(f"FINAL MINERVA TUNE AUDIT: {mode}")
 
@@ -948,9 +893,7 @@ def run_mode(mode):
         for left, right, tune in CLOSURE_COMPARISONS:
             audit_flows(files, pots, left, right)
 
-            audit_applicability(
-                files, pots, left, right, tune
-            )
+            audit_applicability(files, pots, left, right, tune)
 
         audit_version_differences(files, pots)
 
@@ -991,21 +934,19 @@ def main():
     output_dir = Path(args.output)
     output_dir.mkdir(parents=True, exist_ok=True)
 
-    modes = (
-        ["FHC", "RHC"]
-        if args.mode == "all"
-        else [args.mode]
-    )
+    modes = ["FHC", "RHC"] if args.mode == "all" else [args.mode]
 
     rows = []
 
     for mode in modes:
         try:
             for row in run_mode(mode):
-                rows.append({
-                    "mode": mode,
-                    **row,
-                })
+                rows.append(
+                    {
+                        "mode": mode,
+                        **row,
+                    }
+                )
         except Exception as exc:
             print(f"\n[ERROR] {mode}: {exc}")
             raise

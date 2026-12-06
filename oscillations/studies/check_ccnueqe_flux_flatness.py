@@ -5,8 +5,9 @@ import argparse
 import math
 
 
-def check_hist(filename, histname="EN4_CCNuEQE",
-               bandname="Flux", universes=(0, 1, 2, 3, 4)):
+def check_hist(
+    filename, histname="EN4_CCNuEQE", bandname="Flux", universes=(0, 1, 2, 3, 4)
+):
 
     f = ROOT.TFile.Open(filename)
     if not f or f.IsZombie():
@@ -15,16 +16,12 @@ def check_hist(filename, histname="EN4_CCNuEQE",
     h = f.Get(histname)
     if not h:
         raise RuntimeError(
-            "Could not find histogram '{}' in {}".format(
-                histname, filename
-            )
+            "Could not find histogram '{}' in {}".format(histname, filename)
         )
 
     if not h.HasVertErrorBand(bandname):
         raise RuntimeError(
-            "Histogram '{}' has no vertical error band '{}'".format(
-                histname, bandname
-            )
+            "Histogram '{}' has no vertical error band '{}'".format(histname, bandname)
         )
 
     band = h.GetVertErrorBand(bandname)
@@ -102,10 +99,7 @@ def check_hist(filename, histname="EN4_CCNuEQE",
 
             mean = sum(ratios) / len(ratios)
 
-            variance = sum(
-                (x - mean) ** 2
-                for x in ratios
-            ) / len(ratios)
+            variance = sum((x - mean) ** 2 for x in ratios) / len(ratios)
 
             std = math.sqrt(variance)
 
@@ -130,26 +124,19 @@ def check_hist(filename, histname="EN4_CCNuEQE",
 if __name__ == "__main__":
 
     parser = argparse.ArgumentParser(
-        description=(
-            "Check universe/CV flatness for a raw CCNuEQE histogram."
-        )
+        description=("Check universe/CV flatness for a raw CCNuEQE histogram.")
     )
 
-    parser.add_argument(
-        "file",
-        help="ROOT selection output file"
-    )
+    parser.add_argument("file", help="ROOT selection output file")
 
     parser.add_argument(
-        "--hist",
-        default="EN4_CCNuEQE",
-        help="Histogram name (default: EN4_CCNuEQE)"
+        "--hist", default="EN4_CCNuEQE", help="Histogram name (default: EN4_CCNuEQE)"
     )
 
     parser.add_argument(
         "--band",
         default="Flux",
-        help="Error-band name in selection output (default: Flux)"
+        help="Error-band name in selection output (default: Flux)",
     )
 
     parser.add_argument(
@@ -157,7 +144,7 @@ if __name__ == "__main__":
         nargs="+",
         type=int,
         default=[0, 1, 2, 3, 4],
-        help="Universe indices to inspect"
+        help="Universe indices to inspect",
     )
 
     args = parser.parse_args()

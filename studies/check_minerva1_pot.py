@@ -1,4 +1,3 @@
-
 #!/usr/bin/env python3
 
 import ROOT
@@ -71,11 +70,7 @@ def check_playlist(label, playlist):
     print("Playlist entries:", len(paths))
     print("Unique paths:", len(counts))
 
-    duplicates = {
-        path: count
-        for path, count in counts.items()
-        if count > 1
-    }
+    duplicates = {path: count for path, count in counts.items() if count > 1}
 
     if duplicates:
         print("\nDUPLICATED PATHS:")
@@ -145,14 +140,8 @@ if __name__ == "__main__":
     else:
         print("WARNING: Incomplete POT calculation due to failed files.")
 
-    print(
-        "Maria's p6 Data/MC POT:        "
-        f"{MARIA_P6['Data'] / MARIA_P6['MC']:.12f}"
-    )
+    print("Maria's p6 Data/MC POT:        " f"{MARIA_P6['Data'] / MARIA_P6['MC']:.12f}")
 
-    print(
-        "Our p8 Data/MC POT:            "
-        f"{P8['Data'] / P8['MC']:.12f}"
-    )
+    print("Our p8 Data/MC POT:            " f"{P8['Data'] / P8['MC']:.12f}")
 
     print("=============================================")

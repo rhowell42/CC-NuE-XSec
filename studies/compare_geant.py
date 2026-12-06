@@ -1,6 +1,7 @@
 #!/usr/bin/env python3
 
 import ROOT
+
 ROOT.gROOT.SetBatch(True)
 
 HIST = "EN4"
@@ -55,7 +56,8 @@ for i in range(1, h_on.GetNbinsX() + 1):
         "{:5.2f}-{:<5.2f} "
         "{:16.6f} {:16.6f} "
         "{:14.6f} {:+13.3f}%".format(
-            lo, hi,
+            lo,
+            hi,
             n_on,
             n_off,
             ratio,
@@ -77,9 +79,7 @@ for i in range(0, h_on.GetNbinsX() + 2):
     max_abs_diff = max(max_abs_diff, abs(diff))
 
     print(
-        "bin {:2d}: ON={:20.12f}  OFF={:20.12f}  diff={:+20.12e}".format(
-            i, a, b, diff
-        )
+        "bin {:2d}: ON={:20.12f}  OFF={:20.12f}  diff={:+20.12e}".format(i, a, b, diff)
     )
 
 print("\nMAX ABS DIFF =", max_abs_diff)

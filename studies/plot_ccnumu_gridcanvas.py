@@ -1,4 +1,3 @@
-
 #!/usr/bin/env python3
 """
 CCnumu reconstructed Data/MC ratio panels using MINERvA GridCanvas.
@@ -46,9 +45,7 @@ DATA_FILE = (
     "/exp/minerva/data/users/qvuong/nu_mu/kin_dist_datale1_Maria_LE1_p6_CV_MAD.root"
 )
 
-MC_FILE = (
-    "/exp/minerva/data/users/qvuong/nu_mu/kin_dist_mcle1_Maria_LE1_p6_CV_MAD.root"
-)
+MC_FILE = "/exp/minerva/data/users/qvuong/nu_mu/kin_dist_mcle1_Maria_LE1_p6_CV_MAD.root"
 
 
 # ============================================================
@@ -76,10 +73,10 @@ HIST_CONFIGS = {
 }
 
 
-
 # ============================================================
 # STYLE
 # ============================================================
+
 
 def set_style():
     s = ROOT.gStyle
@@ -113,6 +110,7 @@ def set_style():
 # ROOT HELPERS
 # ============================================================
 
+
 def open_root(path):
     f = ROOT.TFile.Open(path)
 
@@ -144,8 +142,7 @@ def get_cv(f, histname, newname):
 
     if not obj or not obj.InheritsFrom("TH2"):
         raise RuntimeError(
-            f"Missing TH2 histogram '{histname}' "
-            f"in file {f.GetName()}"
+            f"Missing TH2 histogram '{histname}' " f"in file {f.GetName()}"
         )
 
     if hasattr(obj, "GetCVHistoWithStatError"):
@@ -160,10 +157,7 @@ def get_cv(f, histname, newname):
 
 
 def get_edges(axis):
-    return [
-        axis.GetBinLowEdge(i)
-        for i in range(1, axis.GetNbins() + 2)
-    ]
+    return [axis.GetBinLowEdge(i) for i in range(1, axis.GetNbins() + 2)]
 
 
 def validate_binning(data, mc, config):
@@ -190,15 +184,12 @@ def validate_binning(data, mc, config):
         mc_edges = get_edges(mc_axis)
 
         if len(data_edges) != len(mc_edges):
-            raise RuntimeError(
-                f"Data/MC {axis_name} bin counts differ"
-            )
+            raise RuntimeError(f"Data/MC {axis_name} bin counts differ")
 
         for d, m in zip(data_edges, mc_edges):
             if not math.isclose(d, m, rel_tol=1e-8, abs_tol=1e-8):
                 raise RuntimeError(
-                    f"Data/MC {axis_name} bin edges differ: "
-                    f"{d} versus {m}"
+                    f"Data/MC {axis_name} bin edges differ: " f"{d} versus {m}"
                 )
 
 
@@ -229,6 +220,7 @@ def projection_x(h2, slice_bin, name):
 # DATA/MC RATIO
 # ============================================================
 
+
 def make_ratio(data, mc, name, combined_stat=False):
     ratio = data.Clone(name)
     ratio.SetDirectory(0)
@@ -257,11 +249,13 @@ def make_ratio(data, mc, name, combined_stat=False):
         ratio.SetBinContent(i, value)
         ratio.SetBinError(i, error)
 
-        points.append((
-            ratio.GetXaxis().GetBinCenter(i),
-            value,
-            error,
-        ))
+        points.append(
+            (
+                ratio.GetXaxis().GetBinCenter(i),
+                value,
+                error,
+            )
+        )
 
     graph = ROOT.TGraphErrors(len(points))
     graph.SetName(name + "_graph")
@@ -316,6 +310,7 @@ def make_mc_ratio_band(mc, name):
 # ============================================================
 # GRIDCANVAS
 # ============================================================
+
 
 def make_grid(
     data2d,
@@ -406,17 +401,13 @@ def make_grid(
         col = (ibin - 1) % ncols
 
         # Bottommost occupied pad of each column
-        is_bottom = (ibin + ncols > n_slices)
+        is_bottom = ibin + ncols > n_slices
 
         # Leftmost column
-        is_left = (col == 0)
+        is_left = col == 0
 
-        ratio.GetXaxis().SetLabelSize(
-            0.022 if is_bottom else 0.0
-        )
-        ratio.GetYaxis().SetLabelSize(
-            0.022 if is_left else 0.0
-        )
+        ratio.GetXaxis().SetLabelSize(0.022 if is_bottom else 0.0)
+        ratio.GetYaxis().SetLabelSize(0.022 if is_left else 0.0)
 
         ratio.GetXaxis().SetTickLength(0.02)
         ratio.GetYaxis().SetTickLength(0.02)
@@ -458,9 +449,7 @@ def make_grid(
         low = slice_axis.GetBinLowEdge(ibin)
         high = slice_axis.GetBinUpEdge(ibin)
 
-        label_text = (
-            f"{low:.2f} < {slice_label} < {high:.2f}"
-        )
+        label_text = f"{low:.2f} < {slice_label} < {high:.2f}"
 
         pad.cd()
 
@@ -488,15 +477,17 @@ def make_grid(
 
         pad.RedrawAxis()
 
-        keep.extend([
-            h_data,
-            h_mc,
-            ratio,
-            graph,
-            band,
-            unity,
-            label,
-        ])
+        keep.extend(
+            [
+                h_data,
+                h_mc,
+                ratio,
+                graph,
+                band,
+                unity,
+                label,
+            ]
+        )
 
     # --------------------------------------------
     # Shared axes
@@ -523,6 +514,7 @@ def make_grid(
 # ============================================================
 # MAIN
 # ============================================================
+
 
 def main():
     parser = argparse.ArgumentParser()
@@ -570,9 +562,7 @@ def main():
     elif data_pot is not None and mc_pot is not None:
         scale = data_pot / mc_pot
     else:
-        raise RuntimeError(
-            "Unable to determine POT scaling. Use --scale."
-        )
+        raise RuntimeError("Unable to determine POT scaling. Use --scale.")
 
     if not math.isfinite(scale) or scale <= 0:
         raise RuntimeError("Invalid MC scaling factor")

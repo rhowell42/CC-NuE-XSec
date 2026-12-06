@@ -1,9 +1,9 @@
 """
-  Analysis cut values and the functions that represent them.
-  Tune them using studies/CutTuning.py
-  
-   author: J. Wolcott <jwolcott@fnal.gov>
-   date: December 2013
+Analysis cut values and the functions that represent them.
+Tune them using studies/CutTuning.py
+
+ author: J. Wolcott <jwolcott@fnal.gov>
+ date: December 2013
 
 """
 
@@ -57,8 +57,6 @@
 # choose the cuts you want from cut library
 
 
-
-
 # hack the fiducial vertex cut,
 HACK_R2 = False
 
@@ -74,28 +72,24 @@ NONMIP_CLUS_FRAC_CUT = 0.3
 TRANSVERSE_GAP_SCORE_CUT = 13
 FIRST_FIRE_FRACTION_CUT = 0.70
 
-#OLD
+# OLD
 FIDUCIAL_APOTHEM = 850
-FIDUCIAL_Z_RANGE = [5980,8422]
+FIDUCIAL_Z_RANGE = [5980, 8422]
 # FIDUCIAL_APOTHEM = 881.25
 # FIDUCIAL_Z_RANGE = [5840,8422]
 
 # # Kinematics cutoffs
-ELECTRON_ENERGY_CUT = 0.8 #GeV
-ELECTRON_ENERGY_CUT_SIDEBAND = 3.0 #GeV
-Q2_CUT = 0.04 #GeV^2
-visE_RANGE = [0.0,0.6]
-Ethetasquared_CUT = .0032
-Ethetasquared_SIDEBAND_LOW  = .004
-Ethetasquared_SIDEBAND_HIGH = .010
-
-
-
-
+ELECTRON_ENERGY_CUT = 0.8  # GeV
+ELECTRON_ENERGY_CUT_SIDEBAND = 3.0  # GeV
+Q2_CUT = 0.04  # GeV^2
+visE_RANGE = [0.0, 0.6]
+Ethetasquared_CUT = 0.0032
+Ethetasquared_SIDEBAND_LOW = 0.004
+Ethetasquared_SIDEBAND_HIGH = 0.010
 
 
 SAMPLE_CUTS = {
-    "Signal" : [ 
+    "Signal": [
         "NoCut",
         # "Vertex_Z",
         # "Vertex_Apothem",
@@ -107,20 +101,18 @@ SAMPLE_CUTS = {
         # "DeadTime",
         # "Afterpulsing",
         # "NonMIPClusFrac",
-        # "HasNoVertexMismatch", 
+        # "HasNoVertexMismatch",
         # "StartPointVertexMultiplicity",
         # "VertexTrackMultiplicity",
         # "LeptonEnergy",
         # "InverseEtheta",
         # "MeanFrontdEdX",
         # "Eavail",
-
         # Removed cuts
         # "TransverseGapScore",
         # "Q2",
-    ]
-    ,
-    "dEdX" : [
+    ],
+    "dEdX": [
         "NoCut",
         "HasNoBackExitingTracks",
         "HasTracks",
@@ -132,20 +124,18 @@ SAMPLE_CUTS = {
         "DeadTime",
         "Afterpulsing",
         "NonMIPClusFrac",
-        "HasNoVertexMismatch", 
+        "HasNoVertexMismatch",
         "StartPointVertexMultiplicity",
         "VertexTrackMultiplicity",
         "LeptonEnergy",
         "InverseEtheta",
         "InverseMeanFrontdEdX",
         "Eavail",
-
         # Removed cuts
         # "TransverseGapScore",
         # "Q2",
-    ]
-    ,
-    "Eavail" : [ 
+    ],
+    "Eavail": [
         "NoCut",
         "HasNoBackExitingTracks",
         "HasTracks",
@@ -157,20 +147,18 @@ SAMPLE_CUTS = {
         "DeadTime",
         "Afterpulsing",
         "NonMIPClusFrac",
-        "HasNoVertexMismatch", 
+        "HasNoVertexMismatch",
         "StartPointVertexMultiplicity",
         "VertexTrackMultiplicity",
         "LeptonEnergy",
         "InverseEtheta",
         "MeanFrontdEdX",
         "EavailSideband",
-
         # Removed cuts
         # "TransverseGapScore",
         # "Q2",
-    ]
-    ,
-    "Etheta" : [ 
+    ],
+    "Etheta": [
         "NoCut",
         "Vertex_Z",
         "Vertex_Apothem",
@@ -182,18 +170,17 @@ SAMPLE_CUTS = {
         "DeadTime",
         "Afterpulsing",
         "NonMIPClusFrac",
-        "HasNoVertexMismatch", 
+        "HasNoVertexMismatch",
         "StartPointVertexMultiplicity",
         "VertexTrackMultiplicity",
         "LeptonEnergy",
         "EthetaSideband",
         "MeanFrontdEdX",
         "Eavail",
-
         # Removed cuts
         # "TransverseGapScore",
         # "Q2",
-    ]
+    ],
 }
 
 KINEMATICS_CUTS = [

@@ -9,8 +9,8 @@ from array import array
 # Constants
 # -----------------------------
 
-GF = 1.1663787e-5          # GeV^-2
-ME = 0.00051099895        # electron mass [GeV]
+GF = 1.1663787e-5  # GeV^-2
+ME = 0.00051099895  # electron mass [GeV]
 GEV2_TO_CM2 = 0.389379e-27
 SIN2THETAW_DEFAULT = 0.23129
 
@@ -84,9 +84,7 @@ def dsigma_dTe(Enu, Te, flavor, sin2thetaW):
     y = Te / Enu
 
     bracket = (
-        gL * gL
-        + gR * gR * (1.0 - y) * (1.0 - y)
-        - gL * gR * ME * Te / (Enu * Enu)
+        gL * gL + gR * gR * (1.0 - y) * (1.0 - y) - gL * gR * ME * Te / (Enu * Enu)
     )
 
     prefactor = 2.0 * GF * GF * ME / math.pi
@@ -205,9 +203,13 @@ def main():
     )
 
     parser.add_argument("--nue", default=None, help="ROOT file containing nue flux.")
-    parser.add_argument("--nuebar", default=None, help="ROOT file containing nuebar flux.")
+    parser.add_argument(
+        "--nuebar", default=None, help="ROOT file containing nuebar flux."
+    )
     parser.add_argument("--numu", default=None, help="ROOT file containing numu flux.")
-    parser.add_argument("--numubar", default=None, help="ROOT file containing numubar flux.")
+    parser.add_argument(
+        "--numubar", default=None, help="ROOT file containing numubar flux."
+    )
 
     parser.add_argument(
         "--hist-name",

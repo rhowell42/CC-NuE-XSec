@@ -7,6 +7,7 @@ import argparse
 import numpy as np
 
 import matplotlib
+
 matplotlib.use("Agg")
 import matplotlib.pyplot as plt
 
@@ -166,6 +167,7 @@ def plot_summary(rows, key, ylabel, outpath, title):
     plt.savefig(outpath, dpi=200)
     plt.close()
 
+
 def plot_vs_residual(rows, ykey, ylabel, outpath, title):
     """
     L-curve-like profile-N summary.
@@ -222,6 +224,7 @@ def plot_vs_residual(rows, ykey, ylabel, outpath, title):
     plt.tight_layout()
     plt.savefig(outpath, dpi=200)
     plt.close()
+
 
 def main():
     parser = argparse.ArgumentParser()

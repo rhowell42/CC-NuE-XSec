@@ -7,6 +7,7 @@ import argparse
 from collections import defaultdict
 
 import matplotlib
+
 matplotlib.use("Agg")
 import matplotlib.pyplot as plt
 
@@ -54,10 +55,7 @@ def read_toy_rows(path, toy_index):
             if not all(key in row for key in required):
                 continue
 
-            if not all(
-                finite(row[key])
-                for key in required
-            ):
+            if not all(finite(row[key]) for key in required):
                 continue
 
             row["toy_index"] = row_toy
@@ -76,9 +74,7 @@ def group_by_nprof(rows):
         grouped[int(row["nprof"])].append(row)
 
     for nprof in grouped:
-        grouped[nprof].sort(
-            key=lambda row: row["lambda"]
-        )
+        grouped[nprof].sort(key=lambda row: row["lambda"])
 
     return grouped
 
@@ -101,13 +97,7 @@ def lambda_is_labeled(lam):
         100.0,
     ]
 
-    return any(
-        abs(
-            math.log10(lam)
-            - math.log10(target)
-        ) < 1e-8
-        for target in targets
-    )
+    return any(abs(math.log10(lam) - math.log10(target)) < 1e-8 for target in targets)
 
 
 def plot_all_nprof_lcurves(
@@ -123,20 +113,11 @@ def plot_all_nprof_lcurves(
     for nprof in sorted(grouped):
         rows = grouped[nprof]
 
-        residual = [
-            float(row["resid_null"])
-            for row in rows
-        ]
+        residual = [float(row["resid_null"]) for row in rows]
 
-        penalty = [
-            float(row["penalty_null"])
-            for row in rows
-        ]
+        penalty = [float(row["penalty_null"]) for row in rows]
 
-        lambdas = [
-            float(row["lambda"])
-            for row in rows
-        ]
+        lambdas = [float(row["lambda"]) for row in rows]
 
         plt.plot(
             residual,
@@ -150,9 +131,7 @@ def plot_all_nprof_lcurves(
         # Mark lambda=1 distinctly for every Nprof.
         lambda1_index = min(
             range(len(lambdas)),
-            key=lambda index: abs(
-                math.log10(lambdas[index])
-            ),
+            key=lambda index: abs(math.log10(lambdas[index])),
         )
 
         plt.scatter(
@@ -166,9 +145,7 @@ def plot_all_nprof_lcurves(
     plt.ylabel(r"Flux penalty $\lambda a^T a$")
     plt.title(
         "Null pseudo-data L-curves, toy {}\n"
-        r"crosses indicate $\lambda=1$".format(
-            toy_index
-        )
+        r"crosses indicate $\lambda=1$".format(toy_index)
     )
     plt.grid(True, alpha=0.30)
     plt.legend(
@@ -196,20 +173,11 @@ def plot_one_lcurve_per_nprof(
     for nprof in sorted(grouped):
         rows = grouped[nprof]
 
-        residual = [
-            float(row["resid_null"])
-            for row in rows
-        ]
+        residual = [float(row["resid_null"]) for row in rows]
 
-        penalty = [
-            float(row["penalty_null"])
-            for row in rows
-        ]
+        penalty = [float(row["penalty_null"]) for row in rows]
 
-        lambdas = [
-            float(row["lambda"])
-            for row in rows
-        ]
+        lambdas = [float(row["lambda"]) for row in rows]
 
         plt.figure(figsize=(7.5, 6))
 
@@ -236,9 +204,7 @@ def plot_one_lcurve_per_nprof(
 
         lambda1_index = min(
             range(len(lambdas)),
-            key=lambda index: abs(
-                math.log10(lambdas[index])
-            ),
+            key=lambda index: abs(math.log10(lambdas[index])),
         )
 
         plt.scatter(
@@ -250,9 +216,7 @@ def plot_one_lcurve_per_nprof(
         )
 
         plt.xlabel(r"Residual $\chi^2$")
-        plt.ylabel(
-            r"Flux penalty $\lambda a^T a$"
-        )
+        plt.ylabel(r"Flux penalty $\lambda a^T a$")
         plt.title(
             "Null pseudo-data L-curve\n"
             "toy {}, Nprof={}".format(
@@ -315,15 +279,9 @@ def plot_metrics_vs_lambda(
         for nprof in sorted(grouped):
             rows = grouped[nprof]
 
-            lambdas = [
-                float(row["lambda"])
-                for row in rows
-            ]
+            lambdas = [float(row["lambda"]) for row in rows]
 
-            values = [
-                float(row[metric])
-                for row in rows
-            ]
+            values = [float(row[metric]) for row in rows]
 
             plt.plot(
                 lambdas,
@@ -342,11 +300,7 @@ def plot_metrics_vs_lambda(
         )
         plt.xlabel(r"$\lambda$")
         plt.ylabel(ylabel)
-        plt.title(
-            "Null pseudo-data toy {}".format(
-                toy_index
-            )
-        )
+        plt.title("Null pseudo-data toy {}".format(toy_index))
         plt.grid(True, alpha=0.30)
         plt.legend(
             fontsize=8,
@@ -392,33 +346,21 @@ def write_lambda1_summary(
     for nprof in sorted(grouped):
         row = min(
             grouped[nprof],
-            key=lambda candidate: abs(
-                math.log10(
-                    candidate["lambda"]
-                )
-            ),
+            key=lambda candidate: abs(math.log10(candidate["lambda"])),
         )
 
-        output_rows.append({
-            "toy_index": int(toy_index),
-            "nprof": int(nprof),
-            "lambda": float(row["lambda"]),
-            "chi2_null": float(
-                row["chi2_null"]
-            ),
-            "resid_null": float(
-                row["resid_null"]
-            ),
-            "penalty_null": float(
-                row["penalty_null"]
-            ),
-            "norm_a_null": float(
-                row["norm_a_null"]
-            ),
-            "max_abs_a_null": float(
-                row["max_abs_a_null"]
-            ),
-        })
+        output_rows.append(
+            {
+                "toy_index": int(toy_index),
+                "nprof": int(nprof),
+                "lambda": float(row["lambda"]),
+                "chi2_null": float(row["chi2_null"]),
+                "resid_null": float(row["resid_null"]),
+                "penalty_null": float(row["penalty_null"]),
+                "norm_a_null": float(row["norm_a_null"]),
+                "max_abs_a_null": float(row["max_abs_a_null"]),
+            }
+        )
 
     with open(outpath, "w") as output_file:
         writer = csv.DictWriter(
@@ -435,8 +377,7 @@ def write_lambda1_summary(
 def main():
     parser = argparse.ArgumentParser(
         description=(
-            "Plot the L-curves for one pseudo-data "
-            "toy across all Nprof values."
+            "Plot the L-curves for one pseudo-data " "toy across all Nprof values."
         )
     )
 
@@ -462,11 +403,7 @@ def main():
     args = parser.parse_args()
 
     if not os.path.exists(args.input):
-        raise RuntimeError(
-            "Missing input CSV: {}".format(
-                args.input
-            )
-        )
+        raise RuntimeError("Missing input CSV: {}".format(args.input))
 
     os.makedirs(
         args.outdir,
@@ -499,10 +436,7 @@ def main():
     )
     print(
         "lambda counts=",
-        {
-            nprof: len(grouped[nprof])
-            for nprof in sorted(grouped)
-        },
+        {nprof: len(grouped[nprof]) for nprof in sorted(grouped)},
     )
     print("outdir       =", args.outdir)
     print("")
@@ -512,9 +446,7 @@ def main():
         args.toy,
         os.path.join(
             args.outdir,
-            "toy{}_lcurves_compare_nprof.png".format(
-                args.toy
-            ),
+            "toy{}_lcurves_compare_nprof.png".format(args.toy),
         ),
     )
 
@@ -535,9 +467,7 @@ def main():
         args.toy,
         os.path.join(
             args.outdir,
-            "toy{}_lambda1_nprof_summary.csv".format(
-                args.toy
-            ),
+            "toy{}_lambda1_nprof_summary.csv".format(args.toy),
         ),
     )
 

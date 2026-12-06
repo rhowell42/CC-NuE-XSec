@@ -35,10 +35,7 @@ TESTS = {
 def open_file(mode, tag):
     directory, playlist, sample = SAMPLES[mode]
 
-    path = (
-        f"{directory}/kin_dist_mc{playlist}_"
-        f"Validation_{sample}_{tag}_MAD.root"
-    )
+    path = f"{directory}/kin_dist_mc{playlist}_" f"Validation_{sample}_{tag}_MAD.root"
 
     f = ROOT.TFile.Open(path)
 
@@ -52,9 +49,7 @@ def get_hist(f, name):
     obj = f.Get(name)
 
     if not obj:
-        raise RuntimeError(
-            f"Missing histogram {name} in {f.GetName()}"
-        )
+        raise RuntimeError(f"Missing histogram {name} in {f.GetName()}")
 
     if hasattr(obj, "GetCVHistoWithStatError"):
         h = obj.GetCVHistoWithStatError()
@@ -131,17 +126,11 @@ def audit(mode, test, tag, map_name):
 
         print("\nPopulation in bin containing unity:")
         print(f"  Weighted yield: {unity_yield:.3f}")
-        print(
-            f"  Fraction of map: "
-            f"{100 * unity_yield / total_map_yield:.3f}%"
-        )
+        print(f"  Fraction of map: " f"{100 * unity_yield / total_map_yield:.3f}%")
 
         naive_unity_bias = unity_yield * (unity_center - 1.0)
 
-        print(
-            f"  Potential bin-center contribution: "
-            f"{naive_unity_bias:.3f}"
-        )
+        print(f"  Potential bin-center contribution: " f"{naive_unity_bias:.3f}")
 
         regions = [
             ("Full visible spectrum", None, None),
@@ -187,18 +176,14 @@ def audit(mode, test, tag, map_name):
                     else:
                         snapped_weight = weight
 
-                    snapped_delta += content * (
-                        snapped_weight - 1.0
-                    )
+                    snapped_delta += content * (snapped_weight - 1.0)
 
             observed_delta = observed - baseline
 
             naive_residual = observed_delta - naive_delta
             snapped_residual = observed_delta - snapped_delta
 
-            correction = (
-                unity_region_yield * (unity_center - 1.0)
-            )
+            correction = unity_region_yield * (unity_center - 1.0)
 
             print("\n" + "-" * 75)
             print(region_name)
@@ -238,9 +223,9 @@ def audit(mode, test, tag, map_name):
                 )
 
             print(
-                "Map coverage: "
-                f"{100 * map_region_yield / baseline:.5f}%"
-                if baseline else "Map coverage: N/A"
+                "Map coverage: " f"{100 * map_region_yield / baseline:.5f}%"
+                if baseline
+                else "Map coverage: N/A"
             )
 
     finally:

@@ -6,6 +6,7 @@ import PlotUtils
 
 ROOT.TH1.AddDirectory(False)
 
+
 def sync_mnv_band_cvs_in_file(path):
     f = ROOT.TFile.Open(path, "UPDATE")
     if not f or f.IsZombie():
@@ -54,6 +55,7 @@ def sync_mnv_band_cvs_in_file(path):
     f.Close()
     print("[DONE] Synced {} MnvH* objects in {}".format(n_synced, path))
     print("[DONE] Skipped {} objects".format(n_skipped))
+
 
 if __name__ == "__main__":
     if len(sys.argv) != 2:

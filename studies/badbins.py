@@ -12,9 +12,9 @@ for key in f.GetListOfKeys():
         continue
 
     bad_bins = [
-        b for b in range(h.GetNcells())
-        if not math.isfinite(h.GetBinContent(b))
-        or not math.isfinite(h.GetBinError(b))
+        b
+        for b in range(h.GetNcells())
+        if not math.isfinite(h.GetBinContent(b)) or not math.isfinite(h.GetBinError(b))
     ]
 
     if bad_bins:

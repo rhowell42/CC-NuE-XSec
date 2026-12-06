@@ -7,6 +7,7 @@ import argparse
 from collections import defaultdict
 
 import matplotlib
+
 matplotlib.use("Agg")
 import matplotlib.pyplot as plt
 
@@ -14,13 +15,9 @@ import matplotlib.pyplot as plt
 DEFAULT_LABELS = {
     "direct": r"$\nu+e$ + CC$\nu_e$ + CC$\nu_\mu$, all profiled",
     "excludeRatio": (
-        r"$\nu+e$ + CC ratios + CC$\nu_\mu$, "
-        r"ratios excluded from profiling"
+        r"$\nu+e$ + CC ratios + CC$\nu_\mu$, " r"ratios excluded from profiling"
     ),
-    "includeRatio": (
-        r"$\nu+e$ + CC ratios + CC$\nu_\mu$, "
-        r"all profiled"
-    ),
+    "includeRatio": (r"$\nu+e$ + CC ratios + CC$\nu_\mu$, " r"all profiled"),
     "onlyRatio": r"Profile only CC ratios",
 }
 
@@ -39,11 +36,7 @@ def parse_case_spec(spec):
         case_key=/path/to/file.csv
     """
     if "=" not in spec:
-        raise ValueError(
-            "Case must be supplied as key=path, got: {}".format(
-                spec
-            )
-        )
+        raise ValueError("Case must be supplied as key=path, got: {}".format(spec))
 
     key, path = spec.split("=", 1)
 
@@ -51,14 +44,10 @@ def parse_case_spec(spec):
     path = path.strip()
 
     if key == "":
-        raise ValueError(
-            "Empty case key in: {}".format(spec)
-        )
+        raise ValueError("Empty case key in: {}".format(spec))
 
     if path == "":
-        raise ValueError(
-            "Empty path in: {}".format(spec)
-        )
+        raise ValueError("Empty path in: {}".format(spec))
 
     return key, path
 
@@ -80,9 +69,7 @@ def read_case_rows(
 
         for raw_row in reader:
             try:
-                row_toy = int(
-                    float(raw_row["toy_index"])
-                )
+                row_toy = int(float(raw_row["toy_index"]))
             except Exception:
                 continue
 
@@ -90,25 +77,15 @@ def read_case_rows(
                 continue
 
             try:
-                nprof = int(
-                    float(raw_row["nprof"])
-                )
+                nprof = int(float(raw_row["nprof"]))
 
-                lam = float(
-                    raw_row["lambda"]
-                )
+                lam = float(raw_row["lambda"])
 
-                residual = float(
-                    raw_row["resid_null"]
-                )
+                residual = float(raw_row["resid_null"])
 
-                penalty = float(
-                    raw_row["penalty_null"]
-                )
+                penalty = float(raw_row["penalty_null"])
 
-                chi2 = float(
-                    raw_row["chi2_null"]
-                )
+                chi2 = float(raw_row["chi2_null"])
 
             except Exception:
                 continue
@@ -124,19 +101,19 @@ def read_case_rows(
             ):
                 continue
 
-            grouped[nprof].append({
-                "toy_index": row_toy,
-                "nprof": nprof,
-                "lambda": lam,
-                "resid_null": residual,
-                "penalty_null": penalty,
-                "chi2_null": chi2,
-            })
+            grouped[nprof].append(
+                {
+                    "toy_index": row_toy,
+                    "nprof": nprof,
+                    "lambda": lam,
+                    "resid_null": residual,
+                    "penalty_null": penalty,
+                    "chi2_null": chi2,
+                }
+            )
 
     for nprof in grouped:
-        grouped[nprof].sort(
-            key=lambda row: row["lambda"]
-        )
+        grouped[nprof].sort(key=lambda row: row["lambda"])
 
     return grouped
 
@@ -159,13 +136,7 @@ def lambda_is_labeled(lam):
         100.0,
     ]
 
-    return any(
-        abs(
-            math.log10(lam)
-            - math.log10(target)
-        ) < 1e-8
-        for target in targets
-    )
+    return any(abs(math.log10(lam) - math.log10(target)) < 1e-8 for target in targets)
 
 
 def validate_lambda_grid(
@@ -181,10 +152,7 @@ def validate_lambda_grid(
         if nprof not in case["grouped"]:
             continue
 
-        grids[key] = tuple(
-            row["lambda"]
-            for row in case["grouped"][nprof]
-        )
+        grids[key] = tuple(row["lambda"] for row in case["grouped"][nprof])
 
     if len(grids) <= 1:
         return
@@ -232,27 +200,18 @@ def plot_cases_for_nprof(
 
         rows = grouped[nprof]
 
-        residual = [
-            row["resid_null"]
-            for row in rows
-        ]
+        residual = [row["resid_null"] for row in rows]
 
-        penalty = [
-            row["penalty_null"]
-            for row in rows
-        ]
+        penalty = [row["penalty_null"] for row in rows]
 
-        lambdas = [
-            row["lambda"]
-            for row in rows
-        ]
+        lambdas = [row["lambda"] for row in rows]
 
         if len(rows) < 2:
             continue
 
         plotted_any = True
 
-        line, = plt.plot(
+        (line,) = plt.plot(
             residual,
             penalty,
             marker="o",
@@ -265,11 +224,7 @@ def plot_cases_for_nprof(
 
         lambda1_index = min(
             range(len(lambdas)),
-            key=lambda index: abs(
-                math.log10(
-                    lambdas[index]
-                )
-            ),
+            key=lambda index: abs(math.log10(lambdas[index])),
         )
 
         plt.scatter(
@@ -301,9 +256,7 @@ def plot_cases_for_nprof(
         return
 
     plt.xlabel(r"Residual $\chi^2$")
-    plt.ylabel(
-        r"Flux penalty $\lambda a^T a$"
-    )
+    plt.ylabel(r"Flux penalty $\lambda a^T a$")
     plt.title(
         "Null pseudo-data L-curve comparison\n"
         "toy {}, Nprof={}; crosses indicate "
@@ -358,27 +311,19 @@ def plot_lambda1_points_by_nprof(
 
             row = min(
                 rows,
-                key=lambda candidate: abs(
-                    math.log10(
-                        candidate["lambda"]
-                    )
-                ),
+                key=lambda candidate: abs(math.log10(candidate["lambda"])),
             )
 
             nprof_values.append(nprof)
-            residual_values.append(
-                row["resid_null"]
-            )
-            penalty_values.append(
-                row["penalty_null"]
-            )
+            residual_values.append(row["resid_null"])
+            penalty_values.append(row["penalty_null"])
 
         if len(nprof_values) == 0:
             continue
 
         plotted_any = True
 
-        line, = plt.plot(
+        (line,) = plt.plot(
             residual_values,
             penalty_values,
             marker="o",
@@ -406,12 +351,8 @@ def plot_lambda1_points_by_nprof(
         plt.close()
         return
 
-    plt.xlabel(
-        r"Residual $\chi^2$ at $\lambda=1$"
-    )
-    plt.ylabel(
-        r"Flux penalty at $\lambda=1$"
-    )
+    plt.xlabel(r"Residual $\chi^2$ at $\lambda=1$")
+    plt.ylabel(r"Flux penalty at $\lambda=1$")
     plt.title(
         "Null pseudo-data toy {}\n".format(toy_index)
         + r"$\lambda=1$ location versus $N_{\rm prof}$"
@@ -422,9 +363,7 @@ def plot_lambda1_points_by_nprof(
 
     outpath = os.path.join(
         outdir,
-        "toy{}_lambda1_compare_cases_vs_nprof.png".format(
-            toy_index
-        ),
+        "toy{}_lambda1_compare_cases_vs_nprof.png".format(toy_index),
     )
 
     plt.savefig(
@@ -522,11 +461,7 @@ def main():
         )
 
     all_nprof = sorted(
-        set(
-            nprof
-            for case in datasets.values()
-            for nprof in case["grouped"].keys()
-        )
+        set(nprof for case in datasets.values() for nprof in case["grouped"].keys())
     )
 
     print("")

@@ -9,8 +9,8 @@ from array import array
 # Constants
 # -----------------------------
 
-GF = 1.1663787e-5          # Fermi constant [GeV^-2]
-ME = 0.00051099895        # electron mass [GeV]
+GF = 1.1663787e-5  # Fermi constant [GeV^-2]
+ME = 0.00051099895  # electron mass [GeV]
 ALPHA_EM = 1.0 / 137.035999084
 GEV2_TO_CM2 = 0.389379e-27
 
@@ -58,11 +58,7 @@ def dilog(x):
         return math.pi * math.pi / 6.0
 
     if x > 0.5:
-        return (
-            math.pi * math.pi / 6.0
-            - math.log(x) * math.log1p(-x)
-            - dilog(1.0 - x)
-        )
+        return math.pi * math.pi / 6.0 - math.log(x) * math.log1p(-x) - dilog(1.0 - x)
 
     total = 0.0
     term = x
@@ -127,9 +123,7 @@ def x1_radiative(Enu, y):
     li2_y = dilog(y)
 
     return (
-        (1.0 / 12.0)
-        * (6.0 * y + 12.0 * log_1my - 6.0 * log_y - 5.0)
-        * log_scale
+        (1.0 / 12.0) * (6.0 * y + 12.0 * log_1my - 6.0 * log_y - 5.0) * log_scale
         - 0.5 * li2_y
         + y * y / 24.0
         - 11.0 * y / 12.0
@@ -154,32 +148,26 @@ def x2_radiative(Enu, y):
     li2_y = dilog(y)
 
     term1 = (
-        -4.0 * y * y
-        + (-6.0 * y * y + 6.0 * y - 3.0) * log_y
-        + 11.0 * y
-        + 6.0 * omy2 * log_1my
-        - 7.0
-    ) * log_scale / (6.0 * omy2)
+        (
+            -4.0 * y * y
+            + (-6.0 * y * y + 6.0 * y - 3.0) * log_y
+            + 11.0 * y
+            + 6.0 * omy2 * log_1my
+            - 7.0
+        )
+        * log_scale
+        / (6.0 * omy2)
+    )
 
     term2 = (
-        (-y * y + y - 0.5)
-        * (li2_y + log_y * log_y - math.pi * math.pi / 6.0)
-        / omy2
+        (-y * y + y - 0.5) * (li2_y + log_y * log_y - math.pi * math.pi / 6.0) / omy2
     )
 
-    term3 = (
-        (4.0 * y * y + 2.0 * y - 3.0)
-        * log_y
-        / (4.0 * omy2)
-    )
+    term3 = (4.0 * y * y + 2.0 * y - 3.0) * log_y / (4.0 * omy2)
 
     term4 = -(31.0 - 49.0 * y) / (72.0 * one_minus_y)
 
-    term5 = (
-        (10.0 * y - 7.0)
-        * log_1my
-        / (6.0 * one_minus_y)
-    )
+    term5 = (10.0 * y - 7.0) * log_1my / (6.0 * one_minus_y)
 
     term6 = log_1my * (log_y - 0.5 * log_1my)
 
@@ -379,9 +367,13 @@ def main():
     )
 
     parser.add_argument("--nue", default=None, help="ROOT file containing nue flux.")
-    parser.add_argument("--nuebar", default=None, help="ROOT file containing nuebar flux.")
+    parser.add_argument(
+        "--nuebar", default=None, help="ROOT file containing nuebar flux."
+    )
     parser.add_argument("--numu", default=None, help="ROOT file containing numu flux.")
-    parser.add_argument("--numubar", default=None, help="ROOT file containing numubar flux.")
+    parser.add_argument(
+        "--numubar", default=None, help="ROOT file containing numubar flux."
+    )
 
     parser.add_argument(
         "--hist-name",
@@ -427,8 +419,7 @@ def main():
         choices=["cm2", "m2"],
         default="m2",
         help=(
-            "Area unit in the flux denominator. "
-            "Standard MINERvA flux is per m^2."
+            "Area unit in the flux denominator. " "Standard MINERvA flux is per m^2."
         ),
     )
 
@@ -462,10 +453,7 @@ def main():
 
         h_pred = make_output_hist_from_edges(
             f"h_nue_elastic_{flavor}",
-            (
-                f"Predicted #nu-e elastic from {flavor};"
-                "E_{l}^{true} [GeV];Events"
-            ),
+            (f"Predicted #nu-e elastic from {flavor};" "E_{l}^{true} [GeV];Events"),
             PAPER_LEPTON_ENERGY_EDGES,
         )
 

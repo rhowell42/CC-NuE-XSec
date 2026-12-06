@@ -4,14 +4,16 @@ import ROOT
 import PlotUtils
 import numpy as np
 from scipy import optimize, integrate
+
 np.set_printoptions(precision=5)
 np.set_printoptions(linewidth=1520)
 np.set_printoptions(threshold=sys.maxsize)
-ccnueroot = os.environ.get('CCNUEROOT')
+ccnueroot = os.environ.get("CCNUEROOT")
 import shutil
 import argparse
 import math
 from array import array
+
 
 def parse_surface_args():
     parser = argparse.ArgumentParser(add_help=False)
@@ -43,7 +45,9 @@ def make_safe_tag(x):
     return x.replace(",", "-").replace("/", "-")
 
 
-def build_analysis_tag(hist_config_tag, profileFlux, exclude, profile_only, profile_n_universes):
+def build_analysis_tag(
+    hist_config_tag, profileFlux, exclude, profile_only, profile_n_universes
+):
     profile_tag = "profiledFlux" if profileFlux else "noFluxProfile"
 
     if exclude in [None, "", "none"]:
@@ -80,6 +84,7 @@ from config.AnalysisConfig import AnalysisConfig
 ROOT.TH1.AddDirectory(False)
 ROOT.SetMemoryPolicy(ROOT.kMemoryStrict)
 
+
 def EvalOnePoint(
     histogram,
     deltam,
@@ -106,17 +111,13 @@ def EvalOnePoint(
     )
 
     chi2_null, penalty_null = statistic.Chi2DataMC(
-        marginalize=profileFlux,
-        useOsc=False,
-        usePseudo=usePseudo
+        marginalize=profileFlux, useOsc=False, usePseudo=usePseudo
     )
 
     histogram.OscillateHistogram(deltam, U_e4, U_mu4, U_tau4)
 
     chi2_test, penalty_test = statistic.Chi2DataMC(
-        marginalize=profileFlux,
-        useOsc=True,
-        usePseudo=usePseudo
+        marginalize=profileFlux, useOsc=True, usePseudo=usePseudo
     )
 
     print("\n===== Single-point oscillation test =====")
@@ -143,6 +144,7 @@ def EvalOnePoint(
         "dchi2_null_minus_test": chi2_null - chi2_test,
     }
 
+
 def MakeSurface(
     histogram,
     outdir,
@@ -157,17 +159,17 @@ def MakeSurface(
     profile_only=None,
     profile_n_universes=None,
 ):
-    U_mu4s = 0.41*np.logspace(-5,0,100)
+    U_mu4s = 0.41 * np.logspace(-5, 0, 100)
     U_mu4s[0] = 0
-    U_e4s = 0.15*np.logspace(-4,0,100)
+    U_e4s = 0.15 * np.logspace(-4, 0, 100)
     U_e4s[0] = 0
 
-    arrShape = (np.shape(U_mu4s)[0],np.shape(U_e4s)[0])
+    arrShape = (np.shape(U_mu4s)[0], np.shape(U_e4s)[0])
 
-    asimov_surface    = np.zeros(arrShape,dtype='f')
-    data_surface      = np.zeros(arrShape,dtype='f')
-    data_penalties    = np.zeros(arrShape,dtype='f')
-    asimov_penalties  = np.zeros(arrShape,dtype='f')
+    asimov_surface = np.zeros(arrShape, dtype="f")
+    data_surface = np.zeros(arrShape, dtype="f")
+    data_penalties = np.zeros(arrShape, dtype="f")
+    asimov_penalties = np.zeros(arrShape, dtype="f")
     count = 0
 
     # statistic = Statistics(histogram, exclude=exclude, lam=lam)
@@ -184,19 +186,16 @@ def MakeSurface(
         count += 1
         for j in range(U_e4s.shape[0]):
             U_mu4 = U_mu4s[i]
-            U_e4  = U_e4s[j]
+            U_e4 = U_e4s[j]
 
             histogram.OscillateHistogram(deltam, U_e4, U_mu4, U_tau4)
 
             chi2_data, data_penalty = statistic.Chi2DataMC(
-                marginalize=profileFlux,
-                useOsc=True
+                marginalize=profileFlux, useOsc=True
             )
 
             chi2_asimov, asimov_penalty = statistic.Chi2DataMC(
-                marginalize=profileFlux,
-                useOsc=True,
-                usePseudo=True
+                marginalize=profileFlux, useOsc=True, usePseudo=True
             )
 
             if makePlot:
@@ -211,28 +210,22 @@ def MakeSurface(
                 plotter.SetProfileNUniverses(profile_n_universes)
 
                 plotter.PlotOscillationEffects(
-                    res, "asimov",
-                    useMarg=False,
-                    plotSamples=False,
-                    usePseudo=True
+                    res, "asimov", useMarg=False, plotSamples=False, usePseudo=True
                 )
                 plotter.PlotOscillationEffects(
-                    res, "asimov_marg",
-                    useMarg=True,
-                    plotSamples=False,
-                    usePseudo=True
+                    res, "asimov_marg", useMarg=True, plotSamples=False, usePseudo=True
                 )
 
-            data_surface[i,j] = chi2_data
-            data_penalties[i,j] = data_penalty
-            asimov_surface[i,j] = chi2_asimov
-            asimov_penalties[i,j] = asimov_penalty
+            data_surface[i, j] = chi2_data
+            data_penalties[i, j] = data_penalty
+            asimov_surface[i, j] = chi2_asimov
+            asimov_penalties[i, j] = asimov_penalty
 
         logging.info(
             "{:.2f}% done with chi2s. Current data, asimov chi2s = {:.4f}, {:.4f}".format(
-                100*count/(U_mu4s.shape[0]),
-                data_surface[i,-1],
-                asimov_surface[i,-1]
+                100 * count / (U_mu4s.shape[0]),
+                data_surface[i, -1],
+                asimov_surface[i, -1],
             )
         )
 
@@ -254,6 +247,7 @@ def MakeSurface(
         "{}/chi2_penalty_pseudodata_{}_m_{}.npy".format(outdir, tag, deltam),
         asimov_penalties,
     )
+
 
 if __name__ == "__main__":
     hist_config_tag = surface_args.hist_config_tag

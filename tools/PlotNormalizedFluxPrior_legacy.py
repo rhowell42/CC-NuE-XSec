@@ -5,6 +5,7 @@ are supplied by the fitter. This module only evaluates that same prior to
 retrieve the fitted shifts; it does not optimize or choose flux modes.
 ROOT and the existing PlotHistogram helpers are imported only when drawing.
 """
+
 from pathlib import Path
 import numpy as np
 
@@ -25,9 +26,20 @@ def fit_plot_values(prior, data, null_pred, best_pred):
     }
 
 
-def PlotNormalizedFluxPrior(histogram, prior, data, null_pred, best_pred, params,
-                     hist_config, output_dir, plot_tag, ntuple_tag, flux_source,
-                     flux_scale):
+def PlotNormalizedFluxPrior(
+    histogram,
+    prior,
+    data,
+    null_pred,
+    best_pred,
+    params,
+    hist_config,
+    output_dir,
+    plot_tag,
+    ntuple_tag,
+    flux_source,
+    flux_scale,
+):
     """fitData-style stitched spectrum and ratio using this fit's corrections.
 
     Uses the same layout and physical-energy-axis helpers as fitData.
@@ -36,9 +48,11 @@ def PlotNormalizedFluxPrior(histogram, prior, data, null_pred, best_pred, params
     No input histogram is modified, and no fit is repeated here.
     """
     import ROOT
-    from tools.PlotHistogram import (GetStitchedSampleLayout,
-                                     DrawStitchedSampleLayout,
-                                     DrawStitchedEnergyAxes)
+    from tools.PlotHistogram import (
+        GetStitchedSampleLayout,
+        DrawStitchedSampleLayout,
+        DrawStitchedEnergyAxes,
+    )
 
     output_dir = Path(output_dir)
     output_dir.mkdir(parents=True, exist_ok=True)
@@ -51,7 +65,7 @@ def PlotNormalizedFluxPrior(histogram, prior, data, null_pred, best_pred, params
     data_hist.SetTitle("")
     data_hist.SetStats(False)
     data_hist.SetMarkerStyle(20)
-    data_hist.SetMarkerSize(.65)
+    data_hist.SetMarkerSize(0.65)
     data_hist.SetMarkerColor(ROOT.kBlack)
     data_hist.SetLineColor(ROOT.kBlack)
 
@@ -64,7 +78,7 @@ def PlotNormalizedFluxPrior(histogram, prior, data, null_pred, best_pred, params
         hist.SetStats(False)
         for i, content in enumerate(contents, 1):
             hist.SetBinContent(i, float(content))
-            hist.SetBinError(i, 0.)
+            hist.SetBinError(i, 0.0)
         hist.SetLineColor(color)
         hist.SetLineWidth(3)
         hist.SetFillStyle(0)
@@ -72,44 +86,53 @@ def PlotNormalizedFluxPrior(histogram, prior, data, null_pred, best_pred, params
         return hist
 
     raw = make_hist("normalized_prior_raw_null", values["null"], ROOT.kRed + 1)
-    prof_null = make_hist("normalized_prior_profiled_null", values["null_profiled"],
-                          ROOT.kGreen + 2)
-    prof_best = make_hist("normalized_prior_profiled_best", values["best_profiled"],
-                          ROOT.kBlue + 1)
-    canvas = ROOT.TCanvas("normalized_prior_fit", "Normalized flux-prior fit", 1500, 900)
-    top = ROOT.TPad("normalized_prior_top", "", 0., .31, 1., 1.)
-    bottom = ROOT.TPad("normalized_prior_bottom", "", 0., 0., 1., .31)
-    top.SetLeftMargin(.085)
-    top.SetRightMargin(.025)
-    top.SetTopMargin(.15)
-    top.SetBottomMargin(.025)
-    bottom.SetLeftMargin(.085)
-    bottom.SetRightMargin(.025)
-    bottom.SetTopMargin(.025)
-    bottom.SetBottomMargin(.34)
+    prof_null = make_hist(
+        "normalized_prior_profiled_null", values["null_profiled"], ROOT.kGreen + 2
+    )
+    prof_best = make_hist(
+        "normalized_prior_profiled_best", values["best_profiled"], ROOT.kBlue + 1
+    )
+    canvas = ROOT.TCanvas(
+        "normalized_prior_fit", "Normalized flux-prior fit", 1500, 900
+    )
+    top = ROOT.TPad("normalized_prior_top", "", 0.0, 0.31, 1.0, 1.0)
+    bottom = ROOT.TPad("normalized_prior_bottom", "", 0.0, 0.0, 1.0, 0.31)
+    top.SetLeftMargin(0.085)
+    top.SetRightMargin(0.025)
+    top.SetTopMargin(0.15)
+    top.SetBottomMargin(0.025)
+    bottom.SetLeftMargin(0.085)
+    bottom.SetRightMargin(0.025)
+    bottom.SetTopMargin(0.025)
+    bottom.SetBottomMargin(0.34)
     top.Draw()
     bottom.Draw()
     top.cd()
 
-    plotted = np.r_[data, values["null"], values["null_profiled"],
-                    values["best_profiled"]]
+    plotted = np.r_[
+        data, values["null"], values["null_profiled"], values["best_profiled"]
+    ]
     if not np.isfinite(plotted).all():
         raise ValueError("Cannot plot non-finite fitted spectra")
     # Keep genuine nonpositive contents visible instead of clipping the fit.
     log_y = bool(np.all(plotted > 0))
     top.SetLogy(log_y)
-    errors = np.array([data_hist.GetBinError(i) for i in range(1, len(data)+1)])
+    errors = np.array([data_hist.GetBinError(i) for i in range(1, len(data) + 1)])
     ymax = max(float(np.max(plotted)), float(np.max(data + errors)))
     ymin = min(float(np.min(plotted)), float(np.min(data - errors)))
     # Reserve space below the spectra for the two larger fit-result lines.
-    raw.SetMinimum(float(np.min(plotted)) * .08 if log_y else min(0., ymin) - .05*max(ymax-ymin, 1.))
-    raw.SetMaximum(ymax * (4. if log_y else 1.35))
+    raw.SetMinimum(
+        float(np.min(plotted)) * 0.08
+        if log_y
+        else min(0.0, ymin) - 0.05 * max(ymax - ymin, 1.0)
+    )
+    raw.SetMaximum(ymax * (4.0 if log_y else 1.35))
     raw.GetYaxis().SetTitle("Stitched-bin content")
-    raw.GetYaxis().SetTitleSize(.045)
+    raw.GetYaxis().SetTitleSize(0.045)
     raw.GetYaxis().SetTitleOffset(1.05)
-    raw.GetYaxis().SetLabelSize(.04)
-    raw.GetXaxis().SetLabelSize(0.)
-    raw.GetXaxis().SetTickLength(0.)
+    raw.GetYaxis().SetLabelSize(0.04)
+    raw.GetXaxis().SetLabelSize(0.0)
+    raw.GetXaxis().SetTickLength(0.0)
     raw.Draw("HIST")
     prof_null.Draw("HIST SAME")
     prof_best.Draw("HIST SAME")
@@ -121,56 +144,70 @@ def PlotNormalizedFluxPrior(histogram, prior, data, null_pred, best_pred, params
     xaxis = raw.GetXaxis()
     xmin, xmax = xaxis.GetXmin(), xaxis.GetXmax()
     for sample in layout:
-        xpos = top.GetLeftMargin() + ((sample["center"]-xmin)/(xmax-xmin)) * (
-            1.-top.GetLeftMargin()-top.GetRightMargin())
+        xpos = top.GetLeftMargin() + ((sample["center"] - xmin) / (xmax - xmin)) * (
+            1.0 - top.GetLeftMargin() - top.GetRightMargin()
+        )
         label = ROOT.TLatex()
         label.SetNDC(True)
         label.SetTextAlign(22)
         label.SetTextFont(62)
-        label.SetTextSize(.042)
-        objects.append(label.DrawLatex(xpos, .91, sample["label"]))
+        label.SetTextSize(0.042)
+        objects.append(label.DrawLatex(xpos, 0.91, sample["label"]))
         objects.append(label)
 
     null_q, null_res, null_pen, _ = values["null_result"]
     best_q, best_res, best_pen, _ = values["best_result"]
-    legend = ROOT.TLegend(.12, .51, .64, .84)
+    legend = ROOT.TLegend(0.12, 0.51, 0.64, 0.84)
     legend.SetBorderSize(0)
     legend.SetFillStyle(0)
-    legend.SetTextSize(.038)
+    legend.SetTextSize(0.038)
     legend.AddEntry(data_hist, "Data (statistical errors)", "lep")
     legend.AddEntry(raw, "Null before flux profiling", "l")
-    legend.AddEntry(prof_null,
-                    "Profiled null: #chi^{2} = %.2f + %.2f penalty" % (null_res, null_pen), "l")
-    legend.AddEntry(prof_best,
-                    "Profiled best fit: #chi^{2} = %.2f + %.2f penalty" % (best_res, best_pen), "l")
+    legend.AddEntry(
+        prof_null,
+        "Profiled null: #chi^{2} = %.2f + %.2f penalty" % (null_res, null_pen),
+        "l",
+    )
+    legend.AddEntry(
+        prof_best,
+        "Profiled best fit: #chi^{2} = %.2f + %.2f penalty" % (best_res, best_pen),
+        "l",
+    )
     legend.Draw()
     objects.append(legend)
     text = ROOT.TLatex()
     text.SetNDC(True)
-    text.SetTextSize(.031)
-    text.DrawLatex(.10, .965, "%s: normalized %s flux prior, K=%d, scale=%g" %
-                   (ntuple_tag, flux_source, prior.K, flux_scale))
-    text.SetTextSize(.038)
-    text.DrawLatex(.12, .105,
-                   "#Delta m^{2}=%.3f eV^{2}, |U_{e4}|^{2}=%.4f, |U_{#mu4}|^{2}=%.4f, |U_{#tau4}|^{2}=%.4f" %
-                   tuple(params[key] for key in ("m", "ue4", "umu4", "utau4")))
-    text.DrawLatex(.12, .045, "#Delta#chi^{2}_{null-best} = %.3f" % (null_q-best_q))
+    text.SetTextSize(0.031)
+    text.DrawLatex(
+        0.10,
+        0.965,
+        "%s: normalized %s flux prior, K=%d, scale=%g"
+        % (ntuple_tag, flux_source, prior.K, flux_scale),
+    )
+    text.SetTextSize(0.038)
+    text.DrawLatex(
+        0.12,
+        0.105,
+        "#Delta m^{2}=%.3f eV^{2}, |U_{e4}|^{2}=%.4f, |U_{#mu4}|^{2}=%.4f, |U_{#tau4}|^{2}=%.4f"
+        % tuple(params[key] for key in ("m", "ue4", "umu4", "utau4")),
+    )
+    text.DrawLatex(0.12, 0.045, "#Delta#chi^{2}_{null-best} = %.3f" % (null_q - best_q))
     objects.append(text)
 
     bottom.cd()
     axis = make_hist("normalized_prior_ratio_axis", np.ones(len(data)), ROOT.kRed + 1)
-    axis.SetMinimum(.5)
+    axis.SetMinimum(0.5)
     axis.SetMaximum(1.5)
     axis.GetYaxis().SetTitle("Ratio to raw null")
-    axis.GetYaxis().SetTitleSize(.085)
-    axis.GetYaxis().SetTitleOffset(.48)
-    axis.GetYaxis().SetLabelSize(.075)
+    axis.GetYaxis().SetTitleSize(0.085)
+    axis.GetYaxis().SetTitleOffset(0.48)
+    axis.GetYaxis().SetLabelSize(0.075)
     axis.GetYaxis().SetNdivisions(505)
-    axis.GetXaxis().SetLabelSize(0.)
-    axis.GetXaxis().SetTickLength(0.)
+    axis.GetXaxis().SetLabelSize(0.0)
+    axis.GetXaxis().SetTickLength(0.0)
     axis.Draw("HIST")
     objects.append(axis)
-    valid = np.flatnonzero(values["null"] != 0.)
+    valid = np.flatnonzero(values["null"] != 0.0)
     if len(valid) != len(data):
         print("Ratio plot omits bins with a zero raw-null prediction.")
 
@@ -180,12 +217,19 @@ def PlotNormalizedFluxPrior(histogram, prior, data, null_pred, best_pred, params
         graph.SetLineWidth(2)
         graph.SetMarkerColor(color)
         graph.SetMarkerStyle(20)
-        graph.SetMarkerSize(.55)
+        graph.SetMarkerSize(0.55)
         for j, i in enumerate(valid):
             denom = values["null"][i]
-            graph.SetPoint(j, template.GetXaxis().GetBinCenter(int(i)+1), float(contents[i]/denom))
-            graph.SetPointError(j, template.GetXaxis().GetBinWidth(int(i)+1)/2 if half_width else 0.,
-                                float(errors[i]/abs(denom)) if errors is not None else 0.)
+            graph.SetPoint(
+                j,
+                template.GetXaxis().GetBinCenter(int(i) + 1),
+                float(contents[i] / denom),
+            )
+            graph.SetPointError(
+                j,
+                template.GetXaxis().GetBinWidth(int(i) + 1) / 2 if half_width else 0.0,
+                float(errors[i] / abs(denom)) if errors is not None else 0.0,
+            )
         objects.append(graph)
         return graph
 
@@ -197,9 +241,11 @@ def PlotNormalizedFluxPrior(histogram, prior, data, null_pred, best_pred, params
     canvas.cd()
     canvas.Update()
     scale_tag = format(flux_scale, "g").replace(".", "p").replace("-", "m")
-    name = (f"{ntuple_tag}_stitched_{plot_tag}_normalizedFluxPrior_{flux_source}"
-            f"_K{prior.K}_s{scale_tag}_{params['m']:.3f}_{params['ue4']:.4f}"
-            f"_{params['umu4']:.4f}_{params['utau4']:.4f}.png")
+    name = (
+        f"{ntuple_tag}_stitched_{plot_tag}_normalizedFluxPrior_{flux_source}"
+        f"_K{prior.K}_s{scale_tag}_{params['m']:.3f}_{params['ue4']:.4f}"
+        f"_{params['umu4']:.4f}_{params['utau4']:.4f}.png"
+    )
     path = output_dir / name
     canvas.SaveAs(str(path))
     if not path.is_file() or path.stat().st_size == 0:
@@ -207,4 +253,3 @@ def PlotNormalizedFluxPrior(histogram, prior, data, null_pred, best_pred, params
     canvas.Close()
     print(f"Saved normalized-prior fit plot: {path}")
     return path
-

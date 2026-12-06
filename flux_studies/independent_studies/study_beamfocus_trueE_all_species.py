@@ -20,29 +20,179 @@ SPECIES_INDEX = {pdg: i for i, (_, pdg, _) in enumerate(SPECIES)}
 
 # This is LE flux binning
 LE_FLUX_BINNING = [
-    0.0, 0.5, 1.0, 1.5, 2.0, 2.5, 3.0, 3.5, 4.0, 4.5,
-    5.0, 5.5, 6.0, 6.5, 7.0, 7.5, 8.0, 8.5, 9.0, 9.5,
-    10.0, 11.0, 12.0, 13.0, 14.0, 15.0, 16.0, 17.0, 18.0, 19.0,
-    20.0, 30.0, 40.0, 50.0, 60.0, 70.0, 80.0, 90.0, 100.0,
+    0.0,
+    0.5,
+    1.0,
+    1.5,
+    2.0,
+    2.5,
+    3.0,
+    3.5,
+    4.0,
+    4.5,
+    5.0,
+    5.5,
+    6.0,
+    6.5,
+    7.0,
+    7.5,
+    8.0,
+    8.5,
+    9.0,
+    9.5,
+    10.0,
+    11.0,
+    12.0,
+    13.0,
+    14.0,
+    15.0,
+    16.0,
+    17.0,
+    18.0,
+    19.0,
+    20.0,
+    30.0,
+    40.0,
+    50.0,
+    60.0,
+    70.0,
+    80.0,
+    90.0,
+    100.0,
 ]
 
 # This is ME flux binning
 ME_FLUX_BINNING = [
-    0.0, 0.5, 1.0, 1.5, 1.6, 1.7, 1.8, 1.9, 2.0, 2.1, 
-    2.2, 2.3, 2.4, 2.5, 2.6, 2.7, 2.8, 2.9, 3.0, 3.1, 
-    3.2, 3.3, 3.4, 3.5, 3.6, 3.7, 3.8, 3.9, 4.0, 4.1, 
-    4.2, 4.3, 4.4, 4.5, 4.6, 4.7, 4.8, 4.9, 5.0, 5.1, 
-    5.2, 5.3, 5.4, 5.5, 5.6, 5.7, 5.8, 5.9, 6.0, 6.1, 
-    6.2, 6.3, 6.4, 6.5, 6.6, 6.7, 6.8, 6.9, 7.0, 7.1, 
-    7.2, 7.3, 7.4, 7.5, 7.6, 7.7, 7.8, 7.9, 8.0, 8.1, 
-    8.2, 8.3, 8.4, 8.5, 8.6, 8.7, 8.8, 8.9, 9.0, 9.1, 
-    9.2, 9.3, 9.4, 9.5, 9.6, 9.7, 9.8, 9.9, 10.0, 10.5, 
-    11.0, 11.5, 12.0, 12.5, 13.0, 13.5, 14.0, 14.5, 15.0, 15.5, 
-    16.0, 16.5, 17.0, 17.5, 18.0, 18.5, 19.0, 19.5, 20.0, 21.0, 
-    22.0, 23.0, 24.0, 25.0, 26.0, 27.0, 28.0, 29.0, 30.0, 35.0, 
-    40.0, 45.0, 50.0, 55.0, 60.0, 70.0, 80.0, 90.0, 100.0 
+    0.0,
+    0.5,
+    1.0,
+    1.5,
+    1.6,
+    1.7,
+    1.8,
+    1.9,
+    2.0,
+    2.1,
+    2.2,
+    2.3,
+    2.4,
+    2.5,
+    2.6,
+    2.7,
+    2.8,
+    2.9,
+    3.0,
+    3.1,
+    3.2,
+    3.3,
+    3.4,
+    3.5,
+    3.6,
+    3.7,
+    3.8,
+    3.9,
+    4.0,
+    4.1,
+    4.2,
+    4.3,
+    4.4,
+    4.5,
+    4.6,
+    4.7,
+    4.8,
+    4.9,
+    5.0,
+    5.1,
+    5.2,
+    5.3,
+    5.4,
+    5.5,
+    5.6,
+    5.7,
+    5.8,
+    5.9,
+    6.0,
+    6.1,
+    6.2,
+    6.3,
+    6.4,
+    6.5,
+    6.6,
+    6.7,
+    6.8,
+    6.9,
+    7.0,
+    7.1,
+    7.2,
+    7.3,
+    7.4,
+    7.5,
+    7.6,
+    7.7,
+    7.8,
+    7.9,
+    8.0,
+    8.1,
+    8.2,
+    8.3,
+    8.4,
+    8.5,
+    8.6,
+    8.7,
+    8.8,
+    8.9,
+    9.0,
+    9.1,
+    9.2,
+    9.3,
+    9.4,
+    9.5,
+    9.6,
+    9.7,
+    9.8,
+    9.9,
+    10.0,
+    10.5,
+    11.0,
+    11.5,
+    12.0,
+    12.5,
+    13.0,
+    13.5,
+    14.0,
+    14.5,
+    15.0,
+    15.5,
+    16.0,
+    16.5,
+    17.0,
+    17.5,
+    18.0,
+    18.5,
+    19.0,
+    19.5,
+    20.0,
+    21.0,
+    22.0,
+    23.0,
+    24.0,
+    25.0,
+    26.0,
+    27.0,
+    28.0,
+    29.0,
+    30.0,
+    35.0,
+    40.0,
+    45.0,
+    50.0,
+    55.0,
+    60.0,
+    70.0,
+    80.0,
+    90.0,
+    100.0,
 ]
-
 
 
 def add_filelist_to_chain(chain, filelist):
@@ -77,22 +227,13 @@ def passes_compute_flux_fv(vtx):
 
     sqrt3 = math.sqrt(3.0)
 
-    inside_hexagon = (
-        ay < 850.0 / sqrt3
-        or
-        ay < 850.0 * 2.0 / sqrt3 - ax / sqrt3
-    )
+    inside_hexagon = ay < 850.0 / sqrt3 or ay < 850.0 * 2.0 / sqrt3 - ax / sqrt3
 
     return inside_hexagon
 
 
 def make_hist(name, title, bin_edges):
-    h = ROOT.TH1D(
-        name,
-        title,
-        len(bin_edges) - 1,
-        array.array("d", bin_edges)
-    )
+    h = ROOT.TH1D(name, title, len(bin_edges) - 1, array.array("d", bin_edges))
     h.SetDirectory(0)
     return h
 
@@ -131,21 +272,16 @@ def save_accumulator_checkpoint(
         if last_filelist.endswith(".txt"):
             last_filelist = last_filelist[:-4]
 
-        checkpoint_path = (
-            "{}_accumulators_{:02d}_{}.npz".format(
-                base,
-                checkpoint_index,
-                last_filelist,
-            )
+        checkpoint_path = "{}_accumulators_{:02d}_{}.npz".format(
+            base,
+            checkpoint_index,
+            last_filelist,
         )
 
     # Write atomically: don't leave a corrupted checkpoint if the write dies.
     tmp_path = checkpoint_path + ".tmp.npz"
 
-    np.savez(
-        tmp_path,
-        **payload
-    )
+    np.savez(tmp_path, **payload)
 
     os.replace(
         tmp_path,
@@ -170,46 +306,33 @@ def main():
         "--filelist",
         action="append",
         required=True,
-        help="ME tuple file list. Repeat to combine multiple playlists."
+        help="ME tuple file list. Repeat to combine multiple playlists.",
     )
 
     parser.add_argument(
-        "--tree",
-        default="Truth",
-        help="Input tree name. Default: Truth"
+        "--tree", default="Truth", help="Input tree name. Default: Truth"
     )
 
     parser.add_argument(
         "--n_universes",
         type=int,
         default=1000,
-        help="Number of BeamFocus universes. Default: 1000"
+        help="Number of BeamFocus universes. Default: 1000",
     )
 
     parser.add_argument(
         "--max_events",
         type=int,
         default=-1,
-        help=(
-            "Maximum total entries to process across all playlists. "
-            "Default: all"
-        )
+        help=("Maximum total entries to process across all playlists. " "Default: all"),
     )
 
-    parser.add_argument(
-        "--output",
-        required=True,
-        help="Output ROOT file"
-    )
+    parser.add_argument("--output", required=True, help="Output ROOT file")
+
+    parser.add_argument("--csv", help="Optional summary CSV output")
 
     parser.add_argument(
-        "--csv",
-        help="Optional summary CSV output"
-    )
-
-    parser.add_argument(
-        "--npz",
-        help="Optional NPZ output containing all binned universe weights"
+        "--npz", help="Optional NPZ output containing all binned universe weights"
     )
 
     args = parser.parse_args()
@@ -308,10 +431,7 @@ def main():
     ):
 
         # Respect --max_events as a GLOBAL limit across all playlists.
-        if (
-            args.max_events >= 0
-            and total_entries_processed >= args.max_events
-        ):
+        if args.max_events >= 0 and total_entries_processed >= args.max_events:
             print()
             print(
                 "Reached global --max_events limit of {} entries.".format(
@@ -471,10 +591,7 @@ def main():
         playlist_n_entries = playlist_entries_available
 
         if args.max_events >= 0:
-            remaining = (
-                args.max_events
-                - total_entries_processed
-            )
+            remaining = args.max_events - total_entries_processed
 
             playlist_n_entries = min(
                 playlist_n_entries,
@@ -557,24 +674,15 @@ def main():
                 )
 
                 for u in range(args.n_universes):
-                    beam_absolute = (
-                        beam_weights_int[u]
-                        * 1.0e-7
-                    )
+                    beam_absolute = beam_weights_int[u] * 1.0e-7
 
-                    beam_relative[u] = (
-                        beam_absolute
-                        / beam_cv_value
-                    )
+                    beam_relative[u] = beam_absolute / beam_cv_value
 
             # Fill the exact same selected event into both
             # ME and LE true-E binnings.
             for tag, edges in binnings.items():
 
-                if (
-                    enu_gev < edges[0]
-                    or enu_gev >= edges[-1]
-                ):
+                if enu_gev < edges[0] or enu_gev >= edges[-1]:
                     continue
 
                 ibin = int(
@@ -586,10 +694,7 @@ def main():
                     - 1
                 )
 
-                if (
-                    ibin < 0
-                    or ibin >= len(edges) - 1
-                ):
+                if ibin < 0 or ibin >= len(edges) - 1:
                     continue
 
                 a = accum[tag]
@@ -616,8 +721,7 @@ def main():
                     ibin,
                     :,
                 ] += (
-                    cv
-                    * beam_relative
+                    cv * beam_relative
                 )
 
         # --------------------------------------------------------
@@ -662,15 +766,10 @@ def main():
 
         # This is a true completed playlist only if we processed
         # every available entry in it.
-        playlist_completed_fully = (
-            playlist_n_entries
-            == playlist_entries_available
-        )
+        playlist_completed_fully = playlist_n_entries == playlist_entries_available
 
         if playlist_completed_fully:
-            completed_filelists.append(
-                filelist
-            )
+            completed_filelists.append(filelist)
 
         # --------------------------------------------------------
         # Cumulative checkpoint after this playlist
@@ -681,14 +780,10 @@ def main():
             # If --max_events stopped us in the middle of a playlist,
             # still save the accumulated work, but identify that this
             # checkpoint includes a partial final playlist.
-            checkpoint_filelists = list(
-                completed_filelists
-            )
+            checkpoint_filelists = list(completed_filelists)
 
             if not playlist_completed_fully:
-                checkpoint_filelists.append(
-                    filelist + " [PARTIAL]"
-                )
+                checkpoint_filelists.append(filelist + " [PARTIAL]")
 
             save_accumulator_checkpoint(
                 accum=accum,
@@ -740,18 +835,11 @@ def main():
         #
         # Save one canonical cumulative file in addition to the
         # numbered per-playlist checkpoints.
-        final_filelists = list(
-            completed_filelists
-        )
+        final_filelists = list(completed_filelists)
 
         # This should only matter for a --max_events test.
-        if (
-            len(final_filelists) == 0
-            and len(args.filelist) > 0
-        ):
-            final_filelists = [
-                args.filelist[0] + " [PARTIAL]"
-            ]
+        if len(final_filelists) == 0 and len(args.filelist) > 0:
+            final_filelists = [args.filelist[0] + " [PARTIAL]"]
 
         save_accumulator_checkpoint(
             accum=accum,
@@ -771,9 +859,7 @@ def main():
         a = accum[tag]
         n_bins = len(edges) - 1
 
-        weights = np.full(
-            (4, n_bins, args.n_universes), np.nan, dtype=np.float64
-        )
+        weights = np.full((4, n_bins, args.n_universes), np.nan, dtype=np.float64)
 
         # Keep both uncertainty definitions:
         #   sigma_cv       : RMS displacement from nominal CV (=1)
@@ -789,8 +875,7 @@ def main():
                     continue
 
                 weights[ispecies, ibin, :] = (
-                    a["universe_sums"][ispecies, ibin, :]
-                    / a["cv_sums"][ispecies, ibin]
+                    a["universe_sums"][ispecies, ibin, :] / a["cv_sums"][ispecies, ibin]
                 )
 
                 w = weights[ispecies, ibin, :]
@@ -835,11 +920,7 @@ def main():
                 num = weights[inum, ibin, :]
                 den = weights[iden, ibin, :]
 
-                valid = (
-                    np.isfinite(num)
-                    & np.isfinite(den)
-                    & (np.abs(den) > 1.0e-12)
-                )
+                valid = np.isfinite(num) & np.isfinite(den) & (np.abs(den) > 1.0e-12)
                 if not np.any(valid):
                     continue
 
@@ -853,10 +934,7 @@ def main():
                 sden_cv = np.sqrt(np.mean(dden * dden))
 
                 if snum_cv > 0.0 and sden_cv > 0.0:
-                    rho_cv[ibin] = (
-                        np.mean(dnum * dden)
-                        / (snum_cv * sden_cv)
-                    )
+                    rho_cv[ibin] = np.mean(dnum * dden) / (snum_cv * sden_cv)
 
                 if len(num) > 1:
                     rho_centered[ibin] = np.corrcoef(
@@ -869,9 +947,7 @@ def main():
 
                 mean_ratio[ibin] = np.mean(ratio)
                 mean_ratio_shift[ibin] = np.mean(delta_ratio)
-                sigma_ratio_cv[ibin] = np.sqrt(
-                    np.mean(delta_ratio * delta_ratio)
-                )
+                sigma_ratio_cv[ibin] = np.sqrt(np.mean(delta_ratio * delta_ratio))
 
                 if len(ratio) > 1:
                     sigma_ratio_centered[ibin] = np.std(
@@ -905,9 +981,7 @@ def main():
     fout = ROOT.TFile.Open(args.output, "RECREATE")
 
     if not fout or fout.IsZombie():
-        raise RuntimeError(
-            "Could not create output ROOT file: {}".format(args.output)
-        )
+        raise RuntimeError("Could not create output ROOT file: {}".format(args.output))
 
     for tag, edges in binnings.items():
         r = results[tag]
@@ -940,9 +1014,7 @@ def main():
                 rb = ibin + 1
 
                 if np.isfinite(r["sigma_cv"][ispecies, ibin]):
-                    h_sigma_cv.SetBinContent(
-                        rb, r["sigma_cv"][ispecies, ibin]
-                    )
+                    h_sigma_cv.SetBinContent(rb, r["sigma_cv"][ispecies, ibin])
 
                 if np.isfinite(r["sigma_centered"][ispecies, ibin]):
                     h_sigma_centered.SetBinContent(
@@ -950,13 +1022,9 @@ def main():
                     )
 
                 if np.isfinite(r["mean_shift"][ispecies, ibin]):
-                    h_mean_shift.SetBinContent(
-                        rb, r["mean_shift"][ispecies, ibin]
-                    )
+                    h_mean_shift.SetBinContent(rb, r["mean_shift"][ispecies, ibin])
 
-                h_events.SetBinContent(
-                    rb, r["event_counts"][ispecies, ibin]
-                )
+                h_events.SetBinContent(rb, r["event_counts"][ispecies, ibin])
 
             h_sigma_cv.Write()
             h_sigma_centered.Write()
@@ -1001,13 +1069,9 @@ def main():
                 if np.isfinite(pr["rho_cv"][ibin]):
                     h_rho_cv.SetBinContent(rb, pr["rho_cv"][ibin])
                 if np.isfinite(pr["rho_centered"][ibin]):
-                    h_rho_centered.SetBinContent(
-                        rb, pr["rho_centered"][ibin]
-                    )
+                    h_rho_centered.SetBinContent(rb, pr["rho_centered"][ibin])
                 if np.isfinite(pr["sigma_ratio_cv"][ibin]):
-                    h_sigma_ratio_cv.SetBinContent(
-                        rb, pr["sigma_ratio_cv"][ibin]
-                    )
+                    h_sigma_ratio_cv.SetBinContent(rb, pr["sigma_ratio_cv"][ibin])
                 if np.isfinite(pr["sigma_ratio_centered"][ibin]):
                     h_sigma_ratio_centered.SetBinContent(
                         rb, pr["sigma_ratio_centered"][ibin]
@@ -1015,9 +1079,7 @@ def main():
                 if np.isfinite(pr["mean_ratio"][ibin]):
                     h_mean_ratio.SetBinContent(rb, pr["mean_ratio"][ibin])
                 if np.isfinite(pr["mean_ratio_shift"][ibin]):
-                    h_mean_ratio_shift.SetBinContent(
-                        rb, pr["mean_ratio_shift"][ibin]
-                    )
+                    h_mean_ratio_shift.SetBinContent(rb, pr["mean_ratio_shift"][ibin])
 
             h_rho_cv.Write()
             h_rho_centered.Write()
@@ -1055,19 +1117,17 @@ def main():
 
             for pair_name, pr in r["pairs"].items():
                 payload["{}_rho_cv_{}".format(key, pair_name)] = pr["rho_cv"]
-                payload["{}_rho_centered_{}".format(key, pair_name)] = (
-                    pr["rho_centered"]
-                )
+                payload["{}_rho_centered_{}".format(key, pair_name)] = pr[
+                    "rho_centered"
+                ]
                 payload["{}_mean_{}".format(key, pair_name)] = pr["mean_ratio"]
-                payload["{}_mean_shift_{}".format(key, pair_name)] = (
-                    pr["mean_ratio_shift"]
-                )
-                payload["{}_sigma_cv_{}".format(key, pair_name)] = (
-                    pr["sigma_ratio_cv"]
-                )
-                payload["{}_sigma_centered_{}".format(key, pair_name)] = (
-                    pr["sigma_ratio_centered"]
-                )
+                payload["{}_mean_shift_{}".format(key, pair_name)] = pr[
+                    "mean_ratio_shift"
+                ]
+                payload["{}_sigma_cv_{}".format(key, pair_name)] = pr["sigma_ratio_cv"]
+                payload["{}_sigma_centered_{}".format(key, pair_name)] = pr[
+                    "sigma_ratio_centered"
+                ]
 
         np.savez(args.npz, **payload)
         print("Wrote NPZ output:", args.npz)
@@ -1089,78 +1149,72 @@ def main():
             with open(csv_path, "w") as csvfile:
                 writer = csv.writer(csvfile)
 
-                writer.writerow([
-                    "E_low", "E_high",
-                    "N_numu", "N_nue", "N_numubar", "N_nuebar",
-
-                    "mean_shift_numu", "mean_shift_nue",
-                    "mean_shift_numubar", "mean_shift_nuebar",
-
-                    "sigma_cv_numu", "sigma_cv_nue",
-                    "sigma_cv_numubar", "sigma_cv_nuebar",
-
-                    "sigma_centered_numu", "sigma_centered_nue",
-                    "sigma_centered_numubar", "sigma_centered_nuebar",
-
-                    "rho_cv_numu_nue",
-                    "rho_centered_numu_nue",
-                    "mean_shift_numu_over_nue",
-                    "sigma_cv_numu_over_nue",
-                    "sigma_centered_numu_over_nue",
-
-                    "rho_cv_numubar_nuebar",
-                    "rho_centered_numubar_nuebar",
-                    "mean_shift_numubar_over_nuebar",
-                    "sigma_cv_numubar_over_nuebar",
-                    "sigma_centered_numubar_over_nuebar",
-                ])
+                writer.writerow(
+                    [
+                        "E_low",
+                        "E_high",
+                        "N_numu",
+                        "N_nue",
+                        "N_numubar",
+                        "N_nuebar",
+                        "mean_shift_numu",
+                        "mean_shift_nue",
+                        "mean_shift_numubar",
+                        "mean_shift_nuebar",
+                        "sigma_cv_numu",
+                        "sigma_cv_nue",
+                        "sigma_cv_numubar",
+                        "sigma_cv_nuebar",
+                        "sigma_centered_numu",
+                        "sigma_centered_nue",
+                        "sigma_centered_numubar",
+                        "sigma_centered_nuebar",
+                        "rho_cv_numu_nue",
+                        "rho_centered_numu_nue",
+                        "mean_shift_numu_over_nue",
+                        "sigma_cv_numu_over_nue",
+                        "sigma_centered_numu_over_nue",
+                        "rho_cv_numubar_nuebar",
+                        "rho_centered_numubar_nuebar",
+                        "mean_shift_numubar_over_nuebar",
+                        "sigma_cv_numubar_over_nuebar",
+                        "sigma_centered_numubar_over_nuebar",
+                    ]
+                )
 
                 pnu = r["pairs"]["numu_over_nue"]
                 pbar = r["pairs"]["numubar_over_nuebar"]
 
                 for ibin in range(len(edges) - 1):
-                    writer.writerow([
-                        "{:.6f}".format(edges[ibin]),
-                        "{:.6f}".format(edges[ibin + 1]),
-
-                        *[
-                            int(r["event_counts"][sidx, ibin])
-                            for sidx in range(4)
-                        ],
-
-                        *[
-                            "{:.10e}".format(r["mean_shift"][sidx, ibin])
-                            for sidx in range(4)
-                        ],
-
-                        *[
-                            "{:.10e}".format(r["sigma_cv"][sidx, ibin])
-                            for sidx in range(4)
-                        ],
-
-                        *[
-                            "{:.10e}".format(
-                                r["sigma_centered"][sidx, ibin]
-                            )
-                            for sidx in range(4)
-                        ],
-
-                        "{:.10e}".format(pnu["rho_cv"][ibin]),
-                        "{:.10e}".format(pnu["rho_centered"][ibin]),
-                        "{:.10e}".format(pnu["mean_ratio_shift"][ibin]),
-                        "{:.10e}".format(pnu["sigma_ratio_cv"][ibin]),
-                        "{:.10e}".format(
-                            pnu["sigma_ratio_centered"][ibin]
-                        ),
-
-                        "{:.10e}".format(pbar["rho_cv"][ibin]),
-                        "{:.10e}".format(pbar["rho_centered"][ibin]),
-                        "{:.10e}".format(pbar["mean_ratio_shift"][ibin]),
-                        "{:.10e}".format(pbar["sigma_ratio_cv"][ibin]),
-                        "{:.10e}".format(
-                            pbar["sigma_ratio_centered"][ibin]
-                        ),
-                    ])
+                    writer.writerow(
+                        [
+                            "{:.6f}".format(edges[ibin]),
+                            "{:.6f}".format(edges[ibin + 1]),
+                            *[int(r["event_counts"][sidx, ibin]) for sidx in range(4)],
+                            *[
+                                "{:.10e}".format(r["mean_shift"][sidx, ibin])
+                                for sidx in range(4)
+                            ],
+                            *[
+                                "{:.10e}".format(r["sigma_cv"][sidx, ibin])
+                                for sidx in range(4)
+                            ],
+                            *[
+                                "{:.10e}".format(r["sigma_centered"][sidx, ibin])
+                                for sidx in range(4)
+                            ],
+                            "{:.10e}".format(pnu["rho_cv"][ibin]),
+                            "{:.10e}".format(pnu["rho_centered"][ibin]),
+                            "{:.10e}".format(pnu["mean_ratio_shift"][ibin]),
+                            "{:.10e}".format(pnu["sigma_ratio_cv"][ibin]),
+                            "{:.10e}".format(pnu["sigma_ratio_centered"][ibin]),
+                            "{:.10e}".format(pbar["rho_cv"][ibin]),
+                            "{:.10e}".format(pbar["rho_centered"][ibin]),
+                            "{:.10e}".format(pbar["mean_ratio_shift"][ibin]),
+                            "{:.10e}".format(pbar["sigma_ratio_cv"][ibin]),
+                            "{:.10e}".format(pbar["sigma_ratio_centered"][ibin]),
+                        ]
+                    )
 
             print("Wrote CSV output:", csv_path)
 
@@ -1180,16 +1234,20 @@ def main():
                 continue
 
             sig_cv = [
-                100.0 * r["sigma_cv"][sidx, ibin]
-                if np.isfinite(r["sigma_cv"][sidx, ibin])
-                else float("nan")
+                (
+                    100.0 * r["sigma_cv"][sidx, ibin]
+                    if np.isfinite(r["sigma_cv"][sidx, ibin])
+                    else float("nan")
+                )
                 for sidx in range(4)
             ]
 
             sig_centered = [
-                100.0 * r["sigma_centered"][sidx, ibin]
-                if np.isfinite(r["sigma_centered"][sidx, ibin])
-                else float("nan")
+                (
+                    100.0 * r["sigma_centered"][sidx, ibin]
+                    if np.isfinite(r["sigma_centered"][sidx, ibin])
+                    else float("nan")
+                )
                 for sidx in range(4)
             ]
 
@@ -1209,28 +1267,33 @@ def main():
                 "sigCV={:7.3f}% sigCtr={:7.3f}%".format(
                     edges[ibin],
                     edges[ibin + 1],
-                    *[
-                        int(r["event_counts"][sidx, ibin])
-                        for sidx in range(4)
-                    ],
+                    *[int(r["event_counts"][sidx, ibin]) for sidx in range(4)],
                     *sig_cv,
                     *sig_centered,
                     pnu["rho_cv"][ibin],
                     pnu["rho_centered"][ibin],
-                    100.0 * pnu["sigma_ratio_cv"][ibin]
-                    if np.isfinite(pnu["sigma_ratio_cv"][ibin])
-                    else float("nan"),
-                    100.0 * pnu["sigma_ratio_centered"][ibin]
-                    if np.isfinite(pnu["sigma_ratio_centered"][ibin])
-                    else float("nan"),
+                    (
+                        100.0 * pnu["sigma_ratio_cv"][ibin]
+                        if np.isfinite(pnu["sigma_ratio_cv"][ibin])
+                        else float("nan")
+                    ),
+                    (
+                        100.0 * pnu["sigma_ratio_centered"][ibin]
+                        if np.isfinite(pnu["sigma_ratio_centered"][ibin])
+                        else float("nan")
+                    ),
                     pbar["rho_cv"][ibin],
                     pbar["rho_centered"][ibin],
-                    100.0 * pbar["sigma_ratio_cv"][ibin]
-                    if np.isfinite(pbar["sigma_ratio_cv"][ibin])
-                    else float("nan"),
-                    100.0 * pbar["sigma_ratio_centered"][ibin]
-                    if np.isfinite(pbar["sigma_ratio_centered"][ibin])
-                    else float("nan"),
+                    (
+                        100.0 * pbar["sigma_ratio_cv"][ibin]
+                        if np.isfinite(pbar["sigma_ratio_cv"][ibin])
+                        else float("nan")
+                    ),
+                    (
+                        100.0 * pbar["sigma_ratio_centered"][ibin]
+                        if np.isfinite(pbar["sigma_ratio_centered"][ibin])
+                        else float("nan")
+                    ),
                 )
             )
 

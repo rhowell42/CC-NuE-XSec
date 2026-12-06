@@ -39,11 +39,11 @@ def sanitize_tag(x):
     x = str(x)
     return (
         x.replace(".", "p")
-         .replace("-", "m")
-         .replace("+", "p")
-         .replace("/", "_")
-         .replace(",", "_")
-         .replace(" ", "")
+        .replace("-", "m")
+        .replace("+", "p")
+        .replace("/", "_")
+        .replace(",", "_")
+        .replace(" ", "")
     )
 
 
@@ -73,7 +73,9 @@ def GetDefaultBestFitPoint(hist_config_tag, exclude):
 
     raise RuntimeError(
         "No default BF point known for hist_config_tag = {}. "
-        "Pass --bf-dm2 --bf-ue4 --bf-umu4 --bf-utau4 explicitly.".format(hist_config_tag)
+        "Pass --bf-dm2 --bf-ue4 --bf-umu4 --bf-utau4 explicitly.".format(
+            hist_config_tag
+        )
     )
 
 
@@ -114,38 +116,46 @@ def BuildBFAsimovPseudoData(histogram, bf_dm2, bf_ue4, bf_umu4, bf_utau4):
 
     print("nominal MC sum        =", nominal_sum)
     print("BF-Asimov pseudo sum  =", bf_pseudo.Integral())
-    print("BF/nominal sum ratio  =", bf_pseudo.Integral() / nominal_sum if nominal_sum != 0 else 0.0)
+    print(
+        "BF/nominal sum ratio  =",
+        bf_pseudo.Integral() / nominal_sum if nominal_sum != 0 else 0.0,
+    )
 
     # Sanity check: pseudo-data should equal the oscillated histogram
     # at the same BF hypothesis, so chi2 at BF should be ~0 up to profiling/numerics.
-    stat = Statistics(histogram, exclude=AnalysisConfig.exclude, lam=AnalysisConfig.lambdaValue)
+    stat = Statistics(
+        histogram, exclude=AnalysisConfig.exclude, lam=AnalysisConfig.lambdaValue
+    )
     chi2_bf, penalty_bf = stat.Chi2DataMC(
-        marginalize=AnalysisConfig.profileFlux,
-        useOsc=True,
-        usePseudo=True
+        marginalize=AnalysisConfig.profileFlux, useOsc=True, usePseudo=True
     )
 
     print("BF-Asimov self-check chi2 =", chi2_bf)
     print("BF-Asimov self-check penalty =", penalty_bf)
 
 
-def EvalOnePoint(histogram, deltam, U_e4, U_mu4, U_tau4=0.0,
-                 usePseudo=False, profileFlux=False, exclude="", lam=1):
+def EvalOnePoint(
+    histogram,
+    deltam,
+    U_e4,
+    U_mu4,
+    U_tau4=0.0,
+    usePseudo=False,
+    profileFlux=False,
+    exclude="",
+    lam=1,
+):
 
     statistic = Statistics(histogram, exclude=exclude, lam=lam)
 
     chi2_null, penalty_null = statistic.Chi2DataMC(
-        marginalize=profileFlux,
-        useOsc=False,
-        usePseudo=usePseudo
+        marginalize=profileFlux, useOsc=False, usePseudo=usePseudo
     )
 
     histogram.OscillateHistogram(deltam, U_e4, U_mu4, U_tau4)
 
     chi2_test, penalty_test = statistic.Chi2DataMC(
-        marginalize=profileFlux,
-        useOsc=True,
-        usePseudo=usePseudo
+        marginalize=profileFlux, useOsc=True, usePseudo=usePseudo
     )
 
     print("\n===== Single-point oscillation test =====")
@@ -171,8 +181,17 @@ def EvalOnePoint(histogram, deltam, U_e4, U_mu4, U_tau4=0.0,
     }
 
 
-def MakeSurface(histogram, outdir, deltam=1, U_tau4=0, makePlot=False,
-                exclude="", lam=1, profileFlux=True, tag="default"):
+def MakeSurface(
+    histogram,
+    outdir,
+    deltam=1,
+    U_tau4=0,
+    makePlot=False,
+    exclude="",
+    lam=1,
+    profileFlux=True,
+    tag="default",
+):
     U_mu4s = 0.41 * np.logspace(-5, 0, 100)
     U_mu4s[0] = 0
     U_e4s = 0.15 * np.logspace(-4, 0, 100)
@@ -180,10 +199,10 @@ def MakeSurface(histogram, outdir, deltam=1, U_tau4=0, makePlot=False,
 
     arrShape = (np.shape(U_mu4s)[0], np.shape(U_e4s)[0])
 
-    asimov_surface    = np.zeros(arrShape, dtype="f")
-    data_surface      = np.zeros(arrShape, dtype="f")
-    data_penalties    = np.zeros(arrShape, dtype="f")
-    asimov_penalties  = np.zeros(arrShape, dtype="f")
+    asimov_surface = np.zeros(arrShape, dtype="f")
+    data_surface = np.zeros(arrShape, dtype="f")
+    data_penalties = np.zeros(arrShape, dtype="f")
+    asimov_penalties = np.zeros(arrShape, dtype="f")
     count = 0
 
     statistic = Statistics(histogram, exclude=exclude, lam=lam)
@@ -192,24 +211,20 @@ def MakeSurface(histogram, outdir, deltam=1, U_tau4=0, makePlot=False,
         count += 1
         for j in range(U_e4s.shape[0]):
             U_mu4 = U_mu4s[i]
-            U_e4  = U_e4s[j]
+            U_e4 = U_e4s[j]
 
             histogram.OscillateHistogram(deltam, U_e4, U_mu4, U_tau4)
 
             # Real data surface:
             #   chi2_data(theta) = chi2(data, MC(theta))
             chi2_data, data_penalty = statistic.Chi2DataMC(
-                marginalize=profileFlux,
-                useOsc=True,
-                usePseudo=False
+                marginalize=profileFlux, useOsc=True, usePseudo=False
             )
 
             # BF-Asimov surface:
             #   chi2_asimov(theta) = chi2(MC(best-fit), MC(theta))
             chi2_asimov, asimov_penalty = statistic.Chi2DataMC(
-                marginalize=profileFlux,
-                useOsc=True,
-                usePseudo=True
+                marginalize=profileFlux, useOsc=True, usePseudo=True
             )
 
             data_surface[i, j] = chi2_data
@@ -221,16 +236,28 @@ def MakeSurface(histogram, outdir, deltam=1, U_tau4=0, makePlot=False,
             "{:.2f}% done with chi2s. Current data, BF-Asimov chi2s = {:.4f}, {:.4f}".format(
                 100 * count / (U_mu4s.shape[0]),
                 data_surface[i, -1],
-                asimov_surface[i, -1]
+                asimov_surface[i, -1],
             )
         )
 
     mode = "profiledFlux" if profileFlux else "noFluxProfile"
 
-    np.save("{}/chi2_surface_data_{}_{}_m_{}.npy".format(outdir, tag, mode, deltam), data_surface)
-    np.save("{}/chi2_surface_pseudodata_{}_{}_m_{}.npy".format(outdir, tag, mode, deltam), asimov_surface)
-    np.save("{}/chi2_penalty_data_{}_{}_m_{}.npy".format(outdir, tag, mode, deltam), data_penalties)
-    np.save("{}/chi2_penalty_pseudodata_{}_{}_m_{}.npy".format(outdir, tag, mode, deltam), asimov_penalties)
+    np.save(
+        "{}/chi2_surface_data_{}_{}_m_{}.npy".format(outdir, tag, mode, deltam),
+        data_surface,
+    )
+    np.save(
+        "{}/chi2_surface_pseudodata_{}_{}_m_{}.npy".format(outdir, tag, mode, deltam),
+        asimov_surface,
+    )
+    np.save(
+        "{}/chi2_penalty_data_{}_{}_m_{}.npy".format(outdir, tag, mode, deltam),
+        data_penalties,
+    )
+    np.save(
+        "{}/chi2_penalty_pseudodata_{}_{}_m_{}.npy".format(outdir, tag, mode, deltam),
+        asimov_penalties,
+    )
 
 
 if __name__ == "__main__":
@@ -248,8 +275,7 @@ if __name__ == "__main__":
     shutil.copyfile(hist_config, "HIST_CONFIG.json")
 
     bf_dm2, bf_ue4, bf_umu4, bf_utau4 = ResolveBestFitPoint(
-        hist_config_tag,
-        AnalysisConfig.exclude
+        hist_config_tag, AnalysisConfig.exclude
     )
 
     bf_tag = "BFAsimov_dm2_{}_ue4_{}_umu4_{}_utau4_{}".format(
@@ -282,13 +308,7 @@ if __name__ == "__main__":
     if len(cat_to_exclude) > 0:
         sample_histogram.RemoveSystematics(cat_to_exclude)
 
-    BuildBFAsimovPseudoData(
-        sample_histogram,
-        bf_dm2,
-        bf_ue4,
-        bf_umu4,
-        bf_utau4
-    )
+    BuildBFAsimovPseudoData(sample_histogram, bf_dm2, bf_ue4, bf_umu4, bf_utau4)
 
     if AnalysisConfig.single_point:
         if AnalysisConfig.single_dm2 is None:

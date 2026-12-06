@@ -22,11 +22,11 @@ def sanitize_tag(x):
     x = str(x)
     return (
         x.replace(".", "p")
-         .replace("-", "m")
-         .replace("+", "p")
-         .replace("/", "_")
-         .replace(",", "_")
-         .replace(" ", "")
+        .replace("-", "m")
+        .replace("+", "p")
+        .replace("/", "_")
+        .replace(",", "_")
+        .replace(" ", "")
     )
 
 
@@ -49,7 +49,9 @@ def get_default_bf(hist_config_tag):
 
     raise RuntimeError(
         "No default BF point known for hist_config_tag = {}. "
-        "Pass --bf-dm2 --bf-ue4 --bf-umu4 --bf-utau4 explicitly.".format(hist_config_tag)
+        "Pass --bf-dm2 --bf-ue4 --bf-umu4 --bf-utau4 explicitly.".format(
+            hist_config_tag
+        )
     )
 
 
@@ -60,7 +62,7 @@ def createTarball(outDir):
         cmd = "tar -czf %s -C %s %s" % (
             outDir,
             baseDir + "../",
-            "{} {}".format(MacroName, MAT)
+            "{} {}".format(MacroName, MAT),
         )
         print(cmd)
         os.system(cmd)
@@ -70,7 +72,9 @@ def createTarball(outDir):
 
 def unpackTarball(mywrapper):
     mywrapper.write("cd $CONDOR_DIR_INPUT\n")
-    mywrapper.write("source /cvmfs/larsoft.opensciencegrid.org/spack-packages/setup-env.sh\n")
+    mywrapper.write(
+        "source /cvmfs/larsoft.opensciencegrid.org/spack-packages/setup-env.sh\n"
+    )
     mywrapper.write("spack load root@6.28.12\n")
     mywrapper.write("spack load cmake\n")
     mywrapper.write("spack load gcc\n")
@@ -105,7 +109,7 @@ def submitJob(tupleName, tag):
 
     command = (
         "start_time=$(date +%%s)\n"
-        "echo \"START_TIME=$(date)\" >> $CONDOR_DIR_LOGS/%s-%s-${PROCESS}.log\n"
+        'echo "START_TIME=$(date)" >> $CONDOR_DIR_LOGS/%s-%s-${PROCESS}.log\n'
         "py3env/bin/python3 makeSurface_BFAsimov_quinn.py "
         "--grid "
         "--delta_m ${PROCESS} "
@@ -116,20 +120,25 @@ def submitJob(tupleName, tag):
         "status=$?\n"
         "end_time=$(date +%%s)\n"
         "runtime=$((end_time - start_time))\n"
-        "echo \"END_TIME=$(date)\" >> $CONDOR_DIR_LOGS/%s-%s-${PROCESS}.log\n"
-        "echo \"RUNTIME_SECONDS=${runtime}\" >> $CONDOR_DIR_LOGS/%s-%s-${PROCESS}.log\n"
+        'echo "END_TIME=$(date)" >> $CONDOR_DIR_LOGS/%s-%s-${PROCESS}.log\n'
+        'echo "RUNTIME_SECONDS=${runtime}" >> $CONDOR_DIR_LOGS/%s-%s-${PROCESS}.log\n'
         "exit $status\n"
     ) % (
-        tupleName, tag,
-        tupleName, tag,
-        tupleName, tag,
+        tupleName,
+        tag,
+        tupleName,
+        tag,
+        tupleName,
+        tag,
         argstring,
-        tupleName, tag,
-        tupleName, tag,
+        tupleName,
+        tag,
+        tupleName,
+        tag,
     )
 
     my_wrapper.write("echo 'Running command:'\n")
-    my_wrapper.write("echo \"%s\"\n" % command.replace('"', '\\"').strip())
+    my_wrapper.write('echo "%s"\n' % command.replace('"', '\\"').strip())
     my_wrapper.write(command)
     my_wrapper.close()
 
@@ -158,7 +167,7 @@ def submitJob(tupleName, tag):
         njobs,
         expected_lifetime,
         os.environ["PWD"],
-        wrapper_name
+        wrapper_name,
     )
 
     print(cmd)
@@ -175,7 +184,9 @@ if __name__ == "__main__":
     if hist_config_tag in [None, "", "none"]:
         hist_config_tag = "default"
 
-    default_bf_dm2, default_bf_ue4, default_bf_umu4, default_bf_utau4 = get_default_bf(hist_config_tag)
+    default_bf_dm2, default_bf_ue4, default_bf_umu4, default_bf_utau4 = get_default_bf(
+        hist_config_tag
+    )
 
     bf_dm2 = get_arg_value(anaargs_local, "--bf-dm2", default_bf_dm2)
     bf_ue4 = get_arg_value(anaargs_local, "--bf-ue4", default_bf_ue4)
@@ -201,7 +212,11 @@ if __name__ == "__main__":
         profile_tag = "defaultFluxMode"
 
     exclude = get_arg_value(anaargs_local, "--exclude", "none")
-    exclude_tag = "exclude{}".format(exclude) if exclude not in ["none", "", None] else "excludeNone"
+    exclude_tag = (
+        "exclude{}".format(exclude)
+        if exclude not in ["none", "", None]
+        else "excludeNone"
+    )
 
     bf_tag = "BFAsimov_dm2_{}_ue4_{}_umu4_{}_utau4_{}".format(
         sanitize_tag(bf_dm2),
@@ -224,26 +239,28 @@ if __name__ == "__main__":
         exclude_tag,
         bf_tag,
         dt.date.today(),
-        dt.datetime.today().strftime("%H%M%S")
+        dt.datetime.today().strftime("%H%M%S"),
     )
 
     outdir_hists = "/pnfs/minerva/scratch/users/%s/%s_texts" % (
         os.environ["USER"],
-        processingID
+        processingID,
     )
     os.system("mkdir -p %s" % outdir_hists)
 
     outdir_logs = "/pnfs/minerva/scratch/users/%s/%s_logs" % (
         os.environ["USER"],
-        processingID
+        processingID,
     )
     os.system("mkdir -p %s" % outdir_logs)
 
     os.system("mkdir -p grid_wrappers/%s" % processingID)
 
-    outdir_tarball = gridargs.tarball if gridargs.tarball else "/pnfs/minerva/resilient/tarballs/%s-%s.tar.gz" % (
-        os.environ["USER"],
-        processingID
+    outdir_tarball = (
+        gridargs.tarball
+        if gridargs.tarball
+        else "/pnfs/minerva/resilient/tarballs/%s-%s.tar.gz"
+        % (os.environ["USER"], processingID)
     )
 
     createTarball(outdir_tarball)

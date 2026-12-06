@@ -16,39 +16,60 @@ def whiten(cov, response, residual):
 def main():
     p = argparse.ArgumentParser(description=__doc__)
     p.add_argument("arrays", type=Path)
-    p.add_argument("--out", type=Path, help="Optional directory for curves and information CSVs")
+    p.add_argument(
+        "--out", type=Path, help="Optional directory for curves and information CSVs"
+    )
     args = p.parse_args()
     rows, curves = [], []
 
     def scan(label, W, y):
         U, s, _ = np.linalg.svd(W, full_matrices=False)
-        s2 = s*s
+        s2 = s * s
         z = U.T @ y
         total_at_one = None
         for lam in np.logspace(-4, 4, 161):
-            pull2 = np.sum((s*z/(s2+lam))**2)
-            left = y - U @ ((s2/(s2+lam))*z)
+            pull2 = np.sum((s * z / (s2 + lam)) ** 2)
+            left = y - U @ ((s2 / (s2 + lam)) * z)
             residual = left @ left
-            total = residual + lam*pull2
-            curves.append(dict(case=label, lam=lam, pull2=pull2,
-                               residual_chi2=residual, total=total))
+            total = residual + lam * pull2
+            curves.append(
+                dict(
+                    case=label,
+                    lam=lam,
+                    pull2=pull2,
+                    residual_chi2=residual,
+                    total=total,
+                )
+            )
             if lam == 1:
                 total_at_one = total
-        gain = s2/(1+s2)
-        rows.append(dict(case=label, bins=len(y), leading_eigenvalue=s2[0],
-                         strongest_variance_reduction=gain[0],
-                         modes_halved=int(np.sum(s2 >= 1)), effective_flux_directions=gain.sum(),
-                         leading_eigenvalues=" ".join(f"{v:.6g}" for v in s2[:6])))
+        gain = s2 / (1 + s2)
+        rows.append(
+            dict(
+                case=label,
+                bins=len(y),
+                leading_eigenvalue=s2[0],
+                strongest_variance_reduction=gain[0],
+                modes_halved=int(np.sum(s2 >= 1)),
+                effective_flux_directions=gain.sum(),
+                leading_eigenvalues=" ".join(f"{v:.6g}" for v in s2[:6]),
+            )
+        )
         return total_at_one
 
     with np.load(args.arrays) as archive:
+
         def get(case):
-            A, C, d, m = [archive[TAGS[case]+"__"+key]
-                          for key in ("A", "C_nonflux", "data", "mc")]
+            A, C, d, m = [
+                archive[TAGS[case] + "__" + key]
+                for key in ("A", "C_nonflux", "data", "mc")
+            ]
             if len(A) != 1000:
                 p.error("expected 1000 P8 universes")
-            _, s, Vt = np.linalg.svd(mean_center(A)/np.sqrt(len(A)), full_matrices=False)
-            return C, (s[:, None]*Vt).T, d-m
+            _, s, Vt = np.linalg.svd(
+                mean_center(A) / np.sqrt(len(A)), full_matrices=False
+            )
+            return C, (s[:, None] * Vt).T, d - m
 
         C, B, r = get("direct_all")
         scan("direct_all", *whiten(C, B, r))
@@ -85,16 +106,20 @@ def main():
     # This is an information diagnostic, not another scan of the original prior.
     scan("ratios_given_core", *whiten(Ccond, post_response, err))
     for row in rows:
-        print(f"{row['case']:19s}  leading={row['leading_eigenvalue']:.4g}"
-              f"  strongest reduction={row['strongest_variance_reduction']:.1%}"
-              f"  halved={row['modes_halved']}  effective={row['effective_flux_directions']:.3f}"
-              f"  top eigenvalues: {row['leading_eigenvalues']}")
-    print(f"Null conditional ratio score = {qcond:.4f} ({len(ratio)} bins); "
-          f"core {qcore:.4f} + conditional {qcond:.4f} = joint {qall:.4f}")
+        print(
+            f"{row['case']:19s}  leading={row['leading_eigenvalue']:.4g}"
+            f"  strongest reduction={row['strongest_variance_reduction']:.1%}"
+            f"  halved={row['modes_halved']}  effective={row['effective_flux_directions']:.3f}"
+            f"  top eigenvalues: {row['leading_eigenvalues']}"
+        )
+    print(
+        f"Null conditional ratio score = {qcond:.4f} ({len(ratio)} bins); "
+        f"core {qcore:.4f} + conditional {qcond:.4f} = joint {qall:.4f}"
+    )
     if args.out:
         args.out.mkdir(parents=True, exist_ok=True)
-        write_csv(args.out/"normalized_lcurves.csv", curves)
-        write_csv(args.out/"flux_information.csv", rows)
+        write_csv(args.out / "normalized_lcurves.csv", curves)
+        write_csv(args.out / "flux_information.csv", rows)
 
 
 if __name__ == "__main__":

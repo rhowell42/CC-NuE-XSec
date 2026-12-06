@@ -146,10 +146,7 @@ def get_delta(hist, band_name):
     nbins = hist.GetNbinsX()
 
     cv = np.array(
-        [
-            hist.GetBinContent(i)
-            for i in range(1, nbins + 1)
-        ],
+        [hist.GetBinContent(i) for i in range(1, nbins + 1)],
         dtype=float,
     )
 
@@ -165,9 +162,7 @@ def get_delta(hist, band_name):
 
     good = cv != 0.0
 
-    delta[:, good] = (
-        universes[:, good] - cv[good]
-    ) / cv[good]
+    delta[:, good] = (universes[:, good] - cv[good]) / cv[good]
 
     return cv, universes, delta
 
@@ -177,11 +172,7 @@ def build_signal_sum(holder, name):
 
     for category in SIGNAL_DEFINITION:
         if category not in holder.hists:
-            print(
-                "WARNING: category {} is missing".format(
-                    category
-                )
-            )
+            print("WARNING: category {} is missing".format(category))
             continue
 
         h = holder.hists[category]
@@ -246,21 +237,17 @@ def print_cv_composition(holder, signal_sum):
 
         ws_frac = ws / total if total != 0.0 else np.nan
 
-        line = (
-            "{:4d} {:9.3f} {:9.3f} {:12.6g}".format(
-                i,
-                signal_sum.GetXaxis().GetBinLowEdge(i),
-                signal_sum.GetXaxis().GetBinUpEdge(i),
-                total,
-            )
+        line = "{:4d} {:9.3f} {:9.3f} {:12.6g}".format(
+            i,
+            signal_sum.GetXaxis().GetBinLowEdge(i),
+            signal_sum.GetXaxis().GetBinUpEdge(i),
+            total,
         )
 
         for value in values:
             line += " {:14.6g}".format(value)
 
-        line += " {:11.5f}%".format(
-            100.0 * ws_frac
-        )
+        line += " {:11.5f}%".format(100.0 * ws_frac)
 
         print(line)
 
@@ -341,9 +328,7 @@ def print_selected_universes(
     header = "{:>5s}".format("u")
 
     for idx in bins_to_show:
-        header += " {:>14s}".format(
-            "delta_bin{}".format(idx + 1)
-        )
+        header += " {:>14s}".format("delta_bin{}".format(idx + 1))
 
     print(header)
     print("-" * len(header))
@@ -352,9 +337,7 @@ def print_selected_universes(
         line = "{:5d}".format(u)
 
         for idx in bins_to_show:
-            line += " {:+14.6e}".format(
-                delta[u, idx]
-            )
+            line += " {:+14.6e}".format(delta[u, idx])
 
         print(line)
 
@@ -383,23 +366,11 @@ def print_flatness_test(hist, band_name, label):
     print("ENERGY-FLATNESS TEST: {}".format(label))
     print("=" * 110)
 
-    print(
-        "mean std across bins = {:.8e}".format(
-            np.nanmean(per_universe_bin_spread)
-        )
-    )
+    print("mean std across bins = {:.8e}".format(np.nanmean(per_universe_bin_spread)))
 
-    print(
-        "median               = {:.8e}".format(
-            np.nanmedian(per_universe_bin_spread)
-        )
-    )
+    print("median               = {:.8e}".format(np.nanmedian(per_universe_bin_spread)))
 
-    print(
-        "max                  = {:.8e}".format(
-            np.nanmax(per_universe_bin_spread)
-        )
-    )
+    print("max                  = {:.8e}".format(np.nanmax(per_universe_bin_spread)))
 
     worst = np.nanargmax(per_universe_bin_spread)
 

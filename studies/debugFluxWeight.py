@@ -72,10 +72,10 @@
 # )
 
 
-
 import ROOT
 
 path = "/pnfs/minerva/persistent/users/qvuong/custom_plotutils/data/flux/LE13_nue.root"
+
 
 def inspect_file(path):
     f = ROOT.TFile.Open(path)
@@ -121,15 +121,18 @@ def inspect_file(path):
 
             print("\nE =", E)
             print("  CV =", cv)
-            print("  universe/CV min mean max = {:.8g} {:.8g} {:.8g}".format(
-                min(ratios),
-                sum(ratios) / len(ratios),
-                max(ratios),
-            ))
+            print(
+                "  universe/CV min mean max = {:.8g} {:.8g} {:.8g}".format(
+                    min(ratios),
+                    sum(ratios) / len(ratios),
+                    max(ratios),
+                )
+            )
             print("  first 10 universe/CV ratios:")
             for i, r in enumerate(ratios[:10]):
                 print("    {:3d}: {:.8g}".format(i, r))
 
     f.Close()
+
 
 inspect_file(path)

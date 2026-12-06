@@ -2,6 +2,7 @@
 
 import sys as _fsi_sys
 from pathlib import Path as _FSIPath
+
 _fsi_repo = _FSIPath(__file__).resolve().parents[2]
 if str(_fsi_repo) not in _fsi_sys.path:
     _fsi_sys.path.append(str(_fsi_repo))
@@ -16,19 +17,24 @@ from pathlib import Path
 def main():
     parser = argparse.ArgumentParser()
     parser.add_argument(
-        "--base", type=Path,
+        "--base",
+        type=Path,
         default=Path("/exp/minerva/data/users/qvuong"),
     )
     parser.add_argument("--out", type=Path, default=Path("ME_FSI_audit"))
     parser.add_argument(
-        "--hist", action="append",
+        "--hist",
+        action="append",
         help="Histogram name; repeat as needed. Default: discover histograms with DIS categories.",
     )
     parser.add_argument("--dis-category", default="CCNuMuDIS")
-    parser.add_argument("--list", action="store_true", help="List histogram keys and exit.")
+    parser.add_argument(
+        "--list", action="store_true", help="List histogram keys and exit."
+    )
     parser.add_argument("--no-plots", action="store_true")
     parser.add_argument(
-        "--pot-json", type=Path,
+        "--pot-json",
+        type=Path,
         help="Optional JSON mapping ROOT filenames to explicit POT overrides.",
     )
     args = parser.parse_args()
@@ -43,9 +49,16 @@ def main():
 
     tunes = ("v4p3p0", "v4p3p1")
     categories = (
-        "NCDiff", "NuEElastic", "NC", "CCNuMuWrongSign",
-        "CCNuMuQE", "CCNuMuDelta", "CCNuMuDIS",
-        "CCNuMu2p2h", "CCNuMu", "CC",
+        "NCDiff",
+        "NuEElastic",
+        "NC",
+        "CCNuMuWrongSign",
+        "CCNuMuQE",
+        "CCNuMuDelta",
+        "CCNuMuDIS",
+        "CCNuMu2p2h",
+        "CCNuMu",
+        "CC",
     )
     overrides = json.loads(args.pot_json.read_text()) if args.pot_json else {}
     args.out.mkdir(parents=True, exist_ok=True)
@@ -104,11 +117,8 @@ def main():
     def axes(hist):
         getters = (hist.GetXaxis, hist.GetYaxis, hist.GetZaxis)
         return [
-            [
-                float(axis.GetBinLowEdge(i))
-                for i in range(1, axis.GetNbins() + 2)
-            ]
-            for axis in (g() for g in getters[:hist.GetDimension()])
+            [float(axis.GetBinLowEdge(i)) for i in range(1, axis.GetNbins() + 2)]
+            for axis in (g() for g in getters[: hist.GetDimension()])
         ]
 
     def compare_hist(a, b):
@@ -139,8 +149,16 @@ def main():
         for kind in ("Vert", "Lat"):
             get_names = f"Get{kind}ErrorBandNames"
             get_band = f"Get{kind}ErrorBand"
-            na = set(map(str, getattr(a, get_names)())) if hasattr(a, get_names) else set()
-            nb = set(map(str, getattr(b, get_names)())) if hasattr(b, get_names) else set()
+            na = (
+                set(map(str, getattr(a, get_names)()))
+                if hasattr(a, get_names)
+                else set()
+            )
+            nb = (
+                set(map(str, getattr(b, get_names)()))
+                if hasattr(b, get_names)
+                else set()
+            )
             result[kind + "_band_names_equal"] = na == nb
             for name in sorted(na & nb):
                 ba, bb = getattr(a, get_band)(name), getattr(b, get_band)(name)
@@ -159,11 +177,7 @@ def main():
             result["nominal"]["equal"]
             and result["Vert_band_names_equal"]
             and result["Lat_band_names_equal"]
-            and all(
-                value["equal"]
-                for name, value in result.items()
-                if ":" in name
-            )
+            and all(value["equal"] for name, value in result.items() if ":" in name)
         )
         return result
 
@@ -235,18 +249,16 @@ def main():
     data_ok = True
 
     def values(hist):
-        return np.array([
-            hist.GetBinContent(i) for i in range(1, hist.GetNbinsX() + 1)
-        ])
+        return np.array([hist.GetBinContent(i) for i in range(1, hist.GetNbinsX() + 1)])
 
     def edges(hist):
-        return np.array([
-            hist.GetBinLowEdge(i) for i in range(1, hist.GetNbinsX() + 2)
-        ])
+        return np.array([hist.GetBinLowEdge(i) for i in range(1, hist.GetNbinsX() + 2)])
 
     def divide(a, b):
         return np.divide(
-            a, b, out=np.full_like(np.asarray(a, dtype=float), np.nan),
+            a,
+            b,
+            out=np.full_like(np.asarray(a, dtype=float), np.nan),
             where=np.asarray(b) != 0,
         )
 
@@ -265,7 +277,8 @@ def main():
         for name in sorted(set(d0) & set(d1)):
             check["histograms"][name] = audit_data(d0[name], d1[name])
         check["equal"] = (
-            check["same_histogram_keys"] and check["same_POT"]
+            check["same_histogram_keys"]
+            and check["same_POT"]
             and all(x["equal"] for x in check["histograms"].values())
         )
         data_ok &= check["equal"]
@@ -274,13 +287,16 @@ def main():
         print(f"  data POT: {p0:.12g}, {p1:.12g}")
 
         names = args.hist or sorted(
-            name for name in set(d0) & set(d1) & set(m0) & set(m1)
+            name
+            for name in set(d0) & set(d1) & set(m0) & set(m1)
             if d0[name].GetDimension() == 1
             and name + "_" + args.dis_category in m0
             and name + "_" + args.dis_category in m1
         )
         if not names:
-            raise RuntimeError(f"No DIS-split observables found for {beam}; run --list.")
+            raise RuntimeError(
+                f"No DIS-split observables found for {beam}; run --list."
+            )
 
         # Both MC tunes are compared at the same reference data exposure.
         scales = [p0 / exposure[k][0] for k in mkeys]
@@ -302,8 +318,7 @@ def main():
             data_values = values(data)
             component_values = {}
             available = [
-                c for c in categories
-                if name + "_" + c in m0 and name + "_" + c in m1
+                c for c in categories if name + "_" + c in m0 and name + "_" + c in m1
             ]
             for category in ("TOTAL",) + tuple(available):
                 key = name if category == "TOTAL" else name + "_" + category
@@ -318,7 +333,9 @@ def main():
                 total0, total1 = float(norm0.sum()), float(norm1.sum())
                 ratio = total1 / total0 if total0 else None
                 row = {
-                    "beam": beam, "histogram": name, "category": category,
+                    "beam": beam,
+                    "histogram": name,
+                    "category": category,
                     "raw_MC_430": float(raw0.sum()),
                     "raw_MC_431": float(raw1.sum()),
                     "normalized_MC_430": total0,
@@ -331,41 +348,57 @@ def main():
                     "overflow_431": hb.GetBinContent(hb.GetNbinsX() + 1) * scales[1],
                 }
                 report["yields"].append(row)
-                print(f"  {name:20s} {category:18s}: "
-                      f"{total0:.7g} -> {total1:.7g}; ratio={ratio}")
+                print(
+                    f"  {name:20s} {category:18s}: "
+                    f"{total0:.7g} -> {total1:.7g}; ratio={ratio}"
+                )
                 for i in range(len(norm0)):
-                    per_bin.append({
-                        "beam": beam, "histogram": name, "category": category,
-                        "bin": i + 1, "low": xedges[i], "high": xedges[i + 1],
-                        "MC_430": norm0[i], "MC_431": norm1[i],
-                        "MC_431_over_430": norm1[i] / norm0[i] if norm0[i] else None,
-                        "data_430": data_values[i] if category == "TOTAL" else None,
-                    })
+                    per_bin.append(
+                        {
+                            "beam": beam,
+                            "histogram": name,
+                            "category": category,
+                            "bin": i + 1,
+                            "low": xedges[i],
+                            "high": xedges[i + 1],
+                            "MC_430": norm0[i],
+                            "MC_431": norm1[i],
+                            "MC_431_over_430": (
+                                norm1[i] / norm0[i] if norm0[i] else None
+                            ),
+                            "data_430": data_values[i] if category == "TOTAL" else None,
+                        }
+                    )
 
             if args.no_plots:
                 continue
             import matplotlib
+
             matplotlib.use("Agg")
             import matplotlib.pyplot as plt
 
             fig, ax = plt.subplots(2, 2, figsize=(12, 8))
             a, b = component_values["TOTAL"]
             centers = (xedges[:-1] + xedges[1:]) / 2
-            errors = np.array([
-                data.GetBinError(i) for i in range(1, data.GetNbinsX() + 1)
-            ])
+            errors = np.array(
+                [data.GetBinError(i) for i in range(1, data.GetNbinsX() + 1)]
+            )
             for vals, tune, color in ((a, "4.3.0", "C0"), (b, "4.3.1", "C1")):
                 ax[0, 0].stairs(vals, xedges, label=f"MC {tune}", color=color)
                 ax[1, 0].stairs(
-                    divide(vals, data_values), xedges,
-                    label=f"MC {tune} / data 4.3.0", color=color,
+                    divide(vals, data_values),
+                    xedges,
+                    label=f"MC {tune} / data 4.3.0",
+                    color=color,
                 )
             ax[0, 0].errorbar(
                 centers, data_values, yerr=errors, fmt="ko", label="Data 4.3.0"
             )
             if not check["equal"]:
                 ax[0, 0].errorbar(
-                    centers, values(data_new) * p0 / p1, fmt="rx",
+                    centers,
+                    values(data_new) * p0 / p1,
+                    fmt="rx",
                     label="Data 4.3.1, common POT",
                 )
             ax[1, 1].stairs(divide(b, a), xedges, label="Total MC")
@@ -374,9 +407,7 @@ def main():
                 da, db = dis
                 ax[0, 1].stairs(da, xedges, label="DIS 4.3.0", color="C0")
                 ax[0, 1].stairs(db, xedges, label="DIS 4.3.1", color="C1")
-                ax[1, 1].stairs(
-                    divide(db, da), xedges, label="Right-sign CC DIS"
-                )
+                ax[1, 1].stairs(divide(db, da), xedges, label="Right-sign CC DIS")
             ax[0, 0].set_title(f"{beam}: selected total")
             ax[0, 1].set_title(f"{beam}: {args.dis_category}")
             ax[0, 0].set_ylabel("Events / bin")
@@ -385,7 +416,7 @@ def main():
             ax[1, 1].set_ylabel("MC 4.3.1 / MC 4.3.0")
             for panel in ax.flat:
                 panel.set_xlabel(data.GetXaxis().GetTitle() or name)
-                panel.grid(alpha=.2)
+                panel.grid(alpha=0.2)
                 panel.legend(fontsize=8)
             for panel in ax[1]:
                 panel.axhline(1, color="black", linestyle="--", linewidth=1)

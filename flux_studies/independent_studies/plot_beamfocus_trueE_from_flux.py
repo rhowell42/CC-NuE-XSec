@@ -94,9 +94,7 @@ def extract_rebinned(hist, band_name, out_edges):
     universes = np.zeros((len(out_edges) - 1, nuniv), dtype=float)
 
     for u in range(nuniv):
-        universes[:, u] = integrate_density_hist(
-            band.GetHist(u), out_edges
-        )
+        universes[:, u] = integrate_density_hist(band.GetHist(u), out_edges)
 
     return cv, universes
 
@@ -198,9 +196,11 @@ def main():
     print("band      :", args.band)
     print("universes :", u_mu.shape[1])
     print()
-    print("{:>12s} {:>10s} {:>10s} {:>10s} {:>12s}".format(
-        "Etrue [GeV]", "sig_mu", "sig_e", "rho", "sig_mu/e"
-    ))
+    print(
+        "{:>12s} {:>10s} {:>10s} {:>10s} {:>12s}".format(
+            "Etrue [GeV]", "sig_mu", "sig_e", "rho", "sig_mu/e"
+        )
+    )
 
     for i in range(len(centers)):
         print(

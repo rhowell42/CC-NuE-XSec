@@ -6,6 +6,7 @@ import argparse
 import numpy as np
 
 import matplotlib
+
 matplotlib.use("Agg")
 import matplotlib.pyplot as plt
 
@@ -207,7 +208,9 @@ def main():
         "max_abs_a_null",
         r"$\max |a_{\rm null}|$",
         r"Null-only profile-$N$ scan: max flux pull vs residual $\chi^2$",
-        os.path.join(args.outdir, "profileN_max_abs_a_null_vs_resid_null_allsamples.png"),
+        os.path.join(
+            args.outdir, "profileN_max_abs_a_null_vs_resid_null_allsamples.png"
+        ),
     )
 
     print("Wrote all-sample profile-N plots to", args.outdir)

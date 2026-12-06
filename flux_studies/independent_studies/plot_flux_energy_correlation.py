@@ -38,18 +38,13 @@ def find_mnvh1d(root_file, requested_name=None):
     for name in candidates:
         print(f"  {name}")
 
-    raise RuntimeError(
-        "Supply the histogram name using --hist-a and --hist-b."
-    )
+    raise RuntimeError("Supply the histogram name using --hist-a and --hist-b.")
 
 
 def get_universe_histograms(hist, band_name):
     """Get universe TH1 histograms from one vertical error band."""
     if not hist.HasVertErrorBand(band_name):
-        available = [
-            str(name)
-            for name in hist.GetVertErrorBandNames()
-        ]
+        available = [str(name) for name in hist.GetVertErrorBandNames()]
 
         raise RuntimeError(
             f"Histogram '{hist.GetName()}' does not contain vertical band "
@@ -99,8 +94,7 @@ def make_cross_correlation(hist_a, hist_b, band_name):
     # Absolute deviations from the CV, matching the formula on the slide.
     deviations_a = [
         [
-            universes_a[u].GetBinContent(i + 1)
-            - cv_a.GetBinContent(i + 1)
+            universes_a[u].GetBinContent(i + 1) - cv_a.GetBinContent(i + 1)
             for i in range(nbins_a)
         ]
         for u in range(nuniv)
@@ -108,8 +102,7 @@ def make_cross_correlation(hist_a, hist_b, band_name):
 
     deviations_b = [
         [
-            universes_b[u].GetBinContent(j + 1)
-            - cv_b.GetBinContent(j + 1)
+            universes_b[u].GetBinContent(j + 1) - cv_b.GetBinContent(j + 1)
             for j in range(nbins_b)
         ]
         for u in range(nuniv)
@@ -147,33 +140,21 @@ def make_cross_correlation(hist_a, hist_b, band_name):
 
     # Diagonal covariance terms for each file separately.
     variance_a = [
-        sum(
-            deviations_a[u][i] ** 2
-            for u in range(nuniv)
-        ) / nuniv
+        sum(deviations_a[u][i] ** 2 for u in range(nuniv)) / nuniv
         for i in range(nbins_a)
     ]
 
     variance_b = [
-        sum(
-            deviations_b[u][j] ** 2
-            for u in range(nuniv)
-        ) / nuniv
+        sum(deviations_b[u][j] ** 2 for u in range(nuniv)) / nuniv
         for j in range(nbins_b)
     ]
 
     from array import array
 
-    x_edges = [
-        cv_a.GetXaxis().GetBinLowEdge(i + 1)
-        for i in range(nbins_a)
-    ]
+    x_edges = [cv_a.GetXaxis().GetBinLowEdge(i + 1) for i in range(nbins_a)]
     x_edges.append(cv_a.GetXaxis().GetBinUpEdge(nbins_a))
 
-    y_edges = [
-        cv_b.GetXaxis().GetBinLowEdge(j + 1)
-        for j in range(nbins_b)
-    ]
+    y_edges = [cv_b.GetXaxis().GetBinLowEdge(j + 1) for j in range(nbins_b)]
     y_edges.append(cv_b.GetXaxis().GetBinUpEdge(nbins_b))
 
     corr = ROOT.TH2D(
@@ -187,14 +168,12 @@ def make_cross_correlation(hist_a, hist_b, band_name):
 
     for i in range(nbins_a):
         for j in range(nbins_b):
-            covariance = sum(
-                deviations_a[u][i] * deviations_b[u][j]
-                for u in range(nuniv)
-            ) / nuniv
-
-            denominator = math.sqrt(
-                variance_a[i] * variance_b[j]
+            covariance = (
+                sum(deviations_a[u][i] * deviations_b[u][j] for u in range(nuniv))
+                / nuniv
             )
+
+            denominator = math.sqrt(variance_a[i] * variance_b[j])
 
             rho = covariance / denominator if denominator > 0.0 else 0.0
 
@@ -203,15 +182,9 @@ def make_cross_correlation(hist_a, hist_b, band_name):
     corr.SetMinimum(-0.4)
     corr.SetMaximum(0.4)
 
-    zero_var_a = [
-        i + 1 for i, value in enumerate(variance_a)
-        if value <= 0.0
-    ]
+    zero_var_a = [i + 1 for i, value in enumerate(variance_a) if value <= 0.0]
 
-    zero_var_b = [
-        j + 1 for j, value in enumerate(variance_b)
-        if value <= 0.0
-    ]
+    zero_var_b = [j + 1 for j, value in enumerate(variance_b) if value <= 0.0]
 
     if zero_var_a:
         print(f"WARNING: zero-variance bins in A: {zero_var_a}")
@@ -220,15 +193,10 @@ def make_cross_correlation(hist_a, hist_b, band_name):
         print(f"WARNING: zero-variance bins in B: {zero_var_b}")
 
     values = [
-        corr.GetBinContent(i + 1, j + 1)
-        for i in range(nbins_a)
-        for j in range(nbins_b)
+        corr.GetBinContent(i + 1, j + 1) for i in range(nbins_a) for j in range(nbins_b)
     ]
 
-    print(
-        f"Correlation range: "
-        f"min={min(values):+.6f}, max={max(values):+.6f}"
-    )
+    print(f"Correlation range: " f"min={min(values):+.6f}, max={max(values):+.6f}")
 
     return corr
 

@@ -81,7 +81,11 @@ def print_band_cv_check(h, bandname, max_bad_bins=20):
     if nbad == 0:
         print("    bin-by-bin check: OK")
     else:
-        print("    bin-by-bin check: {} differing bins, max_abs_diff={:.12g}".format(nbad, max_abs_diff))
+        print(
+            "    bin-by-bin check: {} differing bins, max_abs_diff={:.12g}".format(
+                nbad, max_abs_diff
+            )
+        )
 
 
 def draw_band_cv_and_universes(h, bandname, outdir):
@@ -157,8 +161,7 @@ def draw_band_cv_and_universes(h, bandname, outdir):
     c._leg = leg
 
     outname = os.path.join(
-        outdir,
-        "{}__{}.png".format(safe_name(h.GetName()), safe_name(bandname))
+        outdir, "{}__{}.png".format(safe_name(h.GetName()), safe_name(bandname))
     )
     print("    saving:", outname)
     c.SaveAs(outname)

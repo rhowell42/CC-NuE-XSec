@@ -3,39 +3,58 @@ import sys
 import ROOT
 import PlotUtils
 from collections import OrderedDict
+
 ROOT.TH1.AddDirectory(False)
 
-#insert path for modules of this package.
+# insert path for modules of this package.
 from config import PlotConfig
 from config.AnalysisConfig import AnalysisConfig
-from config.DrawingConfig import PLOTS_TO_MAKE,Default_Plot_Type,Default_Scale,DefaultPlotters
-from tools import Utilities,PlotTools
+from config.DrawingConfig import (
+    PLOTS_TO_MAKE,
+    Default_Plot_Type,
+    Default_Scale,
+    DefaultPlotters,
+)
+from tools import Utilities, PlotTools
 from tools.PlotLibrary import HistHolder
 from config.CutConfig import SAMPLE_CUTS
 
-config = {
-    "variables": ["W"]
-}
-COLORS=ROOT.MnvColors.GetColors()
+config = {"variables": ["W"]}
+COLORS = ROOT.MnvColors.GetColors()
 Categories = OrderedDict()
 Categories["Signal"] = {
-    "title":"Signal",
-    "cate":{"CCNuEQE","CCNuEDelta","CCNuEDIS","CCNuE","CCNuE2p2h"},
-    "color": COLORS[0]
+    "title": "Signal",
+    "cate": {"CCNuEQE", "CCNuEDelta", "CCNuEDIS", "CCNuE", "CCNuE2p2h"},
+    "color": COLORS[0],
 }
 Categories["Background"] = {
-    "title":"Background",
+    "title": "Background",
     "color": COLORS[1],
-    "cate" :{"Other","NonFiducial","NuEElastic","NCCOH","NCPi0","NCOther","CCPi0","CCOther","CCNuEAntiNu"}
+    "cate": {
+        "Other",
+        "NonFiducial",
+        "NuEElastic",
+        "NCCOH",
+        "NCPi0",
+        "NCOther",
+        "CCPi0",
+        "CCOther",
+        "CCNuEAntiNu",
+    },
 }
 
 if __name__ == "__main__":
-    playlist=AnalysisConfig.playlist
-    type_path_map = { t:AnalysisConfig.SelectionHistoPath(playlist,t =="data",False) for t in AnalysisConfig.data_types}
-    data_file,mc_file,pot_scale,data_pot,mc_pot = Utilities.getFilesAndPOTScale(playlist,type_path_map,AnalysisConfig.ntuple_tag,True)
+    playlist = AnalysisConfig.playlist
+    type_path_map = {
+        t: AnalysisConfig.SelectionHistoPath(playlist, t == "data", False)
+        for t in AnalysisConfig.data_types
+    }
+    data_file, mc_file, pot_scale, data_pot, mc_pot = Utilities.getFilesAndPOTScale(
+        playlist, type_path_map, AnalysisConfig.ntuple_tag, True
+    )
     # standPOT=data_pot
     # sideband = "Signal"
-    
+
     # data_hists = HistHolder(config,data_file,sideband,False,data_pot,standPOT)
     # mc_hists = HistHolder(config,mc_file,sideband,True,mc_pot,standPOT)
 
@@ -55,13 +74,15 @@ if __name__ == "__main__":
     #     #print("metric: eff*pur: {}".format(cutted_signal/total_signal*cutted_signal/(cutted_bkg+cutted_signal)))
     #     print(("{} & {:.2f} & {:.2f} & {:.2f} & {:.4f}\\\\".format(0.1*i,cutted_signal/total_signal,cutted_bkg/total_bkg,cutted_signal/(cutted_bkg+cutted_signal),cutted_signal/total_signal*cutted_signal/(cutted_bkg+cutted_signal))))
 
-    data_tree =ROOT.RDataFrame("cut_stat",data_file)
-    mc_tree =ROOT.RDataFrame("cut_stat",mc_file)
+    data_tree = ROOT.RDataFrame("cut_stat", data_file)
+    mc_tree = ROOT.RDataFrame("cut_stat", mc_file)
     cut_stat = {}
     for cut in SAMPLE_CUTS["Signal"]:
-        cut_stat[cut] = (data_tree.Sum("{}_{}".format(cut,"selected")).GetValue(),
-                              mc_tree.Sum("{}_{}".format(cut,"selected")).GetValue(),
-                              mc_tree.Sum("{}_{}".format(cut,"signal")).GetValue())
-        #print (cut_stat[cut])
-    for cut,v in sorted(cut_stat.items(),key=lambda x: x[1][0],reverse=True):
-        print ("{} & {:.0f} & {:.0f} & {:.0f} \\".format(cut,*v))
+        cut_stat[cut] = (
+            data_tree.Sum("{}_{}".format(cut, "selected")).GetValue(),
+            mc_tree.Sum("{}_{}".format(cut, "selected")).GetValue(),
+            mc_tree.Sum("{}_{}".format(cut, "signal")).GetValue(),
+        )
+        # print (cut_stat[cut])
+    for cut, v in sorted(cut_stat.items(), key=lambda x: x[1][0], reverse=True):
+        print("{} & {:.0f} & {:.0f} & {:.0f} \\".format(cut, *v))

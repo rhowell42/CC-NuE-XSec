@@ -6,6 +6,7 @@ import argparse
 import numpy as np
 
 import ROOT
+
 ROOT.TH1.AddDirectory(False)
 
 try:
@@ -14,6 +15,7 @@ except Exception:
     PlotUtils = None
 
 import matplotlib
+
 matplotlib.use("Agg")
 import matplotlib.pyplot as plt
 
@@ -21,10 +23,16 @@ import matplotlib.pyplot as plt
 # DEFAULT_PRODUCED_DIR = "/exp/minerva/data/users/rhowell/flux_studies/producedFluxes_p6_absolute"
 DEFAULT_PRODUCED_DIR = "/exp/minerva/data/users/rhowell/flux_studies/producedFluxes_p6"
 # DEFAULT_PRODUCED_DIR = "/pnfs/minerva/persistent/users/rhowell/fluxesOLD"
-DEFAULT_PRODUCED_P8_DIR = "/exp/minerva/data/users/rhowell/flux_studies/producedFluxes_p8"
+DEFAULT_PRODUCED_P8_DIR = (
+    "/exp/minerva/data/users/rhowell/flux_studies/producedFluxes_p8"
+)
 # DEFAULT_EXISTING_FLUX_DIR = "/exp/minerva/app/users/rhowell/MAT_AL9/opt/lib/data/flux"
-DEFAULT_EXISTING_FLUX_DIR = "/exp/minerva/data/users/rhowell/flux_studies/producedFluxes_p8"
-DEFAULT_USED_FLUX_DIR = "/exp/minerva/app/users/rhowell/MAT_AL9/CC-NuE-XSec/custom_plotutils/data/flux"
+DEFAULT_EXISTING_FLUX_DIR = (
+    "/exp/minerva/data/users/rhowell/flux_studies/producedFluxes_p8"
+)
+DEFAULT_USED_FLUX_DIR = (
+    "/exp/minerva/app/users/rhowell/MAT_AL9/CC-NuE-XSec/custom_plotutils/data/flux"
+)
 
 # DEFAULT_EXISTING_FLUX_DIR = "/exp/minerva/app/users/rhowell/MAT_AL9/opt/lib/data/flux"
 # DEFAULT_PRODUCED_DIR = "/exp/minerva/data/users/rhowell/flux_studies"
@@ -34,6 +42,7 @@ PDG_TO_NAME = {
     14: "numu",
     -14: "numubar",
 }
+
 
 def list_keys(root_file):
     f = ROOT.TFile.Open(root_file, "READ")
@@ -59,7 +68,9 @@ def get_hist(root_file, hist_name):
         print("\nAvailable keys in {}:".format(root_file))
         for name, cls in list_keys(root_file):
             print("  {:40s} {}".format(name, cls))
-        raise RuntimeError("Could not find histogram {} in {}".format(hist_name, root_file))
+        raise RuntimeError(
+            "Could not find histogram {} in {}".format(hist_name, root_file)
+        )
 
     h.SetDirectory(0)
     f.Close()
@@ -67,7 +78,9 @@ def get_hist(root_file, hist_name):
 
 
 def hist_to_array(h):
-    return np.array([h.GetBinContent(i) for i in range(1, h.GetNbinsX() + 1)], dtype=float)
+    return np.array(
+        [h.GetBinContent(i) for i in range(1, h.GetNbinsX() + 1)], dtype=float
+    )
 
 
 def get_band_names(h):
@@ -89,7 +102,9 @@ def get_band_names(h):
 def get_universe_arrays(h, band_name):
     band = h.GetVertErrorBand(band_name)
     if not band:
-        raise RuntimeError("Histogram does not have vertical error band: {}".format(band_name))
+        raise RuntimeError(
+            "Histogram does not have vertical error band: {}".format(band_name)
+        )
 
     n = band.GetNHists()
     arrs = []
@@ -150,7 +165,9 @@ def compare_universes(prod_arr, exist_arr, cv_prod, cv_exist, max_compare=None):
     print("  comparing first:", n_compare)
 
     prod_rel = np.asarray([relative_shift(prod_arr[i], cv_prod) for i in range(n_prod)])
-    exist_rel = np.asarray([relative_shift(exist_arr[j], cv_exist) for j in range(n_exist)])
+    exist_rel = np.asarray(
+        [relative_shift(exist_arr[j], cv_exist) for j in range(n_exist)]
+    )
 
     # Direct same-index metrics.
     direct_rows = []
@@ -159,18 +176,20 @@ def compare_universes(prod_arr, exist_arr, cv_prod, cv_exist, max_compare=None):
         de = exist_rel[i]
 
         diff = dp - de
-        direct_rows.append({
-            "universe": i,
-            "corr_same_index": safe_corr(dp, de),
-            "rms_rel_diff_same_index": float(np.sqrt(np.mean(diff * diff))),
-            "max_abs_rel_diff_same_index": float(np.max(np.abs(diff))),
-            "prod_rel_norm": float(np.linalg.norm(dp)),
-            "exist_rel_norm": float(np.linalg.norm(de)),
-            "prod_abs_norm": float(norm_shift(prod_arr[i], cv_prod)),
-            "exist_abs_norm": float(norm_shift(exist_arr[i], cv_exist)),
-            "prod_integral_ratio": float(np.sum(prod_arr[i]) / np.sum(cv_prod)),
-            "exist_integral_ratio": float(np.sum(exist_arr[i]) / np.sum(cv_exist)),
-        })
+        direct_rows.append(
+            {
+                "universe": i,
+                "corr_same_index": safe_corr(dp, de),
+                "rms_rel_diff_same_index": float(np.sqrt(np.mean(diff * diff))),
+                "max_abs_rel_diff_same_index": float(np.max(np.abs(diff))),
+                "prod_rel_norm": float(np.linalg.norm(dp)),
+                "exist_rel_norm": float(np.linalg.norm(de)),
+                "prod_abs_norm": float(norm_shift(prod_arr[i], cv_prod)),
+                "exist_abs_norm": float(norm_shift(exist_arr[i], cv_exist)),
+                "prod_integral_ratio": float(np.sum(prod_arr[i]) / np.sum(cv_prod)),
+                "exist_integral_ratio": float(np.sum(exist_arr[i]) / np.sum(cv_exist)),
+            }
+        )
 
     # Full best-match matrix using RMS relative difference.
     best_rows = []
@@ -190,17 +209,21 @@ def compare_universes(prod_arr, exist_arr, cv_prod, cv_exist, max_compare=None):
         best_j_rms = int(np.argmin(rms_matrix[i, :]))
         best_j_corr = int(np.argmax(corr_matrix[i, :]))
 
-        best_rows.append({
-            "prod_universe": i,
-            "best_existing_by_rms": best_j_rms,
-            "best_rms_rel_diff": float(rms_matrix[i, best_j_rms]),
-            "same_index_rms_rel_diff": float(rms_matrix[i, i]) if i < n_exist else np.nan,
-            "best_existing_by_corr": best_j_corr,
-            "best_corr": float(corr_matrix[i, best_j_corr]),
-            "same_index_corr": float(corr_matrix[i, i]) if i < n_exist else np.nan,
-            "is_best_rms_same_index": int(best_j_rms == i),
-            "is_best_corr_same_index": int(best_j_corr == i),
-        })
+        best_rows.append(
+            {
+                "prod_universe": i,
+                "best_existing_by_rms": best_j_rms,
+                "best_rms_rel_diff": float(rms_matrix[i, best_j_rms]),
+                "same_index_rms_rel_diff": (
+                    float(rms_matrix[i, i]) if i < n_exist else np.nan
+                ),
+                "best_existing_by_corr": best_j_corr,
+                "best_corr": float(corr_matrix[i, best_j_corr]),
+                "same_index_corr": float(corr_matrix[i, i]) if i < n_exist else np.nan,
+                "is_best_rms_same_index": int(best_j_rms == i),
+                "is_best_corr_same_index": int(best_j_corr == i),
+            }
+        )
 
     return direct_rows, best_rows, rms_matrix, corr_matrix
 
@@ -260,7 +283,14 @@ def plot_best_match(best_rows, outpath, mode="rms"):
 
 def plot_matrix(mat, outpath, title, vmin=None, vmax=None):
     plt.figure(figsize=(7, 6))
-    plt.imshow(mat, origin="lower", aspect="auto", interpolation="nearest", vmin=vmin, vmax=vmax)
+    plt.imshow(
+        mat,
+        origin="lower",
+        aspect="auto",
+        interpolation="nearest",
+        vmin=vmin,
+        vmax=vmax,
+    )
     plt.colorbar()
     plt.xlabel("Existing flux universe index")
     plt.ylabel("Produced flux universe index")
@@ -276,7 +306,9 @@ def summarize_match(label, direct_rows, best_rows):
     n_same_corr = sum(r["is_best_corr_same_index"] for r in best_rows)
 
     same_corrs = np.array([r["corr_same_index"] for r in direct_rows], dtype=float)
-    same_rms = np.array([r["rms_rel_diff_same_index"] for r in direct_rows], dtype=float)
+    same_rms = np.array(
+        [r["rms_rel_diff_same_index"] for r in direct_rows], dtype=float
+    )
 
     print("\n===== comparison summary:", label, "=====")
     print("number of produced universes:", n)
@@ -288,10 +320,14 @@ def summarize_match(label, direct_rows, best_rows):
     print("same-index RMS rel diff min/max:", np.nanmin(same_rms), np.nanmax(same_rms))
 
     best_rms = np.array([r["best_rms_rel_diff"] for r in best_rows], dtype=float)
-    same_rms_from_best = np.array([r["same_index_rms_rel_diff"] for r in best_rows], dtype=float)
+    same_rms_from_best = np.array(
+        [r["same_index_rms_rel_diff"] for r in best_rows], dtype=float
+    )
 
     print("best RMS rel diff median:", np.nanmedian(best_rms))
-    print("median same-index RMS / best RMS:", np.nanmedian(same_rms_from_best / best_rms))
+    print(
+        "median same-index RMS / best RMS:", np.nanmedian(same_rms_from_best / best_rms)
+    )
 
 
 def process_pair(produced_file, existing_file, hist_name, band_name, label, outdir):
@@ -426,6 +462,7 @@ def process_pair(produced_file, existing_file, hist_name, band_name, label, outd
         vmin=-1,
         vmax=1,
     )
+
 
 def process_pair_maybe_different_histnames(
     produced_file,
@@ -576,19 +613,31 @@ def process_pair_maybe_different_histnames(
 
     abs_int_rows = []
     for i in range(min(len(prod_abs_integrals), len(exist_abs_integrals))):
-        ratio = prod_abs_integrals[i] / exist_abs_integrals[i] if exist_abs_integrals[i] != 0 else np.nan
-        abs_int_rows.append({
-            "universe": i,
-            "produced_integral": float(prod_abs_integrals[i]),
-            "existing_integral": float(exist_abs_integrals[i]),
-            "produced_over_existing": float(ratio),
-        })
+        ratio = (
+            prod_abs_integrals[i] / exist_abs_integrals[i]
+            if exist_abs_integrals[i] != 0
+            else np.nan
+        )
+        abs_int_rows.append(
+            {
+                "universe": i,
+                "produced_integral": float(prod_abs_integrals[i]),
+                "existing_integral": float(exist_abs_integrals[i]),
+                "produced_over_existing": float(ratio),
+            }
+        )
 
     cv_ratio = np.sum(cv_prod) / np.sum(cv_exist)
-    abs_ratios = np.array([r["produced_over_existing"] for r in abs_int_rows], dtype=float)
+    abs_ratios = np.array(
+        [r["produced_over_existing"] for r in abs_int_rows], dtype=float
+    )
 
     print("Absolute universe integral ratio median:", np.nanmedian(abs_ratios))
-    print("Absolute universe integral ratio min/max:", np.nanmin(abs_ratios), np.nanmax(abs_ratios))
+    print(
+        "Absolute universe integral ratio min/max:",
+        np.nanmin(abs_ratios),
+        np.nanmax(abs_ratios),
+    )
     print("CV integral ratio produced/existing:", cv_ratio)
 
     write_csv(
@@ -613,10 +662,10 @@ def process_pair_maybe_different_histnames(
         ["produced/existing"],
         "Produced universe integral / existing universe integral",
         "{}: absolute universe integral ratio".format(label),
-        os.path.join(outdir, "{}_absolute_integral_ratio_vs_index.png".format(safe_label)),
+        os.path.join(
+            outdir, "{}_absolute_integral_ratio_vs_index.png".format(safe_label)
+        ),
     )
-
-
 
 
 def build_paths(args, playlist, pdg):
@@ -773,70 +822,70 @@ def main():
             print("================================================")
 
             # comparisons = [
-                # {
-                #     "label": "{}_produced_vs_existing_cvweighted".format(tag),
-                #     "produced_file": paths["produced"],
-                #     "file": paths["existing_cvweighted"],
-                #     "produced_hist": produced_hist,
-                #     "existing_hist": args.existing_cvweighted_hist_name,
-                #     "max_compare": None,
-                # },
-                # {
-                #     "label": "{}_produced_vs_used_customplotutils_cvweighted".format(tag),
-                #     "produced_file": paths["produced"],
-                #     "file": paths["used_cvweighted"],
-                #     "produced_hist": produced_hist,
-                #     "existing_hist": args.existing_cvweighted_hist_name,
-                #     "max_compare": None,
-                # },
-                # {
-                #     "label": "{}_produced_vs_existing_unweighted".format(tag),
-                #     "produced_file": paths["produced"],
-                #     "file": paths["existing_unweighted"],
-                #     "produced_hist": produced_hist,
-                #     "existing_hist": args.existing_unweighted_hist_name,
-                #     "max_compare": None,
-                # },
-                # {
-                #     "label": "{}_produced_vs_used_customplotutils_unweighted".format(tag),
-                #     "produced_file": paths["produced"],
-                #     "file": paths["used_unweighted"],
-                #     "produced_hist": produced_hist,
-                #     "existing_hist": args.existing_unweighted_hist_name,
-                #     "max_compare": None,
-                # },
-                # {
-                #     "label": "{}_produced_p8_first100_vs_existing_cvweighted".format(tag),
-                #     "produced_file": paths["produced_p8"],
-                #     "file": paths["existing_cvweighted"],
-                #     "produced_hist": produced_hist,
-                #     "existing_hist": args.existing_cvweighted_hist_name,
-                #     "max_compare": 100,
-                # },
-                # {
-                #     "label": "{}_produced_p8_first100_vs_used_customplotutils_cvweighted".format(tag),
-                #     "produced_file": paths["produced_p8"],
-                #     "file": paths["used_cvweighted"],
-                #     "produced_hist": produced_hist,
-                #     "existing_hist": args.existing_cvweighted_hist_name,
-                #     "max_compare": 100,
-                # },
-                # {
-                #     "label": "{}_produced_p8_first100_vs_existing_unweighted".format(tag),
-                #     "produced_file": paths["produced_p8"],
-                #     "file": paths["existing_unweighted"],
-                #     "produced_hist": produced_hist,
-                #     "existing_hist": args.existing_unweighted_hist_name,
-                #     "max_compare": 100,
-                # },
-                # {
-                #     "label": "{}_produced_p8_first100_vs_used_customplotutils_unweighted".format(tag),
-                #     "produced_file": paths["produced_p8"],
-                #     "file": paths["used_unweighted"],
-                #     "produced_hist": produced_hist,
-                #     "existing_hist": args.existing_unweighted_hist_name,
-                #     "max_compare": 100,
-                # },
+            # {
+            #     "label": "{}_produced_vs_existing_cvweighted".format(tag),
+            #     "produced_file": paths["produced"],
+            #     "file": paths["existing_cvweighted"],
+            #     "produced_hist": produced_hist,
+            #     "existing_hist": args.existing_cvweighted_hist_name,
+            #     "max_compare": None,
+            # },
+            # {
+            #     "label": "{}_produced_vs_used_customplotutils_cvweighted".format(tag),
+            #     "produced_file": paths["produced"],
+            #     "file": paths["used_cvweighted"],
+            #     "produced_hist": produced_hist,
+            #     "existing_hist": args.existing_cvweighted_hist_name,
+            #     "max_compare": None,
+            # },
+            # {
+            #     "label": "{}_produced_vs_existing_unweighted".format(tag),
+            #     "produced_file": paths["produced"],
+            #     "file": paths["existing_unweighted"],
+            #     "produced_hist": produced_hist,
+            #     "existing_hist": args.existing_unweighted_hist_name,
+            #     "max_compare": None,
+            # },
+            # {
+            #     "label": "{}_produced_vs_used_customplotutils_unweighted".format(tag),
+            #     "produced_file": paths["produced"],
+            #     "file": paths["used_unweighted"],
+            #     "produced_hist": produced_hist,
+            #     "existing_hist": args.existing_unweighted_hist_name,
+            #     "max_compare": None,
+            # },
+            # {
+            #     "label": "{}_produced_p8_first100_vs_existing_cvweighted".format(tag),
+            #     "produced_file": paths["produced_p8"],
+            #     "file": paths["existing_cvweighted"],
+            #     "produced_hist": produced_hist,
+            #     "existing_hist": args.existing_cvweighted_hist_name,
+            #     "max_compare": 100,
+            # },
+            # {
+            #     "label": "{}_produced_p8_first100_vs_used_customplotutils_cvweighted".format(tag),
+            #     "produced_file": paths["produced_p8"],
+            #     "file": paths["used_cvweighted"],
+            #     "produced_hist": produced_hist,
+            #     "existing_hist": args.existing_cvweighted_hist_name,
+            #     "max_compare": 100,
+            # },
+            # {
+            #     "label": "{}_produced_p8_first100_vs_existing_unweighted".format(tag),
+            #     "produced_file": paths["produced_p8"],
+            #     "file": paths["existing_unweighted"],
+            #     "produced_hist": produced_hist,
+            #     "existing_hist": args.existing_unweighted_hist_name,
+            #     "max_compare": 100,
+            # },
+            # {
+            #     "label": "{}_produced_p8_first100_vs_used_customplotutils_unweighted".format(tag),
+            #     "produced_file": paths["produced_p8"],
+            #     "file": paths["used_unweighted"],
+            #     "produced_hist": produced_hist,
+            #     "existing_hist": args.existing_unweighted_hist_name,
+            #     "max_compare": 100,
+            # },
             # ]
 
             comparisons = [
@@ -878,7 +927,6 @@ def main():
                     print("  existing hist:", comp["existing_hist"])
                     print("  max_compare:", comp["max_compare"])
                     print("  error:", e)
-
 
     print("\nDone. Wrote outputs under:", args.outdir)
 

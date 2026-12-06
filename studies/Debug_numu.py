@@ -37,6 +37,7 @@ HIST_NAME = "EN4"
 # HELPERS
 # ============================================================
 
+
 def open_file(path):
     f = ROOT.TFile.Open(path)
 
@@ -54,10 +55,7 @@ def get_cv_hist(root_file, hist_name, new_name):
 
     if not h_mnv:
         raise RuntimeError(
-            "Could not find histogram '{}' in {}".format(
-                hist_name,
-                root_file.GetName()
-            )
+            "Could not find histogram '{}' in {}".format(hist_name, root_file.GetName())
         )
 
     # Extract CV histogram as an ordinary ROOT TH1D
@@ -72,39 +70,23 @@ def get_cv_hist(root_file, hist_name, new_name):
 # ============================================================
 
 f_data_fv = open_file(data_fv_path)
-f_mc_fv   = open_file(mc_fv_path)
+f_mc_fv = open_file(mc_fv_path)
 
 f_data_sel = open_file(data_sel_path)
-f_mc_sel   = open_file(mc_sel_path)
+f_mc_sel = open_file(mc_sel_path)
 
 
 # ============================================================
 # GET CV HISTOGRAMS
 # ============================================================
 
-h_data_fv = get_cv_hist(
-    f_data_fv,
-    HIST_NAME,
-    "h_data_fv"
-)
+h_data_fv = get_cv_hist(f_data_fv, HIST_NAME, "h_data_fv")
 
-h_mc_fv = get_cv_hist(
-    f_mc_fv,
-    HIST_NAME,
-    "h_mc_fv"
-)
+h_mc_fv = get_cv_hist(f_mc_fv, HIST_NAME, "h_mc_fv")
 
-h_data_sel = get_cv_hist(
-    f_data_sel,
-    HIST_NAME,
-    "h_data_sel"
-)
+h_data_sel = get_cv_hist(f_data_sel, HIST_NAME, "h_data_sel")
 
-h_mc_sel = get_cv_hist(
-    f_mc_sel,
-    HIST_NAME,
-    "h_mc_sel"
-)
+h_mc_sel = get_cv_hist(f_mc_sel, HIST_NAME, "h_mc_sel")
 
 
 # ============================================================
@@ -282,20 +264,11 @@ data_sel_total = h_data_sel.Integral()
 mc_fv_total = h_mc_fv.Integral()
 mc_sel_total = h_mc_sel.Integral()
 
-data_eff_total = (
-    data_sel_total / data_fv_total
-    if data_fv_total > 0 else 0.0
-)
+data_eff_total = data_sel_total / data_fv_total if data_fv_total > 0 else 0.0
 
-mc_eff_total = (
-    mc_sel_total / mc_fv_total
-    if mc_fv_total > 0 else 0.0
-)
+mc_eff_total = mc_sel_total / mc_fv_total if mc_fv_total > 0 else 0.0
 
-ratio_total = (
-    data_eff_total / mc_eff_total
-    if mc_eff_total > 0 else 0.0
-)
+ratio_total = data_eff_total / mc_eff_total if mc_eff_total > 0 else 0.0
 
 print("\n============================================================")
 print("INTEGRATED SELECTION EFFICIENCY")
@@ -335,23 +308,13 @@ h_eff_mc.Draw("E1 SAME")
 leg = ROOT.TLegend(0.62, 0.72, 0.88, 0.88)
 leg.SetBorderSize(0)
 
-leg.AddEntry(
-    h_eff_data,
-    "Data",
-    "lep"
-)
+leg.AddEntry(h_eff_data, "Data", "lep")
 
-leg.AddEntry(
-    h_eff_mc,
-    "MC",
-    "lep"
-)
+leg.AddEntry(h_eff_mc, "MC", "lep")
 
 leg.Draw()
 
-c.SaveAs(
-    "CCnumu_BackExitingTrack_efficiency.png"
-)
+c.SaveAs("CCnumu_BackExitingTrack_efficiency.png")
 
 
 # ============================================================
@@ -385,6 +348,4 @@ line = ROOT.TLine(
 line.SetLineStyle(2)
 line.Draw()
 
-c2.SaveAs(
-    "CCnumu_BackExitingTrack_efficiency_DataMC.png"
-)
+c2.SaveAs("CCnumu_BackExitingTrack_efficiency_DataMC.png")

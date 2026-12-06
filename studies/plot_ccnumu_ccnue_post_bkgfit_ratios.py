@@ -11,23 +11,24 @@ BASE_DIR = "/exp/minerva/data/users/qvuong"
 
 CONFIG = {
     "fhc": {
-        "num_data": BASE_DIR + "/nu_mu/kin_dist_dataleFHC_p8Tuples_CCnumu_allSystematics_MAD.root",
-        "num_mc":   BASE_DIR + "/nu_mu/kin_dist_mcleFHC_p8Tuples_CCnumu_allSystematics_MAD.root",
-
-        "den_tuned": BASE_DIR + "/nu_e/bkgfit_leFHC_N4_tune_p8Tuples_CCnue_allSystematics_MAD.root",
-
+        "num_data": BASE_DIR
+        + "/nu_mu/kin_dist_dataleFHC_p8Tuples_CCnumu_allSystematics_MAD.root",
+        "num_mc": BASE_DIR
+        + "/nu_mu/kin_dist_mcleFHC_p8Tuples_CCnumu_allSystematics_MAD.root",
+        "den_tuned": BASE_DIR
+        + "/nu_e/bkgfit_leFHC_N4_tune_p8Tuples_CCnue_allSystematics_MAD.root",
         "title": "FHC CC#nu_{#mu}/CC#nu_{e} post-bkg-tune",
         "data_label": "Data CC#nu_{#mu}/CC#nu_{e}",
         "mc_label": "MC CC#nu_{#mu}/post-tune CC#nu_{e}",
         "ytitle": "CC#nu_{#mu}/CC#nu_{e} ratio",
     },
-
     "rhc": {
-        "num_data": BASE_DIR + "/antinu_mu/kin_dist_datale5_p8Tuples_CCnumubar_allSystematics_MAD.root",
-        "num_mc":   BASE_DIR + "/antinu_mu/kin_dist_mcle5_p8Tuples_CCnumubar_allSystematics_MAD.root",
-
-        "den_tuned": BASE_DIR + "/antinu_e/bkgfit_le5_N4_tune_p8Tuples_CCnuebar_allSystematics_MAD.root",
-
+        "num_data": BASE_DIR
+        + "/antinu_mu/kin_dist_datale5_p8Tuples_CCnumubar_allSystematics_MAD.root",
+        "num_mc": BASE_DIR
+        + "/antinu_mu/kin_dist_mcle5_p8Tuples_CCnumubar_allSystematics_MAD.root",
+        "den_tuned": BASE_DIR
+        + "/antinu_e/bkgfit_le5_N4_tune_p8Tuples_CCnuebar_allSystematics_MAD.root",
         "title": "RHC CC#bar{#nu}_{#mu}/CC#bar{#nu}_{e} post-bkg-tune",
         "data_label": "Data CC#bar{#nu}_{#mu}/CC#bar{#nu}_{e}",
         "mc_label": "MC CC#bar{#nu}_{#mu}/post-tune CC#bar{#nu}_{e}",
@@ -105,8 +106,21 @@ def make_bin_number_hist(h_energy, name):
     return h_bin
 
 
-def draw_pair(h_data, h_mc, title, xtitle, ytitle, data_label, mc_label, outname, ymin=None, ymax=None):
-    c = ROOT.TCanvas("c_" + os.path.basename(outname).replace(".png", ""), "c", 900, 700)
+def draw_pair(
+    h_data,
+    h_mc,
+    title,
+    xtitle,
+    ytitle,
+    data_label,
+    mc_label,
+    outname,
+    ymin=None,
+    ymax=None,
+):
+    c = ROOT.TCanvas(
+        "c_" + os.path.basename(outname).replace(".png", ""), "c", 900, 700
+    )
 
     h_data.SetLineColor(ROOT.kBlack)
     h_data.SetMarkerColor(ROOT.kBlack)
@@ -188,9 +202,7 @@ def print_bin_table(label, h):
         lo = h.GetBinLowEdge(i)
         hi = lo + h.GetBinWidth(i)
         print(
-            "bin {:2d}: [{:.3f}, {:.3f}]  {:.6g}".format(
-                i, lo, hi, h.GetBinContent(i)
-            )
+            "bin {:2d}: [{:.3f}, {:.3f}]  {:.6g}".format(i, lo, hi, h.GetBinContent(i))
         )
 
 
@@ -218,7 +230,6 @@ def process_mode(mode, cfg, data_hname, mc_hname, outdir, ymin, ymax):
     print("num MC POT scale =", num_mc_pot_scale)
 
     h_num_mc.Scale(num_mc_pot_scale)
-
 
     # Denominator: CCnue/CCnuebar has background tuning
     # Use the same post-tune objects used by the oscillation fit.
@@ -276,7 +287,9 @@ def process_mode(mode, cfg, data_hname, mc_hname, outdir, ymin, ymax):
         cfg["ytitle"],
         cfg["data_label"],
         cfg["mc_label"],
-        os.path.join(outdir, mode + "_ccnumu_over_ccnue_mixed_postbkgfit_bin_number.png"),
+        os.path.join(
+            outdir, mode + "_ccnumu_over_ccnue_mixed_postbkgfit_bin_number.png"
+        ),
         ymin,
         ymax,
     )
@@ -308,7 +321,10 @@ def main():
 
     modes = [m.strip().lower() for m in args.modes.split(",") if m.strip()]
 
-    fout = ROOT.TFile(os.path.join(args.outdir, "ccnumu_ccnue_postbkgfit_selection_ratios.root"), "RECREATE")
+    fout = ROOT.TFile(
+        os.path.join(args.outdir, "ccnumu_ccnue_postbkgfit_selection_ratios.root"),
+        "RECREATE",
+    )
 
     for mode in modes:
         if mode not in CONFIG:
@@ -329,7 +345,10 @@ def main():
             hist.Write(mode + "_" + name)
 
     fout.Close()
-    print("\nWrote", os.path.join(args.outdir, "ccnumu_ccnue_postbkgfit_selection_ratios.root"))
+    print(
+        "\nWrote",
+        os.path.join(args.outdir, "ccnumu_ccnue_postbkgfit_selection_ratios.root"),
+    )
 
 
 if __name__ == "__main__":

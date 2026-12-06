@@ -1,4 +1,3 @@
-
 #!/usr/bin/env python3
 """Audit the exact v1 NonResPi condition on a MINERvA MC ntuple."""
 
@@ -68,18 +67,20 @@ def main():
         print(f"Total entries: {nentries}")
         print(f"Entries to scan: {n}")
 
-        stats = defaultdict(lambda: {
-            "n": 0,
-            "triggered": 0,
-            "sum_factor": 0.0,
-            "rvn_below": 0,
-            "rvp_below": 0,
-            "both_below": 0,
-            "short_vectors": 0,
-            "examples": [],
-            "rvn_values": Counter(),
-            "rvp_values": Counter(),
-        })
+        stats = defaultdict(
+            lambda: {
+                "n": 0,
+                "triggered": 0,
+                "sum_factor": 0.0,
+                "rvn_below": 0,
+                "rvp_below": 0,
+                "both_below": 0,
+                "short_vectors": 0,
+                "examples": [],
+                "rvn_values": Counter(),
+                "rvp_values": Counter(),
+            }
+        )
 
         for i in range(n):
             tree.GetEntry(i)
@@ -124,9 +125,7 @@ def main():
 
             if len(s["examples"]) < args.examples:
                 w = float(tree.mc_w) if has_w else None
-                s["examples"].append(
-                    (i, a, b, triggered, factor, w)
-                )
+                s["examples"].append((i, a, b, triggered, factor, w))
 
         print("\n========== NONRESPI APPLICABILITY ==========")
         print(

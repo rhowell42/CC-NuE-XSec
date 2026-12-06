@@ -1,4 +1,3 @@
-
 import ROOT
 import math
 import os
@@ -22,10 +21,7 @@ for tag in tags:
     yields = {}
 
     for sample in ["data", "mc"]:
-        path = os.path.join(
-            directory,
-            f"kin_dist_{sample}le5_{tag}_MAD.root"
-        )
+        path = os.path.join(directory, f"kin_dist_{sample}le5_{tag}_MAD.root")
 
         f = ROOT.TFile.Open(path)
 
@@ -43,11 +39,7 @@ for tag in tags:
         integral = h.Integral(0, h.GetNbinsX() + 1)
         entries = h.GetEntries()
 
-        print(
-            sample,
-            "entries =", entries,
-            "raw integral =", integral
-        )
+        print(sample, "entries =", entries, "raw integral =", integral)
 
         yields[sample] = integral
         f.Close()
@@ -70,7 +62,10 @@ print("\n========== SUMMARY ==========")
 for tag, values in results.items():
     print(
         tag,
-        "data =", round(values["data"], 3),
-        "mc =", round(values["mc"], 3),
-        "raw D/MC =", round(values["ratio"], 5),
+        "data =",
+        round(values["data"], 3),
+        "mc =",
+        round(values["mc"], 3),
+        "raw D/MC =",
+        round(values["ratio"], 5),
     )

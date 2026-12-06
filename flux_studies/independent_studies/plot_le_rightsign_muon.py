@@ -63,11 +63,7 @@ def main():
     print()
     print("{:>15s} {:>12s}".format("E_true [GeV]", "uncertainty"))
     for i in range(len(centers)):
-        print(
-            "{:6.2f}-{:6.2f} {:11.4f}%".format(
-                edges[i], edges[i + 1], y[i]
-            )
-        )
+        print("{:6.2f}-{:6.2f} {:11.4f}%".format(edges[i], edges[i + 1], y[i]))
 
     fig, ax = plt.subplots(figsize=(9, 6))
 

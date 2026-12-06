@@ -5,6 +5,7 @@ import os
 ROOT.TH1.AddDirectory(False)
 ROOT.gStyle.SetOptStat(0)
 
+
 def get_hist(path, hname="flux_E_cvweighted"):
     f = ROOT.TFile.Open(path)
     if not f or f.IsZombie():
@@ -19,11 +20,13 @@ def get_hist(path, hname="flux_E_cvweighted"):
     f.Close()
     return h
 
+
 def make_ratio(num, den, name):
     r = num.Clone(name)
     r.SetDirectory(0)
     r.Divide(num, den, 1.0, 1.0, "B")
     return r
+
 
 def main():
     parser = argparse.ArgumentParser()
@@ -49,14 +52,14 @@ def main():
     if args.out is None:
         args.out = "flux_ratios_{}.png".format(args.tag)
 
-    f_nue     = "{}/flux-gen2thin-pdg12-{}.root".format(args.flux_dir, args.tag)
-    f_numu    = "{}/flux-gen2thin-pdg14-{}.root".format(args.flux_dir, args.tag)
-    f_nuebar  = "{}/flux-gen2thin-pdg-12-{}.root".format(args.flux_dir, args.tag)
+    f_nue = "{}/flux-gen2thin-pdg12-{}.root".format(args.flux_dir, args.tag)
+    f_numu = "{}/flux-gen2thin-pdg14-{}.root".format(args.flux_dir, args.tag)
+    f_nuebar = "{}/flux-gen2thin-pdg-12-{}.root".format(args.flux_dir, args.tag)
     f_numubar = "{}/flux-gen2thin-pdg-14-{}.root".format(args.flux_dir, args.tag)
 
-    h_nue     = get_hist(f_nue, args.hname)
-    h_numu    = get_hist(f_numu, args.hname)
-    h_nuebar  = get_hist(f_nuebar, args.hname)
+    h_nue = get_hist(f_nue, args.hname)
+    h_numu = get_hist(f_numu, args.hname)
+    h_nuebar = get_hist(f_nuebar, args.hname)
     h_numubar = get_hist(f_numubar, args.hname)
 
     r_numu_nue = make_ratio(h_numu, h_nue, "ratio_numu_over_nue")
@@ -93,6 +96,7 @@ def main():
 
     print("Wrote", args.out)
     print("Wrote flux_ratios_{}.root".format(args.tag))
+
 
 if __name__ == "__main__":
     main()

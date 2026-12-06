@@ -1,4 +1,3 @@
-
 #!/usr/bin/env python3
 
 import os
@@ -16,8 +15,7 @@ ROOT.gROOT.SetBatch(True)
 DIRECTORY = "/exp/minerva/data/users/qvuong/antinu_mu"
 
 TAG_BEFORE = (
-    "ValidateCuts_CCnumubar_FV_"
-    "InverseHasNoBackExitingTracks_DeadTime_LeptonAngle_v1"
+    "ValidateCuts_CCnumubar_FV_" "InverseHasNoBackExitingTracks_DeadTime_LeptonAngle_v1"
 )
 
 TAG_AFTER = "ValidateCuts_CCnumubar_Inclusive_v1"
@@ -29,10 +27,7 @@ os.makedirs(OUTPUT, exist_ok=True)
 
 
 def load_hist(sample, tag):
-    filename = os.path.join(
-        DIRECTORY,
-        f"kin_dist_{sample}le5_{tag}_MAD.root"
-    )
+    filename = os.path.join(DIRECTORY, f"kin_dist_{sample}le5_{tag}_MAD.root")
 
     f = ROOT.TFile.Open(filename)
 
@@ -46,20 +41,11 @@ def load_hist(sample, tag):
 
     nbins = h.GetNbinsX()
 
-    edges = np.array([
-        h.GetXaxis().GetBinLowEdge(i)
-        for i in range(1, nbins + 2)
-    ])
+    edges = np.array([h.GetXaxis().GetBinLowEdge(i) for i in range(1, nbins + 2)])
 
-    values = np.array([
-        h.GetBinContent(i)
-        for i in range(1, nbins + 1)
-    ])
+    values = np.array([h.GetBinContent(i) for i in range(1, nbins + 1)])
 
-    variances = np.array([
-        h.GetBinError(i)**2
-        for i in range(1, nbins + 1)
-    ])
+    variances = np.array([h.GetBinError(i) ** 2 for i in range(1, nbins + 1)])
 
     f.Close()
 
@@ -69,6 +55,7 @@ def load_hist(sample, tag):
 # ------------------------------------------------------------
 # Efficiency and uncertainty
 # ------------------------------------------------------------
+
 
 def efficiency(before, after, var_before, var_after):
     """
@@ -99,10 +86,7 @@ def efficiency(before, after, var_before, var_after):
         # Small numerical negatives can result from rounding.
         v_fail = max(0.0, v_fail)
 
-        variance = (
-            (1.0 - e)**2 * v_pass
-            + e**2 * v_fail
-        ) / B**2
+        variance = ((1.0 - e) ** 2 * v_pass + e**2 * v_fail) / B**2
 
         eff[i] = e
         err[i] = math.sqrt(max(0.0, variance))
@@ -124,8 +108,7 @@ for edges in [edges_d1, edges_m0, edges_m1]:
     if not np.allclose(edges_d0, edges):
         raise RuntimeError("Histogram binning mismatch")
 
-if not all(np.all(np.isfinite(x)) for x in
-           [d0, d1, m0, m1, vd0, vd1, vm0, vm1]):
+if not all(np.all(np.isfinite(x)) for x in [d0, d1, m0, m1, vd0, vd1, vm0, vm1]):
     raise RuntimeError("Nonfinite histogram contents/errors")
 
 centers = (edges_d0[:-1] + edges_d0[1:]) / 2
@@ -162,8 +145,7 @@ for i in range(len(centers)):
     ratio[i] = eff_d[i] / eff_m[i]
 
     ratio_err[i] = ratio[i] * math.sqrt(
-        (err_d[i] / eff_d[i])**2
-        + (err_m[i] / eff_m[i])**2
+        (err_d[i] / eff_d[i]) ** 2 + (err_m[i] / eff_m[i]) ** 2
     )
 
 # ------------------------------------------------------------
@@ -208,14 +190,10 @@ for i in range(len(centers)):
 
 plt.figure(figsize=(9, 6))
 
-plt.errorbar(
-    centers, eff_d, xerr=xerr, yerr=err_d,
-    fmt="o", capsize=2, label="Data"
-)
+plt.errorbar(centers, eff_d, xerr=xerr, yerr=err_d, fmt="o", capsize=2, label="Data")
 
 plt.errorbar(
-    centers, eff_m, xerr=xerr, yerr=err_m,
-    fmt="s", capsize=2, label="MC (weighted)"
+    centers, eff_m, xerr=xerr, yerr=err_m, fmt="s", capsize=2, label="MC (weighted)"
 )
 
 plt.xlabel("Reconstructed muon energy (GeV)")
@@ -225,10 +203,7 @@ plt.legend()
 plt.grid(alpha=0.25)
 plt.tight_layout()
 
-plt.savefig(
-    os.path.join(OUTPUT, "helicity_efficiency.png"),
-    dpi=180
-)
+plt.savefig(os.path.join(OUTPUT, "helicity_efficiency.png"), dpi=180)
 plt.close()
 
 # ------------------------------------------------------------
@@ -237,19 +212,12 @@ plt.close()
 
 plt.figure(figsize=(9, 6))
 
-plt.errorbar(
-    centers, ratio, xerr=xerr, yerr=ratio_err,
-    fmt="o", capsize=2
-)
+plt.errorbar(centers, ratio, xerr=xerr, yerr=ratio_err, fmt="o", capsize=2)
+
+plt.axhline(1.0, linestyle="--", color="black", label="Equal data/MC survival")
 
 plt.axhline(
-    1.0, linestyle="--", color="black",
-    label="Equal data/MC survival"
-)
-
-plt.axhline(
-    int_ratio, linestyle=":", color="gray",
-    label=f"Integrated ratio = {int_ratio:.3f}"
+    int_ratio, linestyle=":", color="gray", label=f"Integrated ratio = {int_ratio:.3f}"
 )
 
 plt.xlabel("Reconstructed muon energy (GeV)")
@@ -259,10 +227,7 @@ plt.legend()
 plt.grid(alpha=0.25)
 plt.tight_layout()
 
-plt.savefig(
-    os.path.join(OUTPUT, "helicity_double_ratio.png"),
-    dpi=180
-)
+plt.savefig(os.path.join(OUTPUT, "helicity_double_ratio.png"), dpi=180)
 plt.close()
 
 print("\nSaved plots to:", OUTPUT)

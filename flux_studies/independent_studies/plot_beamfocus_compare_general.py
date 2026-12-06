@@ -72,10 +72,7 @@ def parse_args():
         "--scale",
         type=float,
         default=0.50,
-        help=(
-            "Energy-axis scale applied to ME: "
-            "E_target = scale * E_ME"
-        ),
+        help=("Energy-axis scale applied to ME: " "E_target = scale * E_ME"),
     )
 
     p.add_argument(
@@ -136,9 +133,7 @@ def load_species(path, species, binning, definition):
         key,
         definition,
     )
-    edges_key = "{}_bin_edges".format(
-        key
-    )
+    edges_key = "{}_bin_edges".format(key)
 
     if edges_key not in d:
         raise RuntimeError(
@@ -159,9 +154,7 @@ def load_species(path, species, binning, definition):
         )
 
     edges = d[edges_key]
-    centers = 0.5 * (
-        edges[:-1] + edges[1:]
-    )
+    centers = 0.5 * (edges[:-1] + edges[1:])
 
     sigma_all = d[sigma_key]
 
@@ -209,9 +202,7 @@ def main():
     else:
         output_prefix = args.output_prefix
 
-    scale_tag = "{:.2f}".format(
-        args.scale
-    ).replace(".", "p")
+    scale_tag = "{:.2f}".format(args.scale).replace(".", "p")
 
     # --------------------------------------------------------
     # Load inputs
@@ -250,9 +241,7 @@ def main():
     # colors remain consistent with the scaled plot.
     # --------------------------------------------------------
 
-    fig, ax = plt.subplots(
-        figsize=(9, 6)
-    )
+    fig, ax = plt.subplots(figsize=(9, 6))
 
     ax.plot(
         me_centers,
@@ -278,18 +267,12 @@ def main():
         args.ymax,
     )
 
-    ax.set_xlabel(
-        r"True $E_\nu$ [GeV]"
-    )
+    ax.set_xlabel(r"True $E_\nu$ [GeV]")
 
-    ax.set_ylabel(
-        ylabel
-    )
+    ax.set_ylabel(ylabel)
 
     ax.set_title(
-        r"BeamFocus uncertainty comparison for ${}$".format(
-            latex
-        )
+        r"BeamFocus uncertainty comparison for ${}$".format(latex)
         + "\n{} binning, {}".format(
             args.binning.upper(),
             def_label,
@@ -305,10 +288,7 @@ def main():
 
     fig.tight_layout()
 
-    raw_out = (
-        output_prefix
-        + "_raw.png"
-    )
+    raw_out = output_prefix + "_raw.png"
 
     fig.savefig(
         raw_out,
@@ -326,17 +306,13 @@ def main():
     # between the raw and scaled figures.
     # --------------------------------------------------------
 
-    fig, ax = plt.subplots(
-        figsize=(9, 6)
-    )
+    fig, ax = plt.subplots(figsize=(9, 6))
 
     scaled_me_label = (
         me_label
         + ", "
         + r"$E_\nu \rightarrow "
-        + "{:.2f}".format(
-            args.scale
-        )
+        + "{:.2f}".format(args.scale)
         + r"E_\nu$"
     )
 
@@ -364,18 +340,12 @@ def main():
         args.ymax,
     )
 
-    ax.set_xlabel(
-        r"Rescaled true $E_\nu$ [GeV]"
-    )
+    ax.set_xlabel(r"Rescaled true $E_\nu$ [GeV]")
 
-    ax.set_ylabel(
-        ylabel
-    )
+    ax.set_ylabel(ylabel)
 
     ax.set_title(
-        r"BeamFocus structure mapping for ${}$".format(
-            latex
-        )
+        r"BeamFocus structure mapping for ${}$".format(latex)
         + "\n{} binning, {}".format(
             args.binning.upper(),
             def_label,
@@ -391,12 +361,7 @@ def main():
 
     fig.tight_layout()
 
-    scaled_out = (
-        output_prefix
-        + "_scaled_{}.png".format(
-            scale_tag
-        )
-    )
+    scaled_out = output_prefix + "_scaled_{}.png".format(scale_tag)
 
     fig.savefig(
         scaled_out,

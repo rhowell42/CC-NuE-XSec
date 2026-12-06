@@ -13,10 +13,7 @@ for tag, path in files.items():
     f = ROOT.TFile.Open(path)
     h = f.Get(hname)
 
-    e = [
-        h.GetXaxis().GetBinLowEdge(i)
-        for i in range(1, h.GetNbinsX() + 1)
-    ]
+    e = [h.GetXaxis().GetBinLowEdge(i) for i in range(1, h.GetNbinsX() + 1)]
     e.append(h.GetXaxis().GetBinUpEdge(h.GetNbinsX()))
 
     edges[tag] = e
@@ -30,5 +27,5 @@ print("\nSame number of edges:", len(edges["FHC"]) == len(edges["RHC"]))
 if len(edges["FHC"]) == len(edges["RHC"]):
     print(
         "Exactly same binning:",
-        all(abs(a-b) < 1e-12 for a, b in zip(edges["FHC"], edges["RHC"]))
+        all(abs(a - b) < 1e-12 for a, b in zip(edges["FHC"], edges["RHC"])),
     )

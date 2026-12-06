@@ -11,23 +11,31 @@ BASE_DIR = "/exp/minerva/data/users/qvuong"
 
 SAMPLES = {
     "fhc_ccnue": {
-        "data": BASE_DIR + "/nu_e/kin_dist_dataleFHC_p8Tuples_CCnue_allSystematics_MAD.root",
-        "mc":   BASE_DIR + "/nu_e/kin_dist_mcleFHC_p8Tuples_CCnue_allSystematics_MAD.root",
+        "data": BASE_DIR
+        + "/nu_e/kin_dist_dataleFHC_p8Tuples_CCnue_allSystematics_MAD.root",
+        "mc": BASE_DIR
+        + "/nu_e/kin_dist_mcleFHC_p8Tuples_CCnue_allSystematics_MAD.root",
         "label": "FHC CC#nu_{e}",
     },
     "fhc_ccnumu": {
-        "data": BASE_DIR + "/nu_mu/kin_dist_dataleFHC_p8Tuples_CCnumu_allSystematics_MAD.root",
-        "mc":   BASE_DIR + "/nu_mu/kin_dist_mcleFHC_p8Tuples_CCnumu_allSystematics_MAD.root",
+        "data": BASE_DIR
+        + "/nu_mu/kin_dist_dataleFHC_p8Tuples_CCnumu_allSystematics_MAD.root",
+        "mc": BASE_DIR
+        + "/nu_mu/kin_dist_mcleFHC_p8Tuples_CCnumu_allSystematics_MAD.root",
         "label": "FHC CC#nu_{#mu}",
     },
     "rhc_ccnuebar": {
-        "data": BASE_DIR + "/antinu_e/kin_dist_datale5_p8Tuples_CCnuebar_allSystematics_MAD.root",
-        "mc":   BASE_DIR + "/antinu_e/kin_dist_mcle5_p8Tuples_CCnuebar_allSystematics_MAD.root",
+        "data": BASE_DIR
+        + "/antinu_e/kin_dist_datale5_p8Tuples_CCnuebar_allSystematics_MAD.root",
+        "mc": BASE_DIR
+        + "/antinu_e/kin_dist_mcle5_p8Tuples_CCnuebar_allSystematics_MAD.root",
         "label": "RHC CC#bar{#nu}_{e}",
     },
     "rhc_ccnumubar": {
-        "data": BASE_DIR + "/antinu_mu/kin_dist_datale5_p8Tuples_CCnumubar_allSystematics_MAD.root",
-        "mc":   BASE_DIR + "/antinu_mu/kin_dist_mcle5_p8Tuples_CCnumubar_allSystematics_MAD.root",
+        "data": BASE_DIR
+        + "/antinu_mu/kin_dist_datale5_p8Tuples_CCnumubar_allSystematics_MAD.root",
+        "mc": BASE_DIR
+        + "/antinu_mu/kin_dist_mcle5_p8Tuples_CCnumubar_allSystematics_MAD.root",
         "label": "RHC CC#bar{#nu}_{#mu}",
     },
 }
@@ -134,7 +142,9 @@ def main():
     else:
         sample_keys = [s.strip() for s in args.samples.split(",") if s.strip()]
 
-    fout = ROOT.TFile(os.path.join(args.outdir, "selection_datamc_ratios.root"), "RECREATE")
+    fout = ROOT.TFile(
+        os.path.join(args.outdir, "selection_datamc_ratios.root"), "RECREATE"
+    )
 
     for key in sample_keys:
         if key not in SAMPLES:

@@ -52,10 +52,7 @@ def inspect_file(label, path):
 
     print("\nMeta entries:", meta.GetEntries())
 
-    branches = [
-        branch.GetName()
-        for branch in meta.GetListOfBranches()
-    ]
+    branches = [branch.GetName() for branch in meta.GetListOfBranches()]
 
     print("Meta branches:")
     for branch in branches:

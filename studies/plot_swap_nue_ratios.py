@@ -70,9 +70,7 @@ def get_hist(path, hname, clone_name):
 
         root_file.Close()
 
-        raise RuntimeError(
-            "Missing histogram {} in {}".format(hname, path)
-        )
+        raise RuntimeError("Missing histogram {} in {}".format(hname, path))
 
     hist = hist.Clone(clone_name)
     hist.SetDirectory(0)
@@ -168,9 +166,7 @@ def draw_ratio(
     ymax,
 ):
     canvas = ROOT.TCanvas(
-        "c_{}".format(
-            os.path.basename(outname).replace(".png", "")
-        ),
+        "c_{}".format(os.path.basename(outname).replace(".png", "")),
         "c",
         900,
         700,
@@ -261,9 +257,7 @@ def get_pot_scale(sample_key, args):
 
     if nue_pot is None or swap_pot is None:
         raise RuntimeError(
-            "For {}, provide both nominal and swapped MC POT values".format(
-                sample_key
-            )
+            "For {}, provide both nominal and swapped MC POT values".format(sample_key)
         )
 
     if nue_pot <= 0.0 or swap_pot <= 0.0:
@@ -342,18 +336,12 @@ def main():
     if args.samples == "all":
         sample_keys = ["fhc", "rhc"]
     else:
-        sample_keys = [
-            item.strip()
-            for item in args.samples.split(",")
-            if item.strip()
-        ]
+        sample_keys = [item.strip() for item in args.samples.split(",") if item.strip()]
 
     for sample_key in sample_keys:
         if sample_key not in SAMPLES:
             raise RuntimeError(
-                "Unknown sample '{}'. Choose fhc, rhc, or all.".format(
-                    sample_key
-                )
+                "Unknown sample '{}'. Choose fhc, rhc, or all.".format(sample_key)
             )
 
     output_root_path = os.path.join(
@@ -420,9 +408,7 @@ def main():
             ratio_energy,
         )
 
-        title = "{} updated-flux swapped / nominal CC#nu_{{e}}".format(
-            cfg["label"]
-        )
+        title = "{} updated-flux swapped / nominal CC#nu_{{e}}".format(cfg["label"])
 
         draw_ratio(
             ratio_energy,
@@ -450,9 +436,7 @@ def main():
 
         output_root.cd()
 
-        nue_hist.Write(
-            "{}_nue_{}".format(sample_key, args.hist)
-        )
+        nue_hist.Write("{}_nue_{}".format(sample_key, args.hist))
         swap_hist.Write(
             "{}_swap_{}_pot_scaled".format(
                 sample_key,

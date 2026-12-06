@@ -17,7 +17,13 @@ import textwrap
 # This helps python and ROOT not fight over deleting something, by stopping ROOT from trying to own the histogram. Thanks, Phil!
 # Specifically, w/o this, this script seg faults in the case where I try to instantiate FluxReweighterWithWiggleFit w/ nuE constraint set to False for more than one playlist
 ROOT.TH1.AddDirectory(False)
-SelectionFilesRegex = "(kin|truth)_dist_(data|mc)(.+)_"+ AnalysisConfig.selection_tag+"_"+AnalysisConfig.ntuple_tag+"(_[0-9]+)?\.root"
+SelectionFilesRegex = (
+    "(kin|truth)_dist_(data|mc)(.+)_"
+    + AnalysisConfig.selection_tag
+    + "_"
+    + AnalysisConfig.ntuple_tag
+    + "(_[0-9]+)?\.root"
+)
 
 # # Match only files for the current playlist in the shared output directory.
 # # Example matches:
@@ -84,8 +90,7 @@ sys.exit(0)
 
     except subprocess.TimeoutExpired:
         print(
-            f"[SKIP] ROOT open/check timed out after "
-            f"{timeout}s: {filepath}",
+            f"[SKIP] ROOT open/check timed out after " f"{timeout}s: {filepath}",
             flush=True,
         )
         return False
@@ -93,6 +98,8 @@ sys.exit(0)
     except Exception as e:
         print(f"[SKIP] {filepath}: {e}", flush=True)
         return False
+
+
 # def is_valid_root_file(filepath):
 #     try:
 #         print(f"🔍 Checking file: {filepath}")
@@ -123,31 +130,37 @@ sys.exit(0)
 def MakeNo2p2hName(path):
     base, ext = os.path.splitext(path)
     return base + "_no2p2h" + ext
+
+
 def MakeOnly2p2hName(path):
     base, ext = os.path.splitext(path)
     return base + "_only2p2h" + ext
 
 
-def AddOneFile(input_string,output_string, pot_scale,bigGenie=False):
+def AddOneFile(input_string, output_string, pot_scale, bigGenie=False):
     input_file = ROOT.TFile.Open(input_string)
-    output_file = ROOT.TFile.Open(output_string,"UPDATE")
+    output_file = ROOT.TFile.Open(output_string, "UPDATE")
     keylist = input_file.GetListOfKeys()
     for key in keylist:
         hist = input_file.Get(key.GetName())
-        if isinstance(hist,ROOT.TTree):
+        if isinstance(hist, ROOT.TTree):
             continue
         hist.Scale(pot_scale)
         output_hist = output_file.Get(hist.GetName())
         if output_hist and not bigGenie:
             output_hist.Add(hist)
-        elif output_hist and bigGenie and any(signal in key.GetName() for signal in SIGNAL_DEFINITION):
+        elif (
+            output_hist
+            and bigGenie
+            and any(signal in key.GetName() for signal in SIGNAL_DEFINITION)
+        ):
             print("cloning {} from BigGenie selection".format(key.GetName()))
             output_hist = hist.Clone()
         elif output_hist:
             output_hist.Add(hist)
         else:
             output_hist = hist.Clone()
-        output_hist.Write("",ROOT.TObject.kOverwrite)
+        output_hist.Write("", ROOT.TObject.kOverwrite)
         del hist
 
     keylist.Clear()
@@ -172,6 +185,7 @@ def AddOneFile(input_string,output_string, pot_scale,bigGenie=False):
 #     args = ["madd", out]
 #     args.extend(valid_files)
 
+
 #     print(f"📦 Running madd on output: {out}")
 #     subprocess.run(args, stdout=subprocess.DEVNULL)
 #     print("✅ Finished madd.")
@@ -185,15 +199,11 @@ def MaddWrapper(output_playlist, input_files, is_data, output_file=None):
     )
 
     if not valid_files:
-        raise RuntimeError(
-            f"No valid ROOT files to combine for {output_playlist}"
-        )
+        raise RuntimeError(f"No valid ROOT files to combine for {output_playlist}")
 
     valid_files.sort()
 
-    out = output_file or AnalysisConfig.SelectionHistoPath(
-        output_playlist, is_data
-    )
+    out = output_file or AnalysisConfig.SelectionHistoPath(output_playlist, is_data)
 
     args = ["madd", out] + valid_files
 
@@ -224,7 +234,6 @@ def MaddWrapper(output_playlist, input_files, is_data, output_file=None):
     print(f"✅ Finished madd: {out}", flush=True)
 
 
-
 # def MergeHistograms():
 #     for sample_type in dict_of_files:
 #         #smaple_type is data or mc
@@ -243,7 +252,6 @@ def MaddWrapper(output_playlist, input_files, is_data, output_file=None):
 #             MergeTuples(AnalysisConfig.SelectionHistoPath(AnalysisConfig.playlist,False),AnalysisConfig.SelectionHistoPath(AnalysisConfig.playlist+str(special_sample),False))
 
 
-
 def MergeHistograms():
     nominal_mc = None
     has_special_sample = len(dict_of_special_mc_samples) > 0
@@ -257,17 +265,19 @@ def MergeHistograms():
             MaddWrapper(
                 AnalysisConfig.playlist,
                 chain.from_iterable(iter(dict_of_files[sample_type]["kin"].values())),
-                True
+                True,
             )
 
         elif sample_type == "mc":
             MaddWrapper(
                 AnalysisConfig.playlist,
                 chain.from_iterable(iter(dict_of_files[sample_type]["kin"].values())),
-                False
+                False,
             )
 
-            nominal_mc = AnalysisConfig.SelectionHistoPath(AnalysisConfig.playlist, False)
+            nominal_mc = AnalysisConfig.SelectionHistoPath(
+                AnalysisConfig.playlist, False
+            )
 
             if has_special_sample:
                 mc_no2p2h = MakeNo2p2hName(nominal_mc)
@@ -300,7 +310,7 @@ def MergeHistograms():
             AnalysisConfig.playlist,
             special_files,
             False,
-            output_file=special_output_file
+            output_file=special_output_file,
         )
 
         first_key = list(dict_of_special_mc_samples[special_sample].keys())[0]
@@ -308,6 +318,7 @@ def MergeHistograms():
             MergeTuples(nominal_mc, special_output_file, None, None, True)
         else:
             MergeTuples(nominal_mc, special_output_file)
+
 
 # def MergeHistograms():
 #     nominal_mc = None
@@ -369,18 +380,19 @@ def MergeHistograms():
 #             MergeTuples(nominal_mc, special_output_file)
 
 
-def MergeTuples(tuple1,tuple2,pot1=None,pot2=None,bigGenie=False):
+def MergeTuples(tuple1, tuple2, pot1=None, pot2=None, bigGenie=False):
     """
     Wanna merge tuple two tuples, by direct merging or scale by reading Meta tree.
     """
-    #tuple2 is special sample
-    #tuple1 is OG mc sample
+    # tuple2 is special sample
+    # tuple1 is OG mc sample
     pot1 = pot1 or Utilities.getPOTFromFile(tuple1)
-    pot2 = pot2 or Utilities.getPOTFromFile(tuple2,bigGenie)
-    print("tuple1: ",tuple1," with POT ",pot1)
-    print("tuple2: ",tuple2," with POT ",pot2)
-    print("scaling the special sample with potscale={:.2f}".format(pot1/pot2))
-    AddOneFile(tuple2,tuple1,pot1/pot2,bigGenie)
+    pot2 = pot2 or Utilities.getPOTFromFile(tuple2, bigGenie)
+    print("tuple1: ", tuple1, " with POT ", pot1)
+    print("tuple2: ", tuple2, " with POT ", pot2)
+    print("scaling the special sample with potscale={:.2f}".format(pot1 / pot2))
+    AddOneFile(tuple2, tuple1, pot1 / pot2, bigGenie)
+
 
 def AddRegexMatchedFiles(dir_path, f=None, expected_playlist=None):
     if f is None:
@@ -390,27 +402,26 @@ def AddRegexMatchedFiles(dir_path, f=None, expected_playlist=None):
     filesmap = {}
     count = 0
     for string in files:
-        match = re.match(SelectionFilesRegex,string)
+        match = re.match(SelectionFilesRegex, string)
 
         if match is not None and expected_playlist is not None:
-            found_playlist = re.sub(
-                r"_p[68]$", "", match.group(3)
-            ).lower()
-            wanted_playlist = re.sub(
-                r"_p[68]$", "", expected_playlist
-            ).lower()
+            found_playlist = re.sub(r"_p[68]$", "", match.group(3)).lower()
+            wanted_playlist = re.sub(r"_p[68]$", "", expected_playlist).lower()
 
             if found_playlist != wanted_playlist:
                 continue
 
-        #print match.group(1,2,3)
+        # print match.group(1,2,3)
         if match is not None:
-            filesmap.setdefault(match.group(2),{}).setdefault(match.group(1),{}).setdefault(match.group(3),[]).append(dir_path+"/"+match.string)
-            count+=1
+            filesmap.setdefault(match.group(2), {}).setdefault(
+                match.group(1), {}
+            ).setdefault(match.group(3), []).append(dir_path + "/" + match.string)
+            count += 1
     print(("added {} files".format(count)))
     return filesmap
 
-if __name__ == '__main__':
+
+if __name__ == "__main__":
 
     dict_of_files = AddRegexMatchedFiles(
         AnalysisConfig.input_dir,
@@ -420,24 +431,26 @@ if __name__ == '__main__':
         if sample_type == "data":
 
             print("found data")
-    dict_of_special_mc_samples={}
-    i=0
-    while (True):
+    dict_of_special_mc_samples = {}
+    i = 0
+    while True:
         print("Do you want to add more special MC sample?")
         print("Type in the path or directory if yes.")
         print("Press Enter if no.")
         path = input()
-        if len(path)==0:
+        if len(path) == 0:
             break
         elif os.path.isdir(path):
             tmp = AddRegexMatchedFiles(path)
         elif os.path.isfile(path):
-            tmp = AddRegexMatchedFiles("/".join(path.split("/")[:-1]),path.split("/")[-1])
+            tmp = AddRegexMatchedFiles(
+                "/".join(path.split("/")[:-1]), path.split("/")[-1]
+            )
         else:
             tmp = {}
         if tmp:
             dict_of_special_mc_samples[i] = tmp["mc"]["kin"]
-            i+=1
+            i += 1
         else:
             print("I can't find the directory or file you typed.")
             print(("Your input is {}").format(path))

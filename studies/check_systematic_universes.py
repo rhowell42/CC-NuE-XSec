@@ -9,11 +9,14 @@ ROOT.TH1.AddDirectory(False)
 
 DEFAULT_FILE = "/exp/minerva/data/users/qvuong/nu_e/kin_dist_mcleFHC_CCnue_allSystematics_newFlux_MAD.root"
 
+
 def is_mnvh1d(obj):
     return obj and obj.InheritsFrom("PlotUtils::MnvH1D")
 
+
 def is_mnvh2d(obj):
     return obj and obj.InheritsFrom("PlotUtils::MnvH2D")
+
 
 def get_hist_names(f, include_2d=False, name_filter=None):
     names = []
@@ -31,6 +34,7 @@ def get_hist_names(f, include_2d=False, name_filter=None):
             names.append(name)
 
     return sorted(names)
+
 
 def summarize_band_inventory(h):
     rows = []
@@ -50,6 +54,7 @@ def summarize_band_inventory(h):
 
     return rows
 
+
 FOCUS_BANDS = [
     "Target_Mass_CH",
     "elE_ECAL",
@@ -60,7 +65,6 @@ FOCUS_BANDS = [
     "response_meson",
     "response_other",
     "response_xtalk",
-
     # A few GENIE / model dials that looked reasonably centered
     "GENIE_D2_MaRES",
     "GENIE_D2_NormCCRES",
@@ -116,7 +120,9 @@ def check_two_universe_band(h, bandname, frac_offset_warn=0.05):
         offset = midpoint - cv
 
         frac_offset = offset / cv if cv else 0.0
-        offset_over_halfspread = abs(offset) / halfspread if halfspread else float("inf")
+        offset_over_halfspread = (
+            abs(offset) / halfspread if halfspread else float("inf")
+        )
         same_side = ((v0 - cv) * (v1 - cv)) > 0
 
         if same_side:
@@ -126,7 +132,9 @@ def check_two_universe_band(h, bandname, frac_offset_warn=0.05):
 
         max_abs_frac_offset = max(max_abs_frac_offset, abs(frac_offset))
         if math.isfinite(offset_over_halfspread):
-            max_offset_over_halfspread = max(max_offset_over_halfspread, offset_over_halfspread)
+            max_offset_over_halfspread = max(
+                max_offset_over_halfspread, offset_over_halfspread
+            )
 
     same_side_frac = n_same_side / float(n_nonzero) if n_nonzero else 0.0
 
@@ -139,6 +147,7 @@ def check_two_universe_band(h, bandname, frac_offset_warn=0.05):
         "max_abs_frac_offset": max_abs_frac_offset,
         "max_offset_over_halfspread": max_offset_over_halfspread,
     }
+
 
 def analyze_focused_bands(h, hname):
     print("\n" + "=" * 120)
@@ -180,6 +189,7 @@ def analyze_focused_bands(h, hname):
             )
         )
 
+
 def print_detailed_two_universe_check(h, bandname):
     band = h.GetVertErrorBand(bandname)
     if not band or band.GetNHists() != 2:
@@ -205,15 +215,16 @@ def print_detailed_two_universe_check(h, bandname):
 
         frac_offset = offset / cv if cv else 0.0
         frac_halfspread = halfspread / cv if cv else 0.0
-        offset_over_halfspread = abs(offset) / halfspread if halfspread else float("inf")
+        offset_over_halfspread = (
+            abs(offset) / halfspread if halfspread else float("inf")
+        )
         same_side = ((v0 - cv) * (v1 - cv)) > 0
 
         print(
             "bin {:2d} x=[{:.3f},{:.3f}] "
             "CV={:.6g} u0={:.6g} u1={:.6g} "
             "mid/CV={:.6g} halfspread/CV={:.6g} "
-            "offset/CV={:.6g} |offset|/halfspread={:.6g} same_side={}"
-            .format(
+            "offset/CV={:.6g} |offset|/halfspread={:.6g} same_side={}".format(
                 b,
                 h.GetXaxis().GetBinLowEdge(b),
                 h.GetXaxis().GetBinUpEdge(b),
@@ -227,6 +238,7 @@ def print_detailed_two_universe_check(h, bandname):
                 same_side,
             )
         )
+
 
 def analyze_hist(f, hname, detailed_bands=None):
     h = f.Get(hname)
@@ -264,8 +276,7 @@ def analyze_hist(f, hname, detailed_bands=None):
             "same_side={:2d}/{:2d} ({:.3f}) "
             "large_offset_bins={:2d} "
             "max|offset/CV|={:.5g} "
-            "max|offset|/halfspread={:.5g}"
-            .format(
+            "max|offset|/halfspread={:.5g}".format(
                 bandname,
                 status,
                 result["n_same_side"],
@@ -283,6 +294,7 @@ def analyze_hist(f, hname, detailed_bands=None):
                 print_detailed_two_universe_check(h, bandname)
 
     return flagged
+
 
 def main():
     path = sys.argv[1] if len(sys.argv) > 1 else DEFAULT_FILE
@@ -317,7 +329,9 @@ def main():
     hist_names = get_hist_names(f, include_2d=include_2d, name_filter=name_filter)
 
     print("Opened:", path)
-    print("Found {} histograms matching filter={!r}".format(len(hist_names), name_filter))
+    print(
+        "Found {} histograms matching filter={!r}".format(len(hist_names), name_filter)
+    )
 
     all_flagged = []
 
@@ -356,8 +370,7 @@ def main():
                 "same_side={:2d}/{:2d} ({:.3f}) "
                 "large_offset_bins={:2d} "
                 "max|offset/CV|={:.5g} "
-                "max|offset|/halfspread={:.5g}"
-                .format(
+                "max|offset|/halfspread={:.5g}".format(
                     hname,
                     r["band"],
                     r["n_same_side"],
@@ -370,6 +383,7 @@ def main():
             )
 
     f.Close()
+
 
 if __name__ == "__main__":
     main()

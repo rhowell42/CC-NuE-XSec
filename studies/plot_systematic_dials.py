@@ -24,14 +24,16 @@ DEFAULT_BANDS = [
     "MK_model",
 ]
 
+
 def safe_name(s):
     return (
         s.replace("/", "_")
-         .replace(" ", "_")
-         .replace("(", "")
-         .replace(")", "")
-         .replace(",", "_")
+        .replace(" ", "_")
+        .replace("(", "")
+        .replace(")", "")
+        .replace(",", "_")
     )
+
 
 def clone_th1(obj, name):
     h = ROOT.TH1D(obj)
@@ -40,16 +42,18 @@ def clone_th1(obj, name):
     h.SetStats(0)
     return h
 
+
 def get_band_names(h):
     return [str(x) for x in h.GetVertErrorBandNames()]
+
 
 def make_universe_stats(h, bandname):
     band = h.GetVertErrorBand(bandname)
     n = band.GetNHists()
 
     h_mean = ROOT.TH1D(h)
-    h_min  = ROOT.TH1D(h)
-    h_max  = ROOT.TH1D(h)
+    h_min = ROOT.TH1D(h)
+    h_max = ROOT.TH1D(h)
 
     h_mean.SetName(f"{h.GetName()}_{bandname}_mean")
     h_min.SetName(f"{h.GetName()}_{bandname}_min")
@@ -73,6 +77,7 @@ def make_universe_stats(h, bandname):
         h_max.SetBinContent(b, max(vals))
 
     return h_mean, h_min, h_max
+
 
 def compute_asymmetry_summary(h, bandname):
     band = h.GetVertErrorBand(bandname)
@@ -107,7 +112,9 @@ def compute_asymmetry_summary(h, bandname):
 
         max_abs_mean_shift = max(max_abs_mean_shift, abs(mean_shift))
         max_envelope_width = max(max_envelope_width, envelope_width)
-        max_abs_pull = max(max_abs_pull, max(abs(min_ratio - 1.0), abs(max_ratio - 1.0)))
+        max_abs_pull = max(
+            max_abs_pull, max(abs(min_ratio - 1.0), abs(max_ratio - 1.0))
+        )
 
         same_side = False
         mid_shift = None
@@ -126,24 +133,28 @@ def compute_asymmetry_summary(h, bandname):
                 n_same_side += 1
 
             max_abs_mid_shift = max(max_abs_mid_shift, abs(mid_shift))
-            offset_over_halfspread = abs(mid_shift) / halfspread if halfspread else float("inf")
+            offset_over_halfspread = (
+                abs(mid_shift) / halfspread if halfspread else float("inf")
+            )
 
-        rows.append({
-            "bin": b,
-            "xlo": h.GetXaxis().GetBinLowEdge(b),
-            "xhi": h.GetXaxis().GetBinUpEdge(b),
-            "cv": cv,
-            "bandcv_ratio": bcv / cv if cv else 0.0,
-            "mean_ratio": mean_ratio,
-            "min_ratio": min_ratio,
-            "max_ratio": max_ratio,
-            "mean_shift": mean_shift,
-            "envelope_width": envelope_width,
-            "mid_shift": mid_shift,
-            "halfspread": halfspread,
-            "offset_over_halfspread": offset_over_halfspread,
-            "same_side": same_side,
-        })
+        rows.append(
+            {
+                "bin": b,
+                "xlo": h.GetXaxis().GetBinLowEdge(b),
+                "xhi": h.GetXaxis().GetBinUpEdge(b),
+                "cv": cv,
+                "bandcv_ratio": bcv / cv if cv else 0.0,
+                "mean_ratio": mean_ratio,
+                "min_ratio": min_ratio,
+                "max_ratio": max_ratio,
+                "mean_shift": mean_shift,
+                "envelope_width": envelope_width,
+                "mid_shift": mid_shift,
+                "halfspread": halfspread,
+                "offset_over_halfspread": offset_over_halfspread,
+                "same_side": same_side,
+            }
+        )
 
     same_side_frac = n_same_side / float(n_nonzero) if n_nonzero else 0.0
 
@@ -159,6 +170,7 @@ def compute_asymmetry_summary(h, bandname):
         "max_envelope_width": max_envelope_width,
         "rows": rows,
     }
+
 
 def print_asymmetry_summary(summary):
     band = summary["band"]
@@ -196,7 +208,14 @@ def print_asymmetry_summary(summary):
 
     print(
         "{:>4s} {:>15s} {:>12s} {:>12s} {:>12s} {:>12s} {:>12s} {:>10s}".format(
-            "bin", "x-range", "bandCV/CV", "mean/CV", "min/CV", "max/CV", "midShift", "sameSide"
+            "bin",
+            "x-range",
+            "bandCV/CV",
+            "mean/CV",
+            "min/CV",
+            "max/CV",
+            "midShift",
+            "sameSide",
         )
     )
 
@@ -216,6 +235,7 @@ def print_asymmetry_summary(summary):
                 str(r["same_side"]),
             )
         )
+
 
 def make_ratio_hist(num, den, name):
     """
@@ -241,6 +261,7 @@ def make_ratio_hist(num, den, name):
             r.SetBinError(b, 0.0)
 
     return r
+
 
 def plot_band(h, bandname, outdir):
     if not h.HasVertErrorBand(bandname):
@@ -275,7 +296,12 @@ def plot_band(h, bandname, outdir):
     h_max.SetLineStyle(3)
 
     univs = []
-    ymax = max(h_cv.GetMaximum(), h_bandcv.GetMaximum(), h_mean.GetMaximum(), h_max.GetMaximum())
+    ymax = max(
+        h_cv.GetMaximum(),
+        h_bandcv.GetMaximum(),
+        h_mean.GetMaximum(),
+        h_max.GetMaximum(),
+    )
 
     for i in range(n):
         hu = clone_th1(band.GetHist(i), f"{h.GetName()}_{bandname}_u{i}")
@@ -284,7 +310,9 @@ def plot_band(h, bandname, outdir):
         univs.append(hu)
         ymax = max(ymax, hu.GetMaximum())
 
-    c = ROOT.TCanvas(f"c_{safe_name(h.GetName())}_{safe_name(bandname)}", "", 1200, 1000)
+    c = ROOT.TCanvas(
+        f"c_{safe_name(h.GetName())}_{safe_name(bandname)}", "", 1200, 1000
+    )
     c.Divide(1, 2)
 
     # Top pad
@@ -395,13 +423,33 @@ def plot_band(h, bandname, outdir):
     c.Update()
 
     # Keep references alive
-    c._objs = [h_cv, h_bandcv, h_mean, h_min, h_max, leg, frame, line, r_mean, r_min, r_max, r_bandcv] + univs + ratios
+    c._objs = (
+        [
+            h_cv,
+            h_bandcv,
+            h_mean,
+            h_min,
+            h_max,
+            leg,
+            frame,
+            line,
+            r_mean,
+            r_min,
+            r_max,
+            r_bandcv,
+        ]
+        + univs
+        + ratios
+    )
 
-    outname = os.path.join(outdir, f"{safe_name(h.GetName())}_{safe_name(bandname)}.png")
+    outname = os.path.join(
+        outdir, f"{safe_name(h.GetName())}_{safe_name(bandname)}.png"
+    )
     c.SaveAs(outname)
     print("Saved", outname)
 
     return compute_asymmetry_summary(h, bandname)
+
 
 def main():
     path = sys.argv[1] if len(sys.argv) > 1 else DEFAULT_FILE
@@ -469,7 +517,13 @@ def main():
 
     print(
         "{:30s} {:>5s} {:>12s} {:>14s} {:>14s} {:>14s} {:>12s}".format(
-            "band", "nU", "sameSide", "max|mean-1|", "max|mid-1|", "max pull", "max width"
+            "band",
+            "nU",
+            "sameSide",
+            "max|mean-1|",
+            "max|mid-1|",
+            "max pull",
+            "max width",
         )
     )
 
@@ -478,7 +532,11 @@ def main():
             "{:30s} {:5d} {:>12s} {:14.5g} {:14.5g} {:14.5g} {:14.5g}".format(
                 s["band"],
                 s["n_universes"],
-                f"{s['n_same_side']}/{s['n_nonzero']}" if s["n_universes"] == 2 else "NA",
+                (
+                    f"{s['n_same_side']}/{s['n_nonzero']}"
+                    if s["n_universes"] == 2
+                    else "NA"
+                ),
                 s["max_abs_mean_shift"],
                 s["max_abs_mid_shift"] if s["n_universes"] == 2 else 0.0,
                 s["max_abs_pull"],
@@ -487,6 +545,7 @@ def main():
         )
 
     f.Close()
+
 
 if __name__ == "__main__":
     main()

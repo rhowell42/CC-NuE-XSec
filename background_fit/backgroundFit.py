@@ -30,6 +30,7 @@ from config.DrawingConfig import (
 mnvplotter = PlotUtils.MnvPlotter()
 
 from config.SystematicsConfig import CONSOLIDATED_ERROR_GROUPS
+
 mnvplotter.error_summary_group_map.clear()
 for k, v in CONSOLIDATED_ERROR_GROUPS.items():
     vec = ROOT.vector("std::string")()
@@ -39,7 +40,6 @@ for k, v in CONSOLIDATED_ERROR_GROUPS.items():
 
 # Stop ROOT from owning histograms (avoid segfaults / double-deletes)
 ROOT.TH1.AddDirectory(False)
-
 
 
 # -----------------------------------------------------------------------------
@@ -63,14 +63,15 @@ def MakeComparableMnvHXD(target_hist, scale_hists, y_axis=False):
             ny = i // xbins
 
             coord = (
-                target_hist.GetYaxis().GetBinCenter(ny) if y_axis
+                target_hist.GetYaxis().GetBinCenter(ny)
+                if y_axis
                 else target_hist.GetXaxis().GetBinCenter(nx)
             )
             k = sh.FindBin(coord)
 
             # CV
             out.SetBinContent(i, sh.GetBinContent(k))
-            out.SetBinError(i,   sh.GetBinError(k))
+            out.SetBinError(i, sh.GetBinError(k))
 
             # vertical error bands (universes)
             for bandname in sh.GetErrorBandNames():
@@ -86,10 +87,9 @@ def MakeComparableMnvHXD(target_hist, scale_hists, y_axis=False):
                     out_u = out_band.GetHist(u)
                     src_u = src_band.GetHist(u)
                     out_u.SetBinContent(i, src_u.GetBinContent(k))
-                    out_u.SetBinError(i,   src_u.GetBinError(k))
+                    out_u.SetBinError(i, src_u.GetBinError(k))
 
     return new_scale
-
 
 
 # -----------------------------------------------------------------------------
@@ -116,6 +116,7 @@ def MakeComparableMnvHXD(target_hist, scale_hists, y_axis=False):
 #                     "Write universes only: pass uni_idx."
 #                 )
 #             target = hout.GetVertErrorBand(errorband).GetHist(uni_idx)
+
 
 #         for b in range(0, target.GetNbinsX() + 2):
 #             target.SetBinContent(b, hin.GetBinContent(b))
@@ -175,6 +176,7 @@ def WriteScaleToMnvH1D(out_hists, in_hists, errorband=None, uni_idx=None):
 # NEW: matrix fit per bin (works for any #regions and #components)
 # -------------------------------------------------------------------------
 
+
 # def _get_region_hist(hist_holder, error_band=None, uni_idx=None):
 #     """
 #     Return the appropriate MnvH1D to use for a region given (CV / errorband / universe).
@@ -201,7 +203,10 @@ def _build_component_sums(recipe, mc_holder, error_band=None, uni_idx=None):
     Returns: dict[comp] -> MnvH1D (cloned & filled)
     """
     href = _get_region_hist(mc_holder, error_band, uni_idx)
-    out = {comp: href.Clone(f"sum_{mc_holder.sideband}_{comp}") for comp in recipe.components}
+    out = {
+        comp: href.Clone(f"sum_{mc_holder.sideband}_{comp}")
+        for comp in recipe.components
+    }
     for comp in out:
         out[comp].Reset()
 
@@ -301,12 +306,13 @@ def _build_fixed_sum(recipe, mc_holder, error_band=None, uni_idx=None):
 
 #     return x
 
+
 def _solve_scales_per_bin_tsvd(
     A_cols,
     b_vec,
     prior=None,
-    kmax=None,          # e.g. recipe.kreg == 3 means "keep 3 modes"
-    tol=None,           # optional alternative: relative cutoff; if set, used to define keep set
+    kmax=None,  # e.g. recipe.kreg == 3 means "keep 3 modes"
+    tol=None,  # optional alternative: relative cutoff; if set, used to define keep set
     clamp_nonneg=True,
     min_total_mc=None,  # low-stat fallback threshold (total floated MC across all regions & comps)
     want_diag=False,
@@ -379,13 +385,29 @@ def _solve_scales_per_bin_tsvd(
     sig = svd.GetSig()  # length min(R,K)
     nsv = sig.GetNrows()
     if nsv == 0:
-        diag = {"used_fallback": True, "total_mc": total_mc, "nsv": 0, "n_kept": 0, "svals": [], "smax": 0.0, "smin_kept": 0.0}
+        diag = {
+            "used_fallback": True,
+            "total_mc": total_mc,
+            "nsv": 0,
+            "n_kept": 0,
+            "svals": [],
+            "smax": 0.0,
+            "smin_kept": 0.0,
+        }
         return (prior, diag) if want_diag else prior
 
     svals = [float(sig[i]) for i in range(nsv)]
     smax = max(svals) if svals else 0.0
     if smax <= 0.0:
-        diag = {"used_fallback": True, "total_mc": total_mc, "nsv": nsv, "n_kept": 0, "svals": svals, "smax": smax, "smin_kept": 0.0}
+        diag = {
+            "used_fallback": True,
+            "total_mc": total_mc,
+            "nsv": nsv,
+            "n_kept": 0,
+            "svals": svals,
+            "smax": smax,
+            "smin_kept": 0.0,
+        }
         return (prior, diag) if want_diag else prior
 
     # Decide which modes to keep
@@ -398,7 +420,15 @@ def _solve_scales_per_bin_tsvd(
         keep = list(range(nsv))
 
     if len(keep) == 0:
-        diag = {"used_fallback": True, "total_mc": total_mc, "nsv": nsv, "n_kept": 0, "svals": svals, "smax": smax, "smin_kept": 0.0}
+        diag = {
+            "used_fallback": True,
+            "total_mc": total_mc,
+            "nsv": nsv,
+            "n_kept": 0,
+            "svals": svals,
+            "smax": smax,
+            "smin_kept": 0.0,
+        }
         return (prior, diag) if want_diag else prior
 
     U = svd.GetU()  # (R x nsv)
@@ -439,8 +469,8 @@ def _solve_scales_per_bin_tsvd(
 
 
 def _solve_scales_all_bins_smooth_2comp(
-    A_cols_by_bin,   # list over bins: [ [col_comp0, col_comp1], ... ], each col is list over regions
-    b_vec_by_bin,    # list over bins: [ [b_r...], ... ]
+    A_cols_by_bin,  # list over bins: [ [col_comp0, col_comp1], ... ], each col is list over regions
+    b_vec_by_bin,  # list over bins: [ [b_r...], ... ]
     prior=(1.0, 1.0),
     lam_bkg=1.0,
     lam_sig=1.0,
@@ -496,8 +526,8 @@ def _solve_scales_all_bins_smooth_2comp(
             d = b_vec_by_bin[b]
 
             # columns across regions
-            a0 = A_cols[0]   # background component
-            a1 = A_cols[1]   # signal component
+            a0 = A_cols[0]  # background component
+            a1 = A_cols[1]  # signal component
 
             # Build normal equations for this bin:
             #   M x = y
@@ -505,24 +535,24 @@ def _solve_scales_all_bins_smooth_2comp(
             m00 = 0.0
             m01 = 0.0
             m11 = 0.0
-            y0  = 0.0
-            y1  = 0.0
+            y0 = 0.0
+            y1 = 0.0
 
             for r in range(len(d)):
                 m00 += a0[r] * a0[r]
                 m01 += a0[r] * a1[r]
                 m11 += a1[r] * a1[r]
-                y0  += a0[r] * d[r]
-                y1  += a1[r] * d[r]
+                y0 += a0[r] * d[r]
+                y1 += a1[r] * d[r]
 
             # Optional prior: add penalty
             #   prior_bkg * (sb - prior[0])^2 + prior_sig * (ss - prior[1])^2
             if use_prior:
                 m00 += prior_bkg
-                y0  += prior_bkg * prior[0]
+                y0 += prior_bkg * prior[0]
 
                 m11 += prior_sig
-                y1  += prior_sig * prior[1]
+                y1 += prior_sig * prior[1]
 
             det = m00 * m11 - m01 * m01
 
@@ -531,7 +561,7 @@ def _solve_scales_all_bins_smooth_2comp(
                 sb = prior[0]
                 ss = prior[1]
             else:
-                sb = ( y0 * m11 - y1 * m01) / det
+                sb = (y0 * m11 - y1 * m01) / det
                 ss = (-y0 * m01 + y1 * m00) / det
 
             if clamp_nonneg:
@@ -549,7 +579,7 @@ def _solve_scales_all_bins_smooth_2comp(
     npar = 2 * nbins  # [bkg bin0..N-1, sig bin0..N-1]
 
     H = ROOT.TMatrixD(npar, npar)  # normal matrix
-    y = ROOT.TVectorD(npar)        # RHS
+    y = ROOT.TVectorD(npar)  # RHS
 
     def ibkg(b):
         return b
@@ -571,15 +601,15 @@ def _solve_scales_all_bins_smooth_2comp(
         ata00 = 0.0
         ata01 = 0.0
         ata11 = 0.0
-        atd0  = 0.0
-        atd1  = 0.0
+        atd0 = 0.0
+        atd1 = 0.0
 
         for r in range(len(d)):
             ata00 += a0[r] * a0[r]
             ata01 += a0[r] * a1[r]
             ata11 += a1[r] * a1[r]
-            atd0  += a0[r] * d[r]
-            atd1  += a1[r] * d[r]
+            atd0 += a0[r] * d[r]
+            atd1 += a1[r] * d[r]
 
         i0 = ibkg(b)
         i1 = isig(b)
@@ -608,13 +638,13 @@ def _solve_scales_all_bins_smooth_2comp(
     if curvature:
         # second differences: x_{b+1} - 2x_b + x_{b-1}
         for b in range(1, nbins - 1):
-            add_penalty([ibkg(b-1), ibkg(b), ibkg(b+1)], [1.0, -2.0, 1.0], lam_bkg)
-            add_penalty([isig(b-1), isig(b), isig(b+1)], [1.0, -2.0, 1.0], lam_sig)
+            add_penalty([ibkg(b - 1), ibkg(b), ibkg(b + 1)], [1.0, -2.0, 1.0], lam_bkg)
+            add_penalty([isig(b - 1), isig(b), isig(b + 1)], [1.0, -2.0, 1.0], lam_sig)
     else:
         # first differences: x_{b+1} - x_b
         for b in range(nbins - 1):
-            add_penalty([ibkg(b), ibkg(b+1)], [-1.0, 1.0], lam_bkg)
-            add_penalty([isig(b), isig(b+1)], [-1.0, 1.0], lam_sig)
+            add_penalty([ibkg(b), ibkg(b + 1)], [-1.0, 1.0], lam_bkg)
+            add_penalty([isig(b), isig(b + 1)], [-1.0, 1.0], lam_sig)
 
     # -----------------------------
     # optional prior anchor
@@ -646,7 +676,9 @@ def _solve_scales_all_bins_smooth_2comp(
     return xb, xs
 
 
-def RunUniverseMinimizer_MatrixFit(recipe, data_holders, mc_holders, error_band=None, uni_idx=None, kreg=None):
+def RunUniverseMinimizer_MatrixFit(
+    recipe, data_holders, mc_holders, error_band=None, uni_idx=None, kreg=None
+):
     """
     Solve for scale factors per bin for all components in recipe, using all regions in recipe.
 
@@ -655,7 +687,11 @@ def RunUniverseMinimizer_MatrixFit(recipe, data_holders, mc_holders, error_band=
     Returns: dict[comp] -> MnvH1D scale histogram (same binning as HIST_TO_FIT ref)
     """
     if kreg is None:
-        kreg = BackgroundFitConfig.REGULATION_PARAMETER if hasattr(BackgroundFitConfig, "REGULATION_PARAMETER") else 0.0
+        kreg = (
+            BackgroundFitConfig.REGULATION_PARAMETER
+            if hasattr(BackgroundFitConfig, "REGULATION_PARAMETER")
+            else 0.0
+        )
     if recipe.kreg is not None:
         # recipe.kreg is "TSVD truncation" in your config; keep that name for later.
         # Here we interpret kreg as Tikhonov strength, not truncation.
@@ -664,7 +700,7 @@ def RunUniverseMinimizer_MatrixFit(recipe, data_holders, mc_holders, error_band=
     # Choose a reference hist for binning (use Signal region data)
     # href = _get_region_hist(data_holders[recipe.regions[0]], error_band, uni_idx)
     href = _get_region_hist(data_holders[recipe.regions[0]], use_universe=False)
-    
+
     # define tag early so diagnostics inside loop can use it
     tag = "CV" if error_band is None else f"{error_band}[{uni_idx}]"
 
@@ -677,11 +713,11 @@ def RunUniverseMinimizer_MatrixFit(recipe, data_holders, mc_holders, error_band=
     diag = {
         "n_bins_total": 0,
         "n_bins_fallback": 0,
-        "n_bins_dropped": 0,   # kept < full rank
-        "drop_by_nkept": {},   # {n_kept: count}
-        "fallback_bins": [],   # list of (bin, xcenter, total_mc)
-        "dropped_bins": [],    # list of (bin, xcenter, n_kept, svals, total_mc)
-        "worst_cond_bins": [], # list of (bin, xcenter, smin_kept/smax, n_kept)
+        "n_bins_dropped": 0,  # kept < full rank
+        "drop_by_nkept": {},  # {n_kept: count}
+        "fallback_bins": [],  # list of (bin, xcenter, total_mc)
+        "dropped_bins": [],  # list of (bin, xcenter, n_kept, svals, total_mc)
+        "worst_cond_bins": [],  # list of (bin, xcenter, smin_kept/smax, n_kept)
     }
 
     # configurable threshold (events); pick 1.0 as you suggested
@@ -692,15 +728,19 @@ def RunUniverseMinimizer_MatrixFit(recipe, data_holders, mc_holders, error_band=
     # For TSVD keep count: interpret recipe.kreg as kmax if set, else keep all
     # kmax = getattr(recipe, "kreg", None)
     kmax_used = None
-    tol = 0.02   # or getattr(recipe, "tol", None)
+    tol = 0.02  # or getattr(recipe, "tol", None)
 
     # Build component sums + fixed sums for each region once
     comp_sums_by_region = {}
     fixed_by_region = {}
     data_by_region = {}
     for reg in recipe.regions:
-        comp_sums_by_region[reg] = _build_component_sums(recipe, mc_holders[reg], error_band, uni_idx)
-        fixed_by_region[reg] = _build_fixed_sum(recipe, mc_holders[reg], error_band, uni_idx)
+        comp_sums_by_region[reg] = _build_component_sums(
+            recipe, mc_holders[reg], error_band, uni_idx
+        )
+        fixed_by_region[reg] = _build_fixed_sum(
+            recipe, mc_holders[reg], error_band, uni_idx
+        )
         # data_by_region[reg] = _get_region_hist(data_holders[reg], error_band, uni_idx)
         data_by_region[reg] = _get_region_hist(data_holders[reg], use_universe=False)
 
@@ -721,7 +761,7 @@ def RunUniverseMinimizer_MatrixFit(recipe, data_holders, mc_holders, error_band=
 
             for b in range(0, data_by_region[reg].GetNbinsX() + 2):
                 data_by_region[reg].SetBinContent(b, mct.GetBinContent(b))
-                data_by_region[reg].SetBinError(b,   mct.GetBinError(b))
+                data_by_region[reg].SetBinError(b, mct.GetBinError(b))
 
     # Solve bin-by-bin
     nb = href.GetNbinsX()
@@ -732,7 +772,9 @@ def RunUniverseMinimizer_MatrixFit(recipe, data_holders, mc_holders, error_band=
         # b_vec = data - fixed for each region
         b_vec = []
         for reg in recipe.regions:
-            bval = data_by_region[reg].GetBinContent(b) - fixed_by_region[reg].GetBinContent(b)
+            bval = data_by_region[reg].GetBinContent(b) - fixed_by_region[
+                reg
+            ].GetBinContent(b)
             b_vec.append(bval)
 
         # A matrix columns (per component): A_cols[k][r] = MC_comp(reg,r,bin b)
@@ -768,18 +810,23 @@ def RunUniverseMinimizer_MatrixFit(recipe, data_holders, mc_holders, error_band=
             }
         else:
             x, d = _solve_scales_per_bin_tsvd(
-                A_cols, b_vec,
-                prior=[1.0]*len(recipe.components),
+                A_cols,
+                b_vec,
+                prior=[1.0] * len(recipe.components),
                 kmax=kmax_used,
-                tol=tol,        
+                tol=tol,
                 clamp_nonneg=True,
                 min_total_mc=None,
-                want_diag=True
+                want_diag=True,
             )
         diag["n_bins_total"] += 1
 
         # bin x center (works for 1D)
-        xcenter = href.GetXaxis().GetBinCenter(b) if 1 <= b <= href.GetNbinsX() else float("nan")
+        xcenter = (
+            href.GetXaxis().GetBinCenter(b)
+            if 1 <= b <= href.GetNbinsX()
+            else float("nan")
+        )
 
         if d["used_fallback"]:
             diag["n_bins_fallback"] += 1
@@ -789,21 +836,30 @@ def RunUniverseMinimizer_MatrixFit(recipe, data_holders, mc_holders, error_band=
             # Print singular values if very truncated
             if d["n_kept"] <= 2:
                 sv = ",".join(f"{s:.3g}" for s in d["svals"])
-                print(f"[TSVD-DIAG {tag}] bin b={b} x={xcenter:.3g} kept={d['n_kept']} s=[{sv}] totalMC={d['total_mc']:.3g}")
+                print(
+                    f"[TSVD-DIAG {tag}] bin b={b} x={xcenter:.3g} kept={d['n_kept']} s=[{sv}] totalMC={d['total_mc']:.3g}"
+                )
 
             # full rank is min(R,K)
             full_rank = min(len(recipe.regions), len(recipe.components))
             if d["n_kept"] < full_rank:
                 diag["n_bins_dropped"] += 1
-                diag["drop_by_nkept"][d["n_kept"]] = diag["drop_by_nkept"].get(d["n_kept"], 0) + 1
-                diag["dropped_bins"].append((b, xcenter, d["n_kept"], d["svals"], d["total_mc"]))
+                diag["drop_by_nkept"][d["n_kept"]] = (
+                    diag["drop_by_nkept"].get(d["n_kept"], 0) + 1
+                )
+                diag["dropped_bins"].append(
+                    (b, xcenter, d["n_kept"], d["svals"], d["total_mc"])
+                )
 
             # condition-ish metric: smin_kept/smax (smaller => more ill-conditioned)
-            in_range = (1 <= b <= href.GetNbinsX())
+            in_range = 1 <= b <= href.GetNbinsX()
             if in_range:
-                ratio = (d["smin_kept"] / d["smax"]) if (d["smax"] > 0 and d["smin_kept"] > 0) else 0.0
+                ratio = (
+                    (d["smin_kept"] / d["smax"])
+                    if (d["smax"] > 0 and d["smin_kept"] > 0)
+                    else 0.0
+                )
                 diag["worst_cond_bins"].append((b, xcenter, ratio, d["n_kept"]))
-
 
         for ic, comp in enumerate(recipe.components):
             scales[comp].SetBinContent(b, x[ic])
@@ -819,33 +875,40 @@ def RunUniverseMinimizer_MatrixFit(recipe, data_holders, mc_holders, error_band=
         reg_mode.append(f"tol={tol}")
     reg_mode_str = " ".join(reg_mode) if reg_mode else "no_reg"
 
-    print(f"[TSVD-DIAG {tag}] bins={nb} fallback={diag['n_bins_fallback']} dropped={diag['n_bins_dropped']} "
-        f"min_total_mc={min_total_mc} {reg_mode_str}")
+    print(
+        f"[TSVD-DIAG {tag}] bins={nb} fallback={diag['n_bins_fallback']} dropped={diag['n_bins_dropped']} "
+        f"min_total_mc={min_total_mc} {reg_mode_str}"
+    )
 
     if diag["drop_by_nkept"]:
-        items = ", ".join([f"kept{nk}:{ct}" for nk, ct in sorted(diag["drop_by_nkept"].items())])
+        items = ", ".join(
+            [f"kept{nk}:{ct}" for nk, ct in sorted(diag["drop_by_nkept"].items())]
+        )
         print(f"[TSVD-DIAG {tag}] dropped breakdown: {items}")
 
     # Show worst-conditioned bins (lowest smin_kept/smax)
     diag["worst_cond_bins"].sort(key=lambda t: t[2])  # ascending ratio
-    for (bb, xc, ratio, nk) in diag["worst_cond_bins"][:5]:
+    for bb, xc, ratio, nk in diag["worst_cond_bins"][:5]:
         if not math.isnan(xc):
-            print(f"[TSVD-DIAG {tag}] worst bin b={bb} x={xc:.3g} smin/smax={ratio:.3g} n_kept={nk}")
+            print(
+                f"[TSVD-DIAG {tag}] worst bin b={bb} x={xc:.3g} smin/smax={ratio:.3g} n_kept={nk}"
+            )
         else:
-            print(f"[TSVD-DIAG {tag}] worst bin b={bb} smin/smax={ratio:.3g} n_kept={nk}")
+            print(
+                f"[TSVD-DIAG {tag}] worst bin b={bb} smin/smax={ratio:.3g} n_kept={nk}"
+            )
 
     # Show fallback bins (low MC)
     if diag["n_bins_fallback"] > 0:
-        for (bb, xc, tmc) in diag["fallback_bins"][:10]:
+        for bb, xc, tmc in diag["fallback_bins"][:10]:
             if not math.isnan(xc):
-                print(f"[TSVD-DIAG {tag}] fallback bin b={bb} x={xc:.3g} totalMC={tmc:.3g}")
+                print(
+                    f"[TSVD-DIAG {tag}] fallback bin b={bb} x={xc:.3g} totalMC={tmc:.3g}"
+                )
             else:
                 print(f"[TSVD-DIAG {tag}] fallback bin b={bb} totalMC={tmc:.3g}")
 
     return scales
-
-
-
 
 
 def Evaluate2CompChi2(
@@ -862,9 +925,9 @@ def Evaluate2CompChi2(
     # -------------------------
     chi2_data = 0.0
     for b in range(len(A_cols_by_bin)):
-        a_bkg = A_cols_by_bin[b][0]   # list over regions
-        a_sig = A_cols_by_bin[b][1]   # list over regions
-        dvec  = b_vec_by_bin[b]       # data-fixed over regions
+        a_bkg = A_cols_by_bin[b][0]  # list over regions
+        a_sig = A_cols_by_bin[b][1]  # list over regions
+        dvec = b_vec_by_bin[b]  # data-fixed over regions
 
         for r in range(len(dvec)):
             pred = a_bkg[r] * xb[b] + a_sig[r] * xs[b]
@@ -878,28 +941,33 @@ def Evaluate2CompChi2(
 
     if curvature:
         for b in range(1, len(xb) - 1):
-            db = xb[b+1] - 2.0 * xb[b] + xb[b-1]
-            ds = xs[b+1] - 2.0 * xs[b] + xs[b-1]
+            db = xb[b + 1] - 2.0 * xb[b] + xb[b - 1]
+            ds = xs[b + 1] - 2.0 * xs[b] + xs[b - 1]
             chi2_pen += lam_bkg * db * db
             chi2_pen += lam_sig * ds * ds
     else:
         for b in range(len(xb) - 1):
-            db = xb[b+1] - xb[b]
-            ds = xs[b+1] - xs[b]
+            db = xb[b + 1] - xb[b]
+            ds = xs[b + 1] - xs[b]
             chi2_pen += lam_bkg * db * db
             chi2_pen += lam_sig * ds * ds
 
     chi2_tot = chi2_data + chi2_pen
     return chi2_data, chi2_pen, chi2_tot
 
-def RunUniverseMinimizer_MatrixFit_2CompSmooth(recipe, data_holders, mc_holders, error_band=None, uni_idx=None):
+
+def RunUniverseMinimizer_MatrixFit_2CompSmooth(
+    recipe, data_holders, mc_holders, error_band=None, uni_idx=None
+):
     """
     Special solver for 2-component recipes:
       - build all bins
       - solve globally across bins with smoothness penalty
     """
     if len(recipe.components) != 2:
-        raise RuntimeError("RunUniverseMinimizer_MatrixFit_2CompSmooth requires exactly 2 components")
+        raise RuntimeError(
+            "RunUniverseMinimizer_MatrixFit_2CompSmooth requires exactly 2 components"
+        )
 
     # href = _get_region_hist(data_holders[recipe.regions[0]], error_band, uni_idx)
     href = _get_region_hist(data_holders[recipe.regions[0]], use_universe=False)
@@ -914,8 +982,12 @@ def RunUniverseMinimizer_MatrixFit_2CompSmooth(recipe, data_holders, mc_holders,
     data_by_region = {}
 
     for reg in recipe.regions:
-        comp_sums_by_region[reg] = _build_component_sums(recipe, mc_holders[reg], error_band, uni_idx)
-        fixed_by_region[reg] = _build_fixed_sum(recipe, mc_holders[reg], error_band, uni_idx)
+        comp_sums_by_region[reg] = _build_component_sums(
+            recipe, mc_holders[reg], error_band, uni_idx
+        )
+        fixed_by_region[reg] = _build_fixed_sum(
+            recipe, mc_holders[reg], error_band, uni_idx
+        )
         # data_by_region[reg] = _get_region_hist(data_holders[reg], error_band, uni_idx)
         data_by_region[reg] = _get_region_hist(data_holders[reg], use_universe=False)
 
@@ -924,10 +996,14 @@ def RunUniverseMinimizer_MatrixFit_2CompSmooth(recipe, data_holders, mc_holders,
             mctot = mc_holders[reg].hists.get("Total", None)
             if mctot is None:
                 continue
-            mct = mctot if error_band is None else mctot.GetVertErrorBand(error_band).GetHist(uni_idx)
+            mct = (
+                mctot
+                if error_band is None
+                else mctot.GetVertErrorBand(error_band).GetHist(uni_idx)
+            )
             for b in range(0, data_by_region[reg].GetNbinsX() + 2):
                 data_by_region[reg].SetBinContent(b, mct.GetBinContent(b))
-                data_by_region[reg].SetBinError(b,   mct.GetBinError(b))
+                data_by_region[reg].SetBinError(b, mct.GetBinError(b))
 
     # collect only real bins; keep under/overflow at 1 later
     A_cols_by_bin = []
@@ -944,10 +1020,12 @@ def RunUniverseMinimizer_MatrixFit_2CompSmooth(recipe, data_holders, mc_holders,
     for b in range(1, href.GetNbinsX() + 1):
         if b in skip_bins:
             continue
-        
+
         b_vec = []
         for reg in recipe.regions:
-            bval = data_by_region[reg].GetBinContent(b) - fixed_by_region[reg].GetBinContent(b)
+            bval = data_by_region[reg].GetBinContent(b) - fixed_by_region[
+                reg
+            ].GetBinContent(b)
             b_vec.append(bval)
 
         A_cols = []
@@ -969,7 +1047,6 @@ def RunUniverseMinimizer_MatrixFit_2CompSmooth(recipe, data_holders, mc_holders,
         b_vec_by_bin.append(b_vec)
         real_bins.append(b)
 
-
     # curvature = getattr(recipe, "smooth_use_curvature", True)
     curvature = False
 
@@ -985,7 +1062,9 @@ def RunUniverseMinimizer_MatrixFit_2CompSmooth(recipe, data_holders, mc_holders,
     # ----------------------------------------
     lambda_scan = [0.0, 0.1, 0.3, 0.6, 1.0, 3.0, 6.0, 10.0]
 
-    print(f"[LAMBDA-SCAN {tag}] mode={'original' if use_original_binwise else ('curvature' if curvature else 'slope')} use_prior={use_prior}")
+    print(
+        f"[LAMBDA-SCAN {tag}] mode={'original' if use_original_binwise else ('curvature' if curvature else 'slope')} use_prior={use_prior}"
+    )
 
     lambda_vals = []
     chi2_data_vals = []
@@ -1036,9 +1115,15 @@ def RunUniverseMinimizer_MatrixFit_2CompSmooth(recipe, data_holders, mc_holders,
         )
 
     # --- chi2 graphs ---
-    g_data = ROOT.TGraph(len(lambda_vals), array('d', lambda_vals), array('d', chi2_data_vals))
-    g_pen  = ROOT.TGraph(len(lambda_vals), array('d', lambda_vals), array('d', chi2_pen_vals))
-    g_tot  = ROOT.TGraph(len(lambda_vals), array('d', lambda_vals), array('d', chi2_tot_vals))
+    g_data = ROOT.TGraph(
+        len(lambda_vals), array("d", lambda_vals), array("d", chi2_data_vals)
+    )
+    g_pen = ROOT.TGraph(
+        len(lambda_vals), array("d", lambda_vals), array("d", chi2_pen_vals)
+    )
+    g_tot = ROOT.TGraph(
+        len(lambda_vals), array("d", lambda_vals), array("d", chi2_tot_vals)
+    )
 
     g_pen.SetTitle(f"Lambda scan ({tag});#lambda;#chi^{{2}}")
     g_pen.SetMinimum(1e-4)
@@ -1059,15 +1144,14 @@ def RunUniverseMinimizer_MatrixFit_2CompSmooth(recipe, data_holders, mc_holders,
     leg.SetFillStyle(0)
     leg.SetBorderSize(0)
     leg.AddEntry(g_data, "#chi^{2}_{data}", "lp")
-    leg.AddEntry(g_pen,  "#chi^{2}_{pen}", "lp")
-    leg.AddEntry(g_tot,  "#chi^{2}_{tot}", "lp")
+    leg.AddEntry(g_pen, "#chi^{2}_{pen}", "lp")
+    leg.AddEntry(g_tot, "#chi^{2}_{tot}", "lp")
     leg.Draw()
 
     c_lambda.SetLogy(0)
     c_lambda.Print(f"lambda_scan_chi2_newBinning.png")
     c_lambda.SetLogy(1)
     c_lambda.Print(f"lambda_scan_chi2_newBinning_logy.png")
-
 
     # # --- max scale graphs ---
     # g_max_bkg = ROOT.TGraph(len(lambda_vals), array('d', lambda_vals), array('d', max_bkg_vals))
@@ -1092,9 +1176,6 @@ def RunUniverseMinimizer_MatrixFit_2CompSmooth(recipe, data_holders, mc_holders,
     # leg2.Draw()
 
     # c_max.Print(f"lambda_scan_maxscale_{tag}.png")
-
-
-
 
     # -------------------------------------------------
     # Actual fit with the chosen lambda values
@@ -1138,7 +1219,9 @@ def RunUniverseMinimizer_MatrixFit_2CompSmooth(recipe, data_holders, mc_holders,
         scales[comp0].SetBinContent(b, xb[i])
         scales[comp1].SetBinContent(b, xs[i])
 
-    mode = "original" if use_original_binwise else ("curvature" if curvature else "slope")
+    mode = (
+        "original" if use_original_binwise else ("curvature" if curvature else "slope")
+    )
 
     if use_original_binwise:
         print(
@@ -1152,15 +1235,19 @@ def RunUniverseMinimizer_MatrixFit_2CompSmooth(recipe, data_holders, mc_holders,
             f"prior_bkg={prior_bkg} prior_sig={prior_sig}"
         )
 
-    print(f"[SMOOTH-2COMP {tag}] chi2_data={chi2_data:.6g} chi2_pen={chi2_pen:.6g} chi2_tot={chi2_tot:.6g}")
+    print(
+        f"[SMOOTH-2COMP {tag}] chi2_data={chi2_data:.6g} chi2_pen={chi2_pen:.6g} chi2_tot={chi2_tot:.6g}"
+    )
     print(f"[SMOOTH-2COMP {tag}] {comp0}: min={min(xb):.3g} max={max(xb):.3g}")
     print(f"[SMOOTH-2COMP {tag}] {comp1}: min={min(xs):.3g} max={max(xs):.3g}")
 
     # ---- DEBUG: print bin-by-bin scales ----
     for comp in recipe.components:
         h = scales[comp]
-        vals = [(b, h.GetXaxis().GetBinCenter(b), h.GetBinContent(b))
-                for b in range(1, h.GetNbinsX()+1)]
+        vals = [
+            (b, h.GetXaxis().GetBinCenter(b), h.GetBinContent(b))
+            for b in range(1, h.GetNbinsX() + 1)
+        ]
 
         print(f"[SMOOTH-2COMP {tag}] {comp} bins:")
         for bb, xx, vv in vals:
@@ -1168,9 +1255,6 @@ def RunUniverseMinimizer_MatrixFit_2CompSmooth(recipe, data_holders, mc_holders,
     # ----------------------------------------
 
     return scales
-
-
-
 
 
 # def RunMinimizer_MatrixFit(recipe, data_holders, mc_holders, scale_hists_out):
@@ -1227,9 +1311,10 @@ def RunUniverseMinimizer_MatrixFit_2CompSmooth(recipe, data_holders, mc_holders,
 #                 )
 #             WriteScaleToMnvH1D(scale_hists_out, uni_scales, errorband=error_band, uni_idx=i)
 
+
 #         print(f"[MatrixFit] Done with universes for band {error_band} (N={nuni})")
 def RunMinimizer_MatrixFit(recipe, data_holders, mc_holders, scale_hists_out):
-    use_smooth_2comp = (len(recipe.components) == 2)
+    use_smooth_2comp = len(recipe.components) == 2
 
     # CV
     if use_smooth_2comp:
@@ -1251,7 +1336,9 @@ def RunMinimizer_MatrixFit(recipe, data_holders, mc_holders, scale_hists_out):
         band_scales = RunUniverseMinimizer_MatrixFit(
             recipe, data_holders, mc_holders, error_band=error_band, uni_idx=None
         )
-        WriteScaleToMnvH1D(scale_hists_out, band_scales, errorband=error_band, uni_idx=None)
+        WriteScaleToMnvH1D(
+            scale_hists_out, band_scales, errorband=error_band, uni_idx=None
+        )
 
         # then fill universes, also unsmoothed
         nuni = any_hist.GetVertErrorBand(error_band).GetNHists()
@@ -1259,7 +1346,9 @@ def RunMinimizer_MatrixFit(recipe, data_holders, mc_holders, scale_hists_out):
             uni_scales = RunUniverseMinimizer_MatrixFit(
                 recipe, data_holders, mc_holders, error_band=error_band, uni_idx=i
             )
-            WriteScaleToMnvH1D(scale_hists_out, uni_scales, errorband=error_band, uni_idx=i)
+            WriteScaleToMnvH1D(
+                scale_hists_out, uni_scales, errorband=error_band, uni_idx=i
+            )
 
         print(f"[MatrixFit] Done with universes for band {error_band} (N={nuni})")
 
@@ -1267,7 +1356,9 @@ def RunMinimizer_MatrixFit(recipe, data_holders, mc_holders, scale_hists_out):
 # -------------------------------------------------------------------------
 # NEW: apply scales to MC holders using recipe mapping
 # -------------------------------------------------------------------------
-def ScaleCategories_Recipe(recipe, hist_holder, scale_hists_mapped, prediction=False, signal_comp_name="Signal"):
+def ScaleCategories_Recipe(
+    recipe, hist_holder, scale_hists_mapped, prediction=False, signal_comp_name="Signal"
+):
     """
     Multiply each category histogram by the appropriate scale histogram, based on recipe.cate_to_comp.
     prediction=False: scale all floated comps (including signal comp)
@@ -1291,11 +1382,21 @@ def ScaleCategories_Recipe(recipe, hist_holder, scale_hists_mapped, prediction=F
         try:
             h.Multiply(h, scale_hists_mapped[comp])
         except Exception:
-            print(f"[MatrixFit] Multiply failed for cate={cate} region={hist_holder.sideband} comp={comp}")
+            print(
+                f"[MatrixFit] Multiply failed for cate={cate} region={hist_holder.sideband} comp={comp}"
+            )
             continue
 
 
-def TuneMC_Recipe(recipe, hist_holder, scale_hists, x_axis=False, y_axis=False, prediction=False, signal_comp_name="Signal"):
+def TuneMC_Recipe(
+    recipe,
+    hist_holder,
+    scale_hists,
+    x_axis=False,
+    y_axis=False,
+    prediction=False,
+    signal_comp_name="Signal",
+):
     """
     Apply fitted scales to hist_holder.
     If x_axis/y_axis True: first map 1D scale factors onto the hist's axis bins (needed for 2D).
@@ -1305,10 +1406,22 @@ def TuneMC_Recipe(recipe, hist_holder, scale_hists, x_axis=False, y_axis=False, 
 
     if x_axis or y_axis:
         mapped = MakeComparableMnvHXD(hist_holder.GetHist(), scale_hists, y_axis=y_axis)
-        ScaleCategories_Recipe(recipe, hist_holder, mapped, prediction=prediction, signal_comp_name=signal_comp_name)
+        ScaleCategories_Recipe(
+            recipe,
+            hist_holder,
+            mapped,
+            prediction=prediction,
+            signal_comp_name=signal_comp_name,
+        )
     else:
         # 1D hist: scales already comparable
-        ScaleCategories_Recipe(recipe, hist_holder, scale_hists, prediction=prediction, signal_comp_name=signal_comp_name)
+        ScaleCategories_Recipe(
+            recipe,
+            hist_holder,
+            scale_hists,
+            prediction=prediction,
+            signal_comp_name=signal_comp_name,
+        )
 
     hist_holder.ResumTotal()
     return True
@@ -1317,7 +1430,9 @@ def TuneMC_Recipe(recipe, hist_holder, scale_hists, x_axis=False, y_axis=False, 
 # -------------------------------------------------------------------------
 # NEW: recipe-driven background subtraction
 # -------------------------------------------------------------------------
-def BackgroundSubtraction_Recipe(recipe, data_hists, tuned_mc_hists, pred_hists, signal_comp_name="Signal"):
+def BackgroundSubtraction_Recipe(
+    recipe, data_hists, tuned_mc_hists, pred_hists, signal_comp_name="Signal"
+):
     """
     Subtract everything that is NOT mapped to the signal component.
     tuned_mc_hists: tuned MC used to subtract from data
@@ -1343,7 +1458,7 @@ def BackgroundSubtraction_Recipe(recipe, data_hists, tuned_mc_hists, pred_hists,
 
         if comp != signal_comp_name:
             SubtractPoissonHistograms(out_data, tuned_mc_hists.hists[cate])
-            SubtractPoissonHistograms(out_mc,   pred_hists.hists[cate])
+            SubtractPoissonHistograms(out_mc, pred_hists.hists[cate])
 
     return out_data, out_mc
 
@@ -1351,46 +1466,99 @@ def BackgroundSubtraction_Recipe(recipe, data_hists, tuned_mc_hists, pred_hists,
 # -------------------------------------------------------------------------
 # NEW: scaled data/mc getter (recipe-driven)
 # -------------------------------------------------------------------------
-def GetScaledDataMC_Recipe(hist, datafile, mcfile, region, recipe, scale_hists, pot_scale, scaled_hist_name=None):
+def GetScaledDataMC_Recipe(
+    hist,
+    datafile,
+    mcfile,
+    region,
+    recipe,
+    scale_hists,
+    pot_scale,
+    scaled_hist_name=None,
+):
     data_hist = HistHolder(hist, datafile, region, False, pot_scale)
-    mc_hist   = HistHolder(hist, mcfile,   region, True,  pot_scale)
-    pred_hist = HistHolder(hist, mcfile,   region, True,  pot_scale)
+    mc_hist = HistHolder(hist, mcfile, region, True, pot_scale)
+    pred_hist = HistHolder(hist, mcfile, region, True, pot_scale)
 
     # Determine if this plot is along the fitted axis
     fit_on_axis = False
     fit_on_yaxis = False
     if scaled_hist_name is not None:
-        fit_on_axis = (scaled_hist_name.upper() in data_hist.plot_name.upper()) or ("estimator" in data_hist.plot_name.lower())
+        fit_on_axis = (scaled_hist_name.upper() in data_hist.plot_name.upper()) or (
+            "estimator" in data_hist.plot_name.lower()
+        )
         if fit_on_axis:
-            fit_on_yaxis = ("_" + scaled_hist_name).upper() in data_hist.plot_name.upper() or "_estimator" in data_hist.plot_name.lower()
+            fit_on_yaxis = (
+                "_" + scaled_hist_name
+            ).upper() in data_hist.plot_name.upper() or "_estimator" in data_hist.plot_name.lower()
 
     if fit_on_axis:
-        print(f"[MatrixFit] fit {data_hist.plot_name} on {'y' if fit_on_yaxis else 'x'} axis")
-        TuneMC_Recipe(recipe, mc_hist,  scale_hists, x_axis=not fit_on_yaxis, y_axis=fit_on_yaxis, prediction=False)
-        TuneMC_Recipe(recipe, pred_hist, scale_hists, x_axis=not fit_on_yaxis, y_axis=fit_on_yaxis, prediction=True)
+        print(
+            f"[MatrixFit] fit {data_hist.plot_name} on {'y' if fit_on_yaxis else 'x'} axis"
+        )
+        TuneMC_Recipe(
+            recipe,
+            mc_hist,
+            scale_hists,
+            x_axis=not fit_on_yaxis,
+            y_axis=fit_on_yaxis,
+            prediction=False,
+        )
+        TuneMC_Recipe(
+            recipe,
+            pred_hist,
+            scale_hists,
+            x_axis=not fit_on_yaxis,
+            y_axis=fit_on_yaxis,
+            prediction=True,
+        )
     else:
         # In matrix-fit world, you usually still apply the same per-bin scales even if variable != fit variable.
         # That is: scale factors are functions of estimator, not of this variable. So no axis mapping.
-        print(f"[MatrixFit] not fitting {data_hist.plot_name} on axis; applying 1D estimator scales without mapping")
-        TuneMC_Recipe(recipe, mc_hist,  scale_hists, x_axis=False, y_axis=False, prediction=False)
-        TuneMC_Recipe(recipe, pred_hist, scale_hists, x_axis=False, y_axis=False, prediction=True)
+        print(
+            f"[MatrixFit] not fitting {data_hist.plot_name} on axis; applying 1D estimator scales without mapping"
+        )
+        TuneMC_Recipe(
+            recipe, mc_hist, scale_hists, x_axis=False, y_axis=False, prediction=False
+        )
+        TuneMC_Recipe(
+            recipe, pred_hist, scale_hists, x_axis=False, y_axis=False, prediction=True
+        )
 
     return data_hist, mc_hist, pred_hist
 
 
-def GetScaledDataMC(hist, datafile, mcfile, region, recipe, scale_hists, pot_scale=None, scaled_hist_name=None):
+def GetScaledDataMC(
+    hist,
+    datafile,
+    mcfile,
+    region,
+    recipe,
+    scale_hists,
+    pot_scale=None,
+    scaled_hist_name=None,
+):
     return GetScaledDataMC_Recipe(
-        hist, datafile, mcfile, region,
+        hist,
+        datafile,
+        mcfile,
+        region,
         recipe=recipe,
         scale_hists=scale_hists,
         pot_scale=pot_scale if pot_scale is not None else 1.0,
         scaled_hist_name=scaled_hist_name,
     )
 
-def BackgroundSubtraction(data_hists, tuned_mc_hists, pred_hists, recipe, signal_comp_name):
+
+def BackgroundSubtraction(
+    data_hists, tuned_mc_hists, pred_hists, recipe, signal_comp_name
+):
     return BackgroundSubtraction_Recipe(
-        recipe, data_hists, tuned_mc_hists, pred_hists,
-        signal_comp_name=signal_comp_name
+        recipe,
+        data_hists,
+        tuned_mc_hists,
+        pred_hists,
+        signal_comp_name=signal_comp_name,
     )
 
 
@@ -1415,11 +1583,12 @@ def GetBackground_Recipe(recipe, mc_hists, signal_comp_name="Signal"):
 
     return out_bkg
 
+
 def SubtractPoissonHistograms(h, h1):
     # save combined errors first, then subtract, then apply errors
     errs = []
     for i in range(h.GetSize()):
-        errs.append(math.sqrt(h.GetBinError(i)**2 + h1.GetBinError(i)**2))
+        errs.append(math.sqrt(h.GetBinError(i) ** 2 + h1.GetBinError(i) ** 2))
     h.Add(h1, -1)
     for i in range(h.GetSize()):
         h.SetBinError(i, errs[i])
@@ -1437,18 +1606,23 @@ def SubtractPoissonHistograms(h, h1):
 # def BackgroundSubtraction(...): pass
 # def GetScaledDataMC(...): pass
 
+
 def GetSignalCompName(recipe):
     if "Signal" in recipe.components:
         return "Signal"
     if "SignalLike" in recipe.components:
         return "SignalLike"
-    raise RuntimeError(f"Cannot determine signal component name from {recipe.components}")
+    raise RuntimeError(
+        f"Cannot determine signal component name from {recipe.components}"
+    )
 
 
 def MakeRatio_Recipe(
     recipe,
-    signalHist, sidebandHist,
-    normsignalHist, normsidebandHist,
+    signalHist,
+    sidebandHist,
+    normsignalHist,
+    normsidebandHist,
     config,
     signal_comp_name="Signal",
     include_fixed_in_bkg=True,
@@ -1488,10 +1662,10 @@ def MakeRatio_Recipe(
 
         return out
 
-    sig_bkg     = _sum_background(signalHist,     "sig_bkg")
-    sid_bkg     = _sum_background(sidebandHist,   "sid_bkg")
+    sig_bkg = _sum_background(signalHist, "sig_bkg")
+    sid_bkg = _sum_background(sidebandHist, "sid_bkg")
     normsig_bkg = _sum_background(normsignalHist, "normsig_bkg")
-    normsid_bkg = _sum_background(normsidebandHist,"normsid_bkg")
+    normsid_bkg = _sum_background(normsidebandHist, "normsid_bkg")
 
     # Optional debug: Flux band checks
     def _has_band(h, band):
@@ -1511,22 +1685,34 @@ def MakeRatio_Recipe(
 
         # Compare flux error bands pre/post tune (normalized ratio)
         c1 = ROOT.TCanvas()
-        fluxerr = sig_bkg.GetVertErrorBand(flux_band_name).GetErrorBand(True, False).Clone()
-        normfluxerr = normsig_bkg.GetVertErrorBand(flux_band_name).GetErrorBand(True, False).Clone()
+        fluxerr = (
+            sig_bkg.GetVertErrorBand(flux_band_name).GetErrorBand(True, False).Clone()
+        )
+        normfluxerr = (
+            normsig_bkg.GetVertErrorBand(flux_band_name)
+            .GetErrorBand(True, False)
+            .Clone()
+        )
         normfluxerr.Divide(normfluxerr, fluxerr)
         normfluxerr.Draw()
         c1.Print(f"{signalHist.plot_name}_sig_bkgPostTune_{flux_band_name}errband.png")
 
         c1 = ROOT.TCanvas()
-        fluxerr = sid_bkg.GetVertErrorBand(flux_band_name).GetErrorBand(True, False).Clone()
-        normfluxerr = normsid_bkg.GetVertErrorBand(flux_band_name).GetErrorBand(True, False).Clone()
+        fluxerr = (
+            sid_bkg.GetVertErrorBand(flux_band_name).GetErrorBand(True, False).Clone()
+        )
+        normfluxerr = (
+            normsid_bkg.GetVertErrorBand(flux_band_name)
+            .GetErrorBand(True, False)
+            .Clone()
+        )
         normfluxerr.Divide(normfluxerr, fluxerr)
         normfluxerr.Draw()
         c1.Print(f"{signalHist.plot_name}_sid_bkgPostTune_{flux_band_name}errband.png")
 
     # Ratio of normalized background shapes: Signal-region-bkg / Sideband-region-bkg
     isig = sig_bkg.Integral()
-    isd  = sid_bkg.Integral()
+    isd = sid_bkg.Integral()
     if isig <= 0 or isd <= 0:
         print(f"[MakeRatio_Recipe] Skip ratio: zero integral (sig={isig}, sid={isd})")
         return
@@ -1540,7 +1726,9 @@ def MakeRatio_Recipe(
     sig_bkg.SetTitle("Signal/Sideband Background Ratio")
 
     mnvplotter.DrawMCWithErrorBand(sig_bkg)
-    PlotTools.Print(AnalysisConfig.PlotPath("EN4_ratio", "Combined", "bkgratio_matrixfit"))
+    PlotTools.Print(
+        AnalysisConfig.PlotPath("EN4_ratio", "Combined", "bkgratio_matrixfit")
+    )
 
     c1 = ROOT.TCanvas()
     mnvplotter.DrawErrorSummary(sig_bkg, "TR", True, True, 0)
@@ -1565,12 +1753,17 @@ def MakePlot(data_hists, mc_hists, config):
 
     # Certain plot types expect identity slicing
     typeBool = PlotType not in ("migration", "category_hist", "hist2d")
-    slicer = config.setdefault("slicer", DefaultSlicer(data_hists)) if typeBool else PlotTools.IdentitySlicer
+    slicer = (
+        config.setdefault("slicer", DefaultSlicer(data_hists))
+        if typeBool
+        else PlotTools.IdentitySlicer
+    )
 
     # Separate legend only for multi-panel plots where it helps
     draw_seperate_legend = config.setdefault(
         "draw_seperate_legend",
-        data_hists.dimension != 1 and (PlotType not in ("migration", "category_hist", "hist2d"))
+        data_hists.dimension != 1
+        and (PlotType not in ("migration", "category_hist", "hist2d")),
     )
 
     try:
@@ -1590,15 +1783,21 @@ def MakePlot(data_hists, mc_hists, config):
 
             categories = args[0]
             for category in categories:
-                plotfunction, hists = DefaultPlotters[PlotType]["func"](data_hists, mc_hists, categories[category])
+                plotfunction, hists = DefaultPlotters[PlotType]["func"](
+                    data_hists, mc_hists, categories[category]
+                )
                 PlotTools.MakeGridPlot(
                     PlotTools.IdentitySlicer,
                     plotfunction,
                     hists,
                     draw_seperate_legend=False,
-                    title=category
+                    title=category,
                 )
-                PlotTools.Print(AnalysisConfig.PlotPath(data_hists.plot_name, data_hists.sideband, category))
+                PlotTools.Print(
+                    AnalysisConfig.PlotPath(
+                        data_hists.plot_name, data_hists.sideband, category
+                    )
+                )
                 print(f"plot {data_hists.plot_name} made for category {category}.")
 
             return True
@@ -1612,16 +1811,28 @@ def MakePlot(data_hists, mc_hists, config):
                 args = None
 
             if args is None:
-                plotfunction, hists = DefaultPlotters[PlotType]["func"](data_hists, mc_hists)
+                plotfunction, hists = DefaultPlotters[PlotType]["func"](
+                    data_hists, mc_hists
+                )
             else:
-                plotfunction, hists = DefaultPlotters[PlotType]["func"](data_hists, mc_hists, *args)
+                plotfunction, hists = DefaultPlotters[PlotType]["func"](
+                    data_hists, mc_hists, *args
+                )
 
         if PlotType == "2Dstacked":
-            PlotTools.SumGridPlots(slicer, plotfunction, hists, draw_seperate_legend=False)
+            PlotTools.SumGridPlots(
+                slicer, plotfunction, hists, draw_seperate_legend=False
+            )
         else:
-            PlotTools.MakeGridPlot(slicer, plotfunction, hists, draw_seperate_legend=False)
+            PlotTools.MakeGridPlot(
+                slicer, plotfunction, hists, draw_seperate_legend=False
+            )
 
-        PlotTools.Print(AnalysisConfig.PlotPath(data_hists.plot_name, data_hists.sideband, custom_tag))
+        PlotTools.Print(
+            AnalysisConfig.PlotPath(
+                data_hists.plot_name, data_hists.sideband, custom_tag
+            )
+        )
         print(f"plot {data_hists.plot_name} made.")
 
     except KeyError as e:
@@ -1646,8 +1857,7 @@ if __name__ == "__main__":
     # -------------------- OUTPUT KNOBS --------------------
     background_fit_tag = AnalysisConfig.bkgTune_tag
     scalefile = ROOT.TFile.Open(
-        AnalysisConfig.BackgroundFitPath(playlist, background_fit_tag),
-        "RECREATE"
+        AnalysisConfig.BackgroundFitPath(playlist, background_fit_tag), "RECREATE"
     )
 
     # Apply legacy global parameters (HIST_TO_FIT, etc.)
@@ -1660,7 +1870,9 @@ if __name__ == "__main__":
             f"No matrix-fit recipe for tag={background_fit_tag}. "
             f"Available: {list(getattr(BackgroundFitConfig,'MATRIX_RECIPE_MAP',{}).keys())}"
         )
-    print(f"[MatrixFit] Using recipe: {recipe.name} regions={recipe.regions} comps={recipe.components} kreg={recipe.kreg}")
+    print(
+        f"[MatrixFit] Using recipe: {recipe.name} regions={recipe.regions} comps={recipe.components} kreg={recipe.kreg}"
+    )
 
     # ------------------------------------------------------------
     # Determine fit axis (EN4 for CCnue, Eel for nu+e)
@@ -1682,23 +1894,33 @@ if __name__ == "__main__":
     elif "SignalLike" in recipe.components:
         signal_comp_name = "SignalLike"
     else:
-        raise RuntimeError(f"Cannot determine signal component name from recipe.components={recipe.components}")
+        raise RuntimeError(
+            f"Cannot determine signal component name from recipe.components={recipe.components}"
+        )
 
     # -------------------- BUILD REGION HIST HOLDERS (DATA/MC) --------------------
     # Dict keyed by region name, because recipes differ between CCnue and nu+e
     data_holders = {}
     mc_holders = {}
-    fit_obs = recipe.hist_observable if recipe.hist_observable is not None else BackgroundFitConfig.HIST_OBSERVABLE
+    fit_obs = (
+        recipe.hist_observable
+        if recipe.hist_observable is not None
+        else BackgroundFitConfig.HIST_OBSERVABLE
+    )
     print("fit_obs =", fit_obs)
 
     for region in recipe.regions:
         data_holders[region] = HistHolder(fit_obs, datafile, region, False)
-        mc_holders[region]   = HistHolder(fit_obs, mcfile,   region, True, pot_scale)
+        mc_holders[region] = HistHolder(fit_obs, mcfile, region, True, pot_scale)
         mc_holders[region].POTScale(False)
 
     print("\n[DEBUG] category -> component mapping coverage")
     for reg in recipe.regions:
-        keys = [k for k in mc_holders[reg].hists.keys() if k not in ("Total",) and mc_holders[reg].hists[k] is not None]
+        keys = [
+            k
+            for k in mc_holders[reg].hists.keys()
+            if k not in ("Total",) and mc_holders[reg].hists[k] is not None
+        ]
         print(f"  region={reg} Nkeys={len(keys)} example={keys[:10]}")
         unmapped = []
         for k in keys:
@@ -1706,7 +1928,6 @@ if __name__ == "__main__":
             if c is None:
                 unmapped.append(k)
         print(f"    unmapped N={len(unmapped)} example={unmapped[:15]}")
-
 
     # Keep a reference "Signal" MC HistHolder for later
     signal_mc_holder = mc_holders["Signal"]
@@ -1725,14 +1946,15 @@ if __name__ == "__main__":
     RunMinimizer_MatrixFit(recipe, data_holders, mc_holders, scale_hists)
     print("\n[DEBUG] scale hist CV ranges:")
     for comp, h in scale_hists.items():
-        mn =  1e9
+        mn = 1e9
         mx = -1e9
         for b in range(0, h.GetNbinsX() + 2):
             v = h.GetBinContent(b)
-            if v < mn: mn = v
-            if v > mx: mx = v
+            if v < mn:
+                mn = v
+            if v > mx:
+                mx = v
         print(f"  {comp:>10s}: min={mn:.3g} max={mx:.3g}")
-
 
     # -------------------- WRITE / PLOT SCALE HISTOGRAMS --------------------
     scalefile.cd()
@@ -1741,17 +1963,29 @@ if __name__ == "__main__":
 
     for comp, hist in scale_hists.items():
         # Optional: keep a real physics axis label
-        hist.GetXaxis().SetTitle(hist.GetXaxis().GetTitle())  # no-op; keeps whatever it has
+        hist.GetXaxis().SetTitle(
+            hist.GetXaxis().GetTitle()
+        )  # no-op; keeps whatever it has
         # or set explicitly:
         # hist.GetXaxis().SetTitle("E_{estimator} (GeV)" if axis_tag == "EN4" else "E_{e} (GeV)")
 
         c1 = ROOT.TCanvas()
         mnvplotter.DrawMCWithErrorBand(hist)
-        PlotTools.Print(AnalysisConfig.PlotPath(f"{axis_tag}_scales", comp, background_fit_tag), mnvplotter, c1)
+        PlotTools.Print(
+            AnalysisConfig.PlotPath(f"{axis_tag}_scales", comp, background_fit_tag),
+            mnvplotter,
+            c1,
+        )
 
         c1 = ROOT.TCanvas()
         mnvplotter.DrawErrorSummary(hist, "TR", True, True, 0)
-        PlotTools.Print(AnalysisConfig.PlotPath(f"{axis_tag}_scale_errors", comp, background_fit_tag), mnvplotter, c1)
+        PlotTools.Print(
+            AnalysisConfig.PlotPath(
+                f"{axis_tag}_scale_errors", comp, background_fit_tag
+            ),
+            mnvplotter,
+            c1,
+        )
 
         hist.Write(f"{comp}_Scale_Factor")
 
@@ -1769,17 +2003,24 @@ if __name__ == "__main__":
 
     # -------------------- APPLY TUNE + BACKGROUND SUBTRACTION FOR UNFOLD INPUTS --------------------
     region_signal = "Signal"
-    region_sideband_for_debug = "dEdX" if "dEdX" in recipe.regions else (recipe.regions[1] if len(recipe.regions) > 1 else None)
+    region_sideband_for_debug = (
+        "dEdX"
+        if "dEdX" in recipe.regions
+        else (recipe.regions[1] if len(recipe.regions) > 1 else None)
+    )
 
     for hist in HISTOGRAMS_TO_UNFOLD:
         # Debug: write post-fit breakdown in a representative sideband
         if region_sideband_for_debug is not None:
             data_hist_sb, mc_hist_sb, pred_hist_sb = GetScaledDataMC_Recipe(
-                hist, datafile, mcfile, region_sideband_for_debug,
+                hist,
+                datafile,
+                mcfile,
+                region_sideband_for_debug,
                 recipe=recipe,
                 scale_hists=scale_hists,
                 pot_scale=pot_scale,
-                scaled_hist_name=scaled_hist_name
+                scaled_hist_name=scaled_hist_name,
             )
             for _h, hh in mc_hist_sb.hists.items():
                 if hh:
@@ -1787,11 +2028,14 @@ if __name__ == "__main__":
 
         # Signal region: do bkg subtraction
         data_hist, mc_hist, pred_hist = GetScaledDataMC_Recipe(
-            hist, datafile, mcfile, region_signal,
+            hist,
+            datafile,
+            mcfile,
+            region_signal,
             recipe=recipe,
             scale_hists=scale_hists,
             pot_scale=pot_scale,
-            scaled_hist_name=scaled_hist_name
+            scaled_hist_name=scaled_hist_name,
         )
 
         mc_hist.GetHist().Write(data_hist.plot_name)
@@ -1803,7 +2047,9 @@ if __name__ == "__main__":
         mc_prediction.Write(data_hist.plot_name + "_predicted_Signal")
 
         # -------------------- PLOT BACKGROUND-SUBTRACTED RESULT --------------------
-        c_sub = ROOT.TCanvas(f"c_sub_{data_hist.plot_name}", f"c_sub_{data_hist.plot_name}", 800, 600)
+        c_sub = ROOT.TCanvas(
+            f"c_sub_{data_hist.plot_name}", f"c_sub_{data_hist.plot_name}", 800, 600
+        )
 
         subbedData.SetTitle("Background-subtracted data vs predicted signal")
         subbedData.GetYaxis().SetTitle("Events")
@@ -1811,7 +2057,11 @@ if __name__ == "__main__":
 
         mnvplotter.DrawDataMCWithErrorBand(subbedData, subbedMC, 1.0, "TR")
         PlotTools.Print(
-            AnalysisConfig.PlotPath(data_hist.plot_name + "_bkgSubtracted", region_signal, background_fit_tag),
+            AnalysisConfig.PlotPath(
+                data_hist.plot_name + "_bkgSubtracted",
+                region_signal,
+                background_fit_tag,
+            ),
             mnvplotter,
             c_sub,
         )
@@ -1826,8 +2076,6 @@ if __name__ == "__main__":
         #     mnvplotter,
         #     c_sub_data,
         # )
-
-
 
     # -------------------- (RE)OPEN FILES IF NEEDED FOR PLOTTING --------------------
     type_path_map = {
@@ -1849,11 +2097,13 @@ if __name__ == "__main__":
             for sideband in sideband_group:
                 data_hist, mc_hist, pred_hist = GetScaledDataMC_Recipe(
                     config["name"] if "name" in config else config,
-                    datafile, mcfile, sideband,
+                    datafile,
+                    mcfile,
+                    sideband,
                     recipe=recipe,
                     scale_hists=scale_hists,
                     pot_scale=pot_scale,
-                    scaled_hist_name=scaled_hist_name
+                    scaled_hist_name=scaled_hist_name,
                 )
 
                 if sideband == "Signal" and AnalysisConfig.pseudodata:
@@ -1869,21 +2119,25 @@ if __name__ == "__main__":
 
             data_hist, mc_hist, pred_hist = GetScaledDataMC_Recipe(
                 config["name"] if "name" in config else config,
-                datafile, mcfile, sidebands[0],
+                datafile,
+                mcfile,
+                sidebands[0],
                 recipe=recipe,
                 scale_hists=scale_hists,
                 pot_scale=pot_scale,
-                scaled_hist_name=scaled_hist_name
+                scaled_hist_name=scaled_hist_name,
             )
 
             for _ in range(1, len(sidebands)):
                 dtmp, mtmp, ptmp = GetScaledDataMC_Recipe(
                     config["name"] if "name" in config else config,
-                    datafile, mcfile, sidebands[_],
+                    datafile,
+                    mcfile,
+                    sidebands[_],
                     recipe=recipe,
                     scale_hists=scale_hists,
                     pot_scale=pot_scale,
-                    scaled_hist_name=scaled_hist_name
+                    scaled_hist_name=scaled_hist_name,
                 )
                 data_hist.Add(dtmp)
                 mc_hist.Add(mtmp)

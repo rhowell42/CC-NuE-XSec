@@ -8,10 +8,12 @@ from studies import NueWeight
 from NueWeight import GetNueWeightHist, GetNueBarWeightHist
 
 ROOT.gROOT.SetBatch(True)
-CANVAS = ROOT.TCanvas("c2","c2",1600,1000)
+CANVAS = ROOT.TCanvas("c2", "c2", 1600, 1000)
 
 MNVPLOTTER = PlotUtils.MnvPlotter()
-f = ROOT.TFile.Open('/exp/minerva/data/users/rhowell/antinu_e/tEnuRatio_RhcFhcNue.root', 'recreate')
+f = ROOT.TFile.Open(
+    "/exp/minerva/data/users/rhowell/antinu_e/tEnuRatio_RhcFhcNue.root", "recreate"
+)
 
 tEnuRatio_RhcFhcNue = GetNueWeightHist()
 tEnuRatio_FhcRhcNueBar = GetNueBarWeightHist()

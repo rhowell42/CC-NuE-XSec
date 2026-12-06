@@ -12,11 +12,21 @@ scale = 0.150312908217
 f = ROOT.TFile.Open(mc_path)
 
 categories = [
-    "CCNuEQE", "CCNuEDelta", "CCNuEDIS",
-    "CCNuE2p2h", "CCNuE", "CCNuEWrongSign",
-    "NCPi0", "NCCohPi0", "CCPi0",
-    "NCPi", "CCPi", "CCOther",
-    "NCOther", "NuEElastic", "Other",
+    "CCNuEQE",
+    "CCNuEDelta",
+    "CCNuEDIS",
+    "CCNuE2p2h",
+    "CCNuE",
+    "CCNuEWrongSign",
+    "NCPi0",
+    "NCCohPi0",
+    "CCPi0",
+    "NCPi",
+    "CCPi",
+    "CCOther",
+    "NCOther",
+    "NuEElastic",
+    "Other",
 ]
 
 for region in ("EN4", "EN4_dEdX"):
@@ -44,8 +54,7 @@ for region in ("EN4", "EN4_dEdX"):
 
         print(f"{'Sum of categories':<22} {components_sum:15.3f}")
         print(
-            f"{'Total histogram':<22} "
-            f"{total.GetBinContent(bin_idx) * scale:15.3f}"
+            f"{'Total histogram':<22} " f"{total.GetBinContent(bin_idx) * scale:15.3f}"
         )
 
 f.Close()

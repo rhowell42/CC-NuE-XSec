@@ -39,6 +39,7 @@ SAMPLE_LABELS_DIRECT = [
 # ARGUMENTS
 # ============================================================
 
+
 def parse_args():
     parser = argparse.ArgumentParser(
         description=(
@@ -89,13 +90,12 @@ def parse_args():
 # ROOT HELPERS
 # ============================================================
 
+
 def open_root(path):
     f = ROOT.TFile.Open(path, "READ")
 
     if not f or f.IsZombie():
-        raise RuntimeError(
-            "Could not open {}".format(path)
-        )
+        raise RuntimeError("Could not open {}".format(path))
 
     return f
 
@@ -116,10 +116,7 @@ def get_hist(root_file, name):
 
 def get_cv(hist):
     return np.array(
-        [
-            hist.GetBinContent(i)
-            for i in range(1, hist.GetNbinsX() + 1)
-        ],
+        [hist.GetBinContent(i) for i in range(1, hist.GetNbinsX() + 1)],
         dtype=float,
     )
 
@@ -158,6 +155,7 @@ def get_universes(hist, band_name):
 # ANALYSIS
 # ============================================================
 
+
 def fractional_shifts(universes, cv):
     delta = np.full_like(
         universes,
@@ -167,9 +165,7 @@ def fractional_shifts(universes, cv):
 
     good = cv != 0.0
 
-    delta[:, good] = (
-        universes[:, good] - cv[good]
-    ) / cv[good]
+    delta[:, good] = (universes[:, good] - cv[good]) / cv[good]
 
     return delta
 
@@ -221,9 +217,7 @@ def eigensystem(cov):
 
 
 def modes_for_fraction(cumulative, target):
-    idx = np.where(
-        cumulative >= target
-    )[0]
+    idx = np.where(cumulative >= target)[0]
 
     if len(idx) == 0:
         return len(cumulative)
@@ -252,13 +246,9 @@ def analyze(root_file, hist_name, band_name):
     cov = covariance(delta)
     corr = correlation(cov)
 
-    eigvals, eigvecs, eigfrac, cumulative = eigensystem(
-        cov
-    )
+    eigvals, eigvecs, eigfrac, cumulative = eigensystem(cov)
 
-    sigma = np.sqrt(
-        np.diag(cov)
-    )
+    sigma = np.sqrt(np.diag(cov))
 
     return {
         "cv": cv,
@@ -278,6 +268,7 @@ def analyze(root_file, hist_name, band_name):
 # PLOTTING HELPERS
 # ============================================================
 
+
 def draw_sample_boundaries(ax):
     for b in SAMPLE_BREAKS:
         ax.axvline(
@@ -292,9 +283,7 @@ def draw_sample_labels(ax, labels, nbins):
     edges = [0] + SAMPLE_BREAKS + [nbins]
 
     for i, label in enumerate(labels):
-        center = 0.5 * (
-            edges[i] + edges[i + 1]
-        ) + 0.5
+        center = 0.5 * (edges[i] + edges[i + 1]) + 0.5
 
         ax.text(
             center,
@@ -330,19 +319,16 @@ def draw_matrix_boundaries(ax):
 # NUMERICAL SUMMARY
 # ============================================================
 
+
 def print_summary(label, old, new):
     print()
     print("=" * 100)
     print(label)
     print("=" * 100)
 
-    old_trace = np.trace(
-        old["cov"]
-    )
+    old_trace = np.trace(old["cov"])
 
-    new_trace = np.trace(
-        new["cov"]
-    )
+    new_trace = np.trace(new["cov"])
 
     print("universes old =", old["universes"].shape[0])
     print("universes new =", new["universes"].shape[0])
@@ -353,45 +339,23 @@ def print_summary(label, old, new):
     print("  new = {:.8e}".format(new_trace))
 
     if old_trace != 0.0:
-        print(
-            "  new / old = {:.6f}".format(
-                new_trace / old_trace
-            )
-        )
+        print("  new / old = {:.6f}".format(new_trace / old_trace))
 
         print(
             "  fractional change = {:+.3f}%".format(
-                100.0 * (
-                    new_trace / old_trace - 1.0
-                )
+                100.0 * (new_trace / old_trace - 1.0)
             )
         )
 
     print()
     print("Mean fractional sigma:")
-    print(
-        "  old = {:.6f}".format(
-            np.mean(old["sigma"])
-        )
-    )
-    print(
-        "  new = {:.6f}".format(
-            np.mean(new["sigma"])
-        )
-    )
+    print("  old = {:.6f}".format(np.mean(old["sigma"])))
+    print("  new = {:.6f}".format(np.mean(new["sigma"])))
 
     print()
     print("Median fractional sigma:")
-    print(
-        "  old = {:.6f}".format(
-            np.median(old["sigma"])
-        )
-    )
-    print(
-        "  new = {:.6f}".format(
-            np.median(new["sigma"])
-        )
-    )
+    print("  old = {:.6f}".format(np.median(old["sigma"])))
+    print("  new = {:.6f}".format(np.median(new["sigma"])))
 
     print()
     print(
@@ -464,6 +428,7 @@ def print_bin_comparison(label, old, new):
 # SIGMA PLOTS
 # ============================================================
 
+
 def plot_sigma_old_new(
     old,
     new,
@@ -476,9 +441,7 @@ def plot_sigma_old_new(
         len(old["sigma"]) + 1,
     )
 
-    fig, ax = plt.subplots(
-        figsize=(11, 6)
-    )
+    fig, ax = plt.subplots(figsize=(11, 6))
 
     ax.plot(
         x,
@@ -502,13 +465,9 @@ def plot_sigma_old_new(
         len(old["sigma"]),
     )
 
-    ax.set_xlabel(
-        "Stitched bin"
-    )
+    ax.set_xlabel("Stitched bin")
 
-    ax.set_ylabel(
-        "Fractional flux uncertainty [%]"
-    )
+    ax.set_ylabel("Fractional flux uncertainty [%]")
 
     ax.set_title(title)
 
@@ -539,14 +498,9 @@ def plot_sigma_change(
         len(old["sigma"]) + 1,
     )
 
-    diff = 100.0 * (
-        new["sigma"] -
-        old["sigma"]
-    )
+    diff = 100.0 * (new["sigma"] - old["sigma"])
 
-    fig, ax = plt.subplots(
-        figsize=(11, 6)
-    )
+    fig, ax = plt.subplots(figsize=(11, 6))
 
     ax.axhline(
         0.0,
@@ -566,13 +520,9 @@ def plot_sigma_change(
         len(diff),
     )
 
-    ax.set_xlabel(
-        "Stitched bin"
-    )
+    ax.set_xlabel("Stitched bin")
 
-    ax.set_ylabel(
-        "New - old fractional flux uncertainty [percentage points]"
-    )
+    ax.set_ylabel("New - old fractional flux uncertainty [percentage points]")
 
     ax.set_title(title)
 
@@ -593,6 +543,7 @@ def plot_sigma_change(
 # MATRIX COMPARISONS
 # ============================================================
 
+
 def plot_matrix_difference(
     old_matrix,
     new_matrix,
@@ -601,50 +552,32 @@ def plot_matrix_difference(
     cbar_label,
     symmetric=False,
 ):
-    diff = (
-        new_matrix -
-        old_matrix
-    )
+    diff = new_matrix - old_matrix
 
-    fig, ax = plt.subplots(
-        figsize=(9, 8)
-    )
+    fig, ax = plt.subplots(figsize=(9, 8))
 
     kwargs = {}
 
     if symmetric:
-        vmax = np.nanmax(
-            np.abs(diff)
-        )
+        vmax = np.nanmax(np.abs(diff))
 
         kwargs["vmin"] = -vmax
         kwargs["vmax"] = vmax
 
-    im = ax.imshow(
-        diff,
-        origin="lower",
-        aspect="auto",
-        **kwargs
-    )
+    im = ax.imshow(diff, origin="lower", aspect="auto", **kwargs)
 
     cbar = fig.colorbar(
         im,
         ax=ax,
     )
 
-    cbar.set_label(
-        cbar_label
-    )
+    cbar.set_label(cbar_label)
 
     draw_matrix_boundaries(ax)
 
-    ax.set_xlabel(
-        "Stitched bin"
-    )
+    ax.set_xlabel("Stitched bin")
 
-    ax.set_ylabel(
-        "Stitched bin"
-    )
+    ax.set_ylabel("Stitched bin")
 
     ax.set_title(title)
 
@@ -660,6 +593,7 @@ def plot_matrix_difference(
 # EIGENSTRUCTURE
 # ============================================================
 
+
 def plot_eigen_fraction(
     old,
     new,
@@ -671,9 +605,7 @@ def plot_eigen_fraction(
         len(old["eigfrac"]) + 1,
     )
 
-    fig, ax = plt.subplots(
-        figsize=(8, 6)
-    )
+    fig, ax = plt.subplots(figsize=(8, 6))
 
     ax.plot(
         x,
@@ -690,17 +622,11 @@ def plot_eigen_fraction(
         label="New response",
     )
 
-    ax.set_yscale(
-        "log"
-    )
+    ax.set_yscale("log")
 
-    ax.set_xlabel(
-        "Flux covariance eigenmode"
-    )
+    ax.set_xlabel("Flux covariance eigenmode")
 
-    ax.set_ylabel(
-        "Fraction of total variance"
-    )
+    ax.set_ylabel("Fraction of total variance")
 
     ax.set_title(title)
 
@@ -730,9 +656,7 @@ def plot_cumulative(
         len(old["cumulative"]) + 1,
     )
 
-    fig, ax = plt.subplots(
-        figsize=(8, 6)
-    )
+    fig, ax = plt.subplots(figsize=(8, 6))
 
     ax.plot(
         x,
@@ -760,13 +684,9 @@ def plot_cumulative(
             linewidth=1,
         )
 
-    ax.set_xlabel(
-        "Number of eigenmodes"
-    )
+    ax.set_xlabel("Number of eigenmodes")
 
-    ax.set_ylabel(
-        "Cumulative fraction of flux variance"
-    )
+    ax.set_ylabel("Cumulative fraction of flux variance")
 
     ax.set_ylim(
         0.0,
@@ -793,6 +713,7 @@ def plot_cumulative(
 # ============================================================
 # SAVE NUMERICAL RESULTS
 # ============================================================
+
 
 def save_outputs(
     prefix,
@@ -851,12 +772,7 @@ def save_outputs(
         prefix + "_sigma_comparison.csv",
         table,
         delimiter=",",
-        header=(
-            "bin,"
-            "sigma_old,"
-            "sigma_new,"
-            "sigma_new_minus_old"
-        ),
+        header=("bin," "sigma_old," "sigma_new," "sigma_new_minus_old"),
         comments="",
     )
 
@@ -864,6 +780,7 @@ def save_outputs(
 # ============================================================
 # ONE CONFIGURATION
 # ============================================================
+
 
 def compare_configuration(
     name,
@@ -949,6 +866,7 @@ def compare_configuration(
 # MAIN
 # ============================================================
 
+
 def main():
     args = parse_args()
 
@@ -957,21 +875,13 @@ def main():
         exist_ok=True,
     )
 
-    f_new_ratio = open_root(
-        args.new_ratio_file
-    )
+    f_new_ratio = open_root(args.new_ratio_file)
 
-    f_old_ratio = open_root(
-        args.old_ratio_file
-    )
+    f_old_ratio = open_root(args.old_ratio_file)
 
-    f_new_direct = open_root(
-        args.new_direct_file
-    )
+    f_new_direct = open_root(args.new_direct_file)
 
-    f_old_direct = open_root(
-        args.old_direct_file
-    )
+    f_old_direct = open_root(args.old_direct_file)
 
     new_ratio = analyze(
         f_new_ratio,

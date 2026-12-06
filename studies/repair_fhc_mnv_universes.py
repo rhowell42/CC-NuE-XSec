@@ -7,10 +7,12 @@ import math
 
 ROOT.TH1.AddDirectory(False)
 
+
 def zero_hist_bins(h):
     for i in range(h.GetSize()):
         h.SetBinContent(i, 0.0)
         h.SetBinError(i, 0.0)
+
 
 def add_hist_bins_into(target, source):
     """
@@ -19,9 +21,10 @@ def add_hist_bins_into(target, source):
     """
     for i in range(target.GetSize()):
         c = target.GetBinContent(i) + source.GetBinContent(i)
-        e2 = target.GetBinError(i)**2 + source.GetBinError(i)**2
+        e2 = target.GetBinError(i) ** 2 + source.GetBinError(i) ** 2
         target.SetBinContent(i, c)
         target.SetBinError(i, math.sqrt(e2))
+
 
 def sync_band_cvs(hist):
     """
@@ -41,6 +44,7 @@ def sync_band_cvs(hist):
         band = hist.GetVertErrorBand(str(bandname))
         if band:
             cv.Copy(band)
+
 
 def repair_one_hist(out_hist, input_hists):
     """
@@ -88,6 +92,7 @@ def repair_one_hist(out_hist, input_hists):
     # Final bookkeeping sync: band CV should equal parent CV
     sync_band_cvs(out_hist)
 
+
 def repair_file(out_path, input_paths):
     print("[OPEN OUT]", out_path)
     fout = ROOT.TFile.Open(out_path, "UPDATE")
@@ -114,9 +119,8 @@ def repair_file(out_path, input_paths):
             n_skipped += 1
             continue
 
-        is_mnv = (
-            out_obj.InheritsFrom("PlotUtils::MnvH1D")
-            or out_obj.InheritsFrom("PlotUtils::MnvH2D")
+        is_mnv = out_obj.InheritsFrom("PlotUtils::MnvH1D") or out_obj.InheritsFrom(
+            "PlotUtils::MnvH2D"
         )
 
         if not is_mnv:
@@ -152,10 +156,13 @@ def repair_file(out_path, input_paths):
     print("[DONE] repaired:", n_repaired)
     print("[DONE] skipped :", n_skipped)
 
+
 if __name__ == "__main__":
     if len(sys.argv) < 3:
         print("Usage:")
-        print("  python repair_fhc_mnv_universes.py OUT_FHC.root IN1.root IN2.root IN3.root IN4.root")
+        print(
+            "  python repair_fhc_mnv_universes.py OUT_FHC.root IN1.root IN2.root IN3.root IN4.root"
+        )
         sys.exit(1)
 
     repair_file(sys.argv[1], sys.argv[2:])

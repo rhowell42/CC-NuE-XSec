@@ -1,10 +1,10 @@
 """
-    SystematicsUniverse.py:
-    Define systematics shift universe. 
+SystematicsUniverse.py:
+Define systematics shift universe.
 """
 
 import math
-import os,sys
+import os, sys
 import random
 import itertools
 import operator
@@ -20,24 +20,27 @@ from config import SystematicsConfig
 from tools import Utilities
 from collections import OrderedDict
 from tools import pcweight
-#from .pcweight import GetModelWeight,MyWeighter
+
+# from .pcweight import GetModelWeight,MyWeighter
 from tools import AvailableECorrection
 
 
-OneSigmaShift = [-1.0,1.0]
-M_e = 0.511 # MeV
-M_mu =  105.658 #MeV
+OneSigmaShift = [-1.0, 1.0]
+M_e = 0.511  # MeV
+M_mu = 105.658  # MeV
 M_e_sqr = M_e**2
 M_mu_sqr = M_mu**2
 
-#Alias:
-#ROOT.PythonMinervaUniverse = PlotUtils.DefaultCVPythonUniverse
+# Alias:
+# ROOT.PythonMinervaUniverse = PlotUtils.DefaultCVPythonUniverse
 
-#MethodName: UpperCaseCamel
-#universeShortName: lower_case_underscore
+# MethodName: UpperCaseCamel
+# universeShortName: lower_case_underscore
+
 
 def _clamp(x, lo=-1.0, hi=1.0):
     return lo if x < lo else hi if x > hi else x
+
 
 def _hex_edge_distance_mm(x, y, apothem_mm=881.25):
     """
@@ -46,81 +49,91 @@ def _hex_edge_distance_mm(x, y, apothem_mm=881.25):
     """
     sqrt3 = math.sqrt(3.0)
     u1 = x
-    u2 = 0.5*x + 0.5*sqrt3*y
-    u3 = -0.5*x + 0.5*sqrt3*y
+    u2 = 0.5 * x + 0.5 * sqrt3 * y
+    u3 = -0.5 * x + 0.5 * sqrt3 * y
     umax = max(abs(u1), abs(u2), abs(u3))
     return apothem_mm - umax
 
+
 # The base universe, define functions to be used for all universes.
-class CVPythonUniverse():
+class CVPythonUniverse:
     is_pc = False
-    def __init__(self, chain, nsigma = None): #nsigma is None for data because we don't shift data
+
+    def __init__(
+        self, chain, nsigma=None
+    ):  # nsigma is None for data because we don't shift data
         self.weight = None
         self.tuning_weight = None
-        self.InitWithoutSuper(chain,nsigma)
+        self.InitWithoutSuper(chain, nsigma)
 
-    def InitWithoutSuper(self,chain,nsigma):
+    def InitWithoutSuper(self, chain, nsigma):
         self.weight = None
         self.tuning_weight = None
         self.nEntries = chain.GetEntries()
         self.mc = nsigma is not None
-        self.chain=chain
+        self.chain = chain
         self.pcweighter = pcweight.MyWeighter
 
     def ResetWeight(self):
         self.weight = None
 
     # magic function that allow direct access to TBranch by Universe.TBranch, but prohibit any python magic variable being generated.
-    def __getattr__(self,attrName):
+    def __getattr__(self, attrName):
         def makelist(x):
             return list(makelist(_) for _ in x) if hasattr(x, "__getitem__") else x
 
         if attrName == "kin_cal" or attrName == "classifier":
-            #the two attrs can't be in chainwrapper 
+            # the two attrs can't be in chainwrapper
             raise AttributeError()
 
-        if attrName ==  "pcweighter":
-            print (self.ShortName())
+        if attrName == "pcweighter":
+            print(self.ShortName())
 
         # determine the dimension of leaf.
         try:
             return makelist(self.LeafGetters[attrName](attrName))
         except KeyError:
-            #havn't see this function. Got to figure out how to get it.
+            # havn't see this function. Got to figure out how to get it.
             i = ctypes.c_int(1)
-            leaf = self.chain.GetLeaf(attrName,-1)
+            leaf = self.chain.GetLeaf(attrName, -1)
             type = leaf.GetTypeName()
             if leaf.GetLeafCounter(i) or i.value > 1:
-                dimension=1
+                dimension = 1
             else:
-                dimension=type.count("vector")
+                dimension = type.count("vector")
             # Assuming type names are Double_t,Int_t,Bool_t,vector<vector<Double_t>>, use regex to match the type
-            regex="(<|^)([A-Za-z]+)(_t|>|$)"
-            type = re.search(regex,type).group(2).capitalize()
+            regex = "(<|^)([A-Za-z]+)(_t|>|$)"
+            type = re.search(regex, type).group(2).capitalize()
 
-            self.LeafGetters[attrName] = getattr(self, "Get{}{}".format("" if dimension==0 else ("Vec" if dimension==1 else "VecOfVec"),type))
+            self.LeafGetters[attrName] = getattr(
+                self,
+                "Get{}{}".format(
+                    "" if dimension == 0 else ("Vec" if dimension == 1 else "VecOfVec"),
+                    type,
+                ),
+            )
 
         return makelist(self.LeafGetters[attrName](attrName))
 
     # return text when you print this class object. must reimplement or __getattr__ will hijack the method resolution
     def __repr__(self):
-        return self.LatexName()+" Universe at sigma: "+ str(self.GetSigma())
+        return self.LatexName() + " Universe at sigma: " + str(self.GetSigma())
 
     @property
     def n_prongs(self):
         return self.GetInt("n_prongs")
 
     # keep a reference to kinematicsCalulator and eventClassifier such that other function can pull info from universe
-    def LoadTools(self,kinematicCalculator,eventClassifier):
+    def LoadTools(self, kinematicCalculator, eventClassifier):
         self.kin_cal = kinematicCalculator
         self.classifier = eventClassifier
 
     def SetLeptonType(self):
-        if abs(SystematicsConfig.AnaNuPDG) == 12: 
-            self.LeptonTheta       = self.ElectronTheta ## <===== fixed beam 3D angle
-            self.LeptonEnergy      = self.ElectronEnergy
-            self.LeptonP3D_det     = self.ElectronP3D_det
-            self.LeptonP3D         = self.ElectronP3D
+        if abs(SystematicsConfig.AnaNuPDG) == 12:
+            self.LeptonTheta = self.ElectronTheta  ## <===== fixed beam 3D angle
+            self.LeptonEnergy = self.ElectronEnergy
+            self.LeptonP3D_det = self.ElectronP3D_det
+            self.LeptonP3D = self.ElectronP3D
             # self.LeptonThetaX  = self.ElectronThetaX
             # self.LeptonThetaY  = self.ElectronThetaY
             # self.LeptonTheta2D = self.ElectronTheta2D ## <===== fixed beam 2D angle
@@ -134,34 +147,36 @@ class CVPythonUniverse():
             # self.Vertex3D_beam     = self.Vertex_beam
             # self.LeptonThetaY_det  = self.ElectronThetaY_det
             # self.LeptonThetaY_beam = self.ElectronThetaY_beam
-            self.M_lep_sqr         =  M_e_sqr
-            self.GetCorrection     = self.GetLeakageCorrection
+            self.M_lep_sqr = M_e_sqr
+            self.GetCorrection = self.GetLeakageCorrection
             return True
         else:
-            self.LeptonTheta       = self.GetThetamu        # angle in BEAM coord
-            self.LeptonEnergy      = self.GetEmu
-            self.LeptonP3D_det     = self.MuonP3D_det
-            self.LeptonP3D         = self.MuonP3D_beam
+            self.LeptonTheta = self.GetThetamu  # angle in BEAM coord
+            self.LeptonEnergy = self.GetEmu
+            self.LeptonP3D_det = self.MuonP3D_det
+            self.LeptonP3D = self.MuonP3D_beam
             # # self.LeptonP3D         = self.GetPmu
             # # self.Vertex3D_beam     = self.Vertex_beam
-            self.M_lep_sqr         =  M_mu_sqr
-            self.GetCorrection     = self.GetNuEFuzz
+            self.M_lep_sqr = M_mu_sqr
+            self.GetCorrection = self.GetNuEFuzz
             return False
 
     @property
     def nsigma(self):
         return self.GetSigma() if self.mc else None
 
-    def GetWeight(self,bkgtuning=True):
+    def GetWeight(self, bkgtuning=True):
         if self.weight is None:
             if self.nsigma is None:
                 self.weight = 1
             else:
-                self.weight = self.GetModelWeight() if self.is_pc else self.GetStandardWeight()
+                self.weight = (
+                    self.GetModelWeight() if self.is_pc else self.GetStandardWeight()
+                )
         if bkgtuning and self.nsigma is None:
             if self.tuning_weight is None:
                 self.tuning_weight = self.pcweighter.GetWeight(self)
-            return self.weight *self.tuning_weight
+            return self.weight * self.tuning_weight
         else:
             return self.weight
 
@@ -188,32 +203,34 @@ class CVPythonUniverse():
 
         weight *= self.GetLowRecoil2p2hWeight()
         weight *= self.GetRPAWeight()
-        weight *= self.GetMyLowQ2PiWeight() # using MENU1PI for Aaron's result
+        weight *= self.GetMyLowQ2PiWeight()  # using MENU1PI for Aaron's result
         # weight *= self.GetGeantHadronWeight()
         weight *= self.GetMyMinosEfficiencyWeight()
 
         ### MnvTune v4.3.1 block below ###
-        #weight *= self.GetTargetMassWeight() # 
-        weight *= self.GetCOHPionWeight() # Alejandro Ramirez's Result
+        # weight *= self.GetTargetMassWeight() #
+        weight *= self.GetCOHPionWeight()  # Alejandro Ramirez's Result
         if self.mc_intType == 4:
-            weight *= 1.4368 # diffractive coherent reweight from Aaron Mislivec
+            weight *= 1.4368  # diffractive coherent reweight from Aaron Mislivec
 
         return weight
 
     def GetMyMinosEfficiencyWeight(self):
-         if self.HasNoBackExitingTracks:
-             return 1
-         else:
-             return self.GetMinosEfficiencyWeight()
+        if self.HasNoBackExitingTracks:
+            return 1
+        else:
+            return self.GetMinosEfficiencyWeight()
 
-    def GetMyLowQ2PiWeight(self, channel = SystematicsConfig.LowQ2PiWeightChannel):
+    def GetMyLowQ2PiWeight(self, channel=SystematicsConfig.LowQ2PiWeightChannel):
         if channel is None:
             return 1
         else:
             return self.GetLowQ2PiWeight(channel.upper())
 
     def GetModelWeight(self):
-        w = GetModelWeight(self, 'Eel',"Pi0") # (Ee, Theta, ETh), (PCElectron, PCPhoton, PCPi0) 
+        w = GetModelWeight(
+            self, "Eel", "Pi0"
+        )  # (Ee, Theta, ETh), (PCElectron, PCPhoton, PCPi0)
         return w
 
     def GetCOHPionWeight(self):
@@ -239,7 +256,7 @@ class CVPythonUniverse():
 
         def GetTrueAngleHighTpi():
             nFSpi = self.mc_nFSPart
-            angle = -9999 #WRTbeam and in degrees
+            angle = -9999  # WRTbeam and in degrees
             pionKE = 0.0
             idk = -9999
             for i in range(nFSpi):
@@ -255,55 +272,65 @@ class CVPythonUniverse():
                 tpi = energy - mass
                 if tpi >= pionKE:
                     pionKE = tpi
-                    pimomentumvec = ROOT.TVector3(self.mc_FSPartPx[i], self.mc_FSPartPy[i],self.mc_FSPartPz[i])
+                    pimomentumvec = ROOT.TVector3(
+                        self.mc_FSPartPx[i], self.mc_FSPartPy[i], self.mc_FSPartPz[i]
+                    )
                     r = ROOT.Math.RotationX(SystematicsConfig.BEAM_ANGLE)
-                    s=r(pimomentumvec)
+                    s = r(pimomentumvec)
                     deg_wrtb = s.Theta()
                     angle = deg_wrtb
 
-            #Making sure angle is only between 0 and pi
+            # Making sure angle is only between 0 and pi
             if angle < 0.0:
-                angle = -1.0*angle
+                angle = -1.0 * angle
             if angle > math.pi:
-                angle = 2.0*math.pi - angle
-            return angle*180./math.pi # Degrees
-       
+                angle = 2.0 * math.pi - angle
+            return angle * 180.0 / math.pi  # Degrees
+
         weight = 1.0
         if self.mc_intType != 4:
-           return 1.0
+            return 1.0
         elif self.mc_intType == 4:
-           npi = self.mc_FSPartPDG.count(211)
-           if npi == 0:
-               return 1.0
-           angle = GetTrueAngleHighTpi()
-           epi = GetTrueHighEpi()/1000. # This is supposed to be the energy of the pion!!!! 
-           if epi < 0:
-               return 1.0
-           else:
-               weight *= self.GetCoherentPiWeight(angle, epi) #Inputs are in Degrees and GeVi
-               return weight
+            npi = self.mc_FSPartPDG.count(211)
+            if npi == 0:
+                return 1.0
+            angle = GetTrueAngleHighTpi()
+            epi = (
+                GetTrueHighEpi() / 1000.0
+            )  # This is supposed to be the energy of the pion!!!!
+            if epi < 0:
+                return 1.0
+            else:
+                weight *= self.GetCoherentPiWeight(
+                    angle, epi
+                )  # Inputs are in Degrees and GeVi
+                return weight
         else:
             return 1.0
 
     #################### functions to be overide in systematics shift universes #################
 
     def ElectronEnergyRaw(self):
-        return self.GetVecElem("prong_part_E",0,3)
+        return self.GetVecElem("prong_part_E", 0, 3)
 
     @Utilities.decorator_ReLU
     def ElectronEnergy(self):
-        return self.ElectronEnergyRaw() + self.GetEMEnergyShift() #+ self.GetLeakageCorrection()
+        return (
+            self.ElectronEnergyRaw() + self.GetEMEnergyShift()
+        )  # + self.GetLeakageCorrection()
 
     ## ORIGINAL electron momentum calculation, which assumes the momentum to be in DET coord and needs to be rotated
     ## to be in beam coord
-    def ElectronP3D(self):              # momentum in DET coord already, need to rotate
+    def ElectronP3D(self):  # momentum in DET coord already, need to rotate
         electronp = self.GetVecOfVecDouble("prong_part_E")
-        scale = self.GetEMEnergyShift()/electronp[0][3] if (electronp[0][3]>0) else 0
-        p = ROOT.Math.XYZVector(*tuple(list(electronp[0])[:3]))*(1+scale)
+        scale = (
+            self.GetEMEnergyShift() / electronp[0][3] if (electronp[0][3] > 0) else 0
+        )
+        p = ROOT.Math.XYZVector(*tuple(list(electronp[0])[:3])) * (1 + scale)
         r = ROOT.Math.RotationX(SystematicsConfig.BEAM_ANGLE)
-        s=r(p)
+        s = r(p)
         if s is None:
-            print (p,r,tuple(list(electronp[0])[:3]))
+            print(p, r, tuple(list(electronp[0])[:3]))
         return s
 
     # def ElectronP3D(self):              # momentum in BEAM coord already, no need to rotate
@@ -343,8 +370,10 @@ class CVPythonUniverse():
     ## ORIGINAL electron momentum calculation in DET coord, which assumes the momentum to be in DET coord
     def ElectronP3D_det(self):
         electronp = self.GetVecOfVecDouble("prong_part_E")
-        scale = self.GetEMEnergyShift()/electronp[0][3] if (electronp[0][3]>0) else 0
-        p = ROOT.Math.XYZVector(*tuple(list(electronp[0])[:3]))*(1+scale)
+        scale = (
+            self.GetEMEnergyShift() / electronp[0][3] if (electronp[0][3] > 0) else 0
+        )
+        p = ROOT.Math.XYZVector(*tuple(list(electronp[0])[:3])) * (1 + scale)
         return p
 
     # def ElectronP3D_det(self):
@@ -360,13 +389,15 @@ class CVPythonUniverse():
 
     def ElectronProtonAngle(self):
         electronp = self.GetVecOfVecDouble("prong_part_E")
-        scale = self.GetEMEnergyShift()/electronp[0][3] if (electronp[0][3]>0) else 0
-        electron_p = ROOT.TVector3(*tuple(list(electronp[0])[:3]))*(1+scale)
-        
+        scale = (
+            self.GetEMEnergyShift() / electronp[0][3] if (electronp[0][3] > 0) else 0
+        )
+        electron_p = ROOT.TVector3(*tuple(list(electronp[0])[:3])) * (1 + scale)
+
         protonX = self.MasterAnaDev_proton_Px_fromdEdx
         protonY = self.MasterAnaDev_proton_Py_fromdEdx
         protonZ = self.MasterAnaDev_proton_Pz_fromdEdx
-        proton_p = ROOT.TVector3(*tuple([protonX,protonY,protonZ]))
+        proton_p = ROOT.TVector3(*tuple([protonX, protonY, protonZ]))
         dotprod = proton_p.Dot(electron_p)
         mag = proton_p.Mag() * electron_p.Mag()
         if mag > 0:
@@ -375,7 +406,6 @@ class CVPythonUniverse():
             return math.degrees(math.acos(dotprod))
         else:
             return -5
-
 
     # --- NEW: vertex-based incident neutrino direction unit vector ---
     def NuDirUnitFromVertex(self, Lmm=900000.0):
@@ -409,7 +439,6 @@ class CVPythonUniverse():
             return ROOT.Math.XYZVector(0, 0, 1)  # safe fallback (beam +z)
         return nu * (1.0 / mag)
 
-
     # --- NEW: build ν-aligned transverse basis (beam coords) ---
     def _NuAlignedBasis(self, Lmm=900000.0):
         """
@@ -441,7 +470,6 @@ class CVPythonUniverse():
 
         return ex, ey, ez
 
-
     # --- NEW: theta using dot product with vertex-based ν direction ---
     def ElectronTheta_vtxcorr(self, prong=0, Lmm=900000.0):
         """
@@ -455,11 +483,10 @@ class CVPythonUniverse():
             return 0.0
 
         ulep = p * (1.0 / pmag)
-        unu  = self.NuDirUnitFromVertex(Lmm=Lmm)
+        unu = self.NuDirUnitFromVertex(Lmm=Lmm)
 
         cosang = _clamp(ulep.Dot(unu))
         return math.acos(cosang)
-
 
     def ElectronThetaX_vtxcorr(self, prong=0, Lmm=900000.0):
         """
@@ -478,7 +505,6 @@ class CVPythonUniverse():
 
         return math.atan2(ux, uz)
 
-
     def ElectronThetaY_vtxcorr(self, prong=0, Lmm=900000.0):
         """
         Vertex-corrected thetaY: lepton angular component in ν-aligned frame.
@@ -496,7 +522,6 @@ class CVPythonUniverse():
 
         return math.atan2(uy, uz)
 
-
     def ElectronTheta2D_vtxcorr(self, prong=0, Lmm=900000.0):
         """
         Vertex-corrected 2D electron angle, consistent with the ν-aligned thetaX/thetaY:
@@ -504,8 +529,7 @@ class CVPythonUniverse():
         """
         tx = self.ElectronThetaX_vtxcorr(prong=prong, Lmm=Lmm)
         ty = self.ElectronThetaY_vtxcorr(prong=prong, Lmm=Lmm)
-        return math.sqrt(tx*tx + ty*ty)
-
+        return math.sqrt(tx * tx + ty * ty)
 
     def ElectronPhi_vtxcorr(self, prong=0, Lmm=900000.0):
         """
@@ -523,20 +547,19 @@ class CVPythonUniverse():
 
     def PrimaryProtonTheta(self):
         theta = self.MasterAnaDev_proton_theta
-        return math.degrees(theta) if theta>=0 else -1
+        return math.degrees(theta) if theta >= 0 else -1
 
-    def ConeInsideE(self): 
-        e = self.GetVecElem("prong_TrimmedCaloEnergy",0)/1e3
-        psi = self.GetVecElem("Psi",0)
-        #print e, 'inside', psi, 'psi'
-        return e*psi
+    def ConeInsideE(self):
+        e = self.GetVecElem("prong_TrimmedCaloEnergy", 0) / 1e3
+        psi = self.GetVecElem("Psi", 0)
+        # print e, 'inside', psi, 'psi'
+        return e * psi
 
     def ConeOutsideE(self):
         localVec = list(self.GetVecDouble("ExtraEnergyVis"))
         e = sum(localVec)
-	#print e, 'out'
-        return e 
-
+        # print e, 'out'
+        return e
 
     def NeighborhoodE(self, shell_thickness_mm=50.0, _debug=False):
         def dbg(*args):
@@ -548,9 +571,9 @@ class CVPythonUniverse():
         ip = 0
 
         # clusters
-        X  = list(self.GetVecDouble("ExtraEnergyClusters_X"))
-        Y  = list(self.GetVecDouble("ExtraEnergyClusters_Y"))
-        Z  = list(self.GetVecDouble("ExtraEnergyClusters_Z"))
+        X = list(self.GetVecDouble("ExtraEnergyClusters_X"))
+        Y = list(self.GetVecDouble("ExtraEnergyClusters_Y"))
+        Z = list(self.GetVecDouble("ExtraEnergyClusters_Z"))
         Ecl = list(self.GetVecDouble("ExtraEnergyClusters_energy"))
         if len(Ecl) == 0:
             dbg("RETURN 0: no clusters")
@@ -563,11 +586,11 @@ class CVPythonUniverse():
         # axis: use ElectronP3D (already beam-rotated)
         p3 = self.ElectronP3D()
         px, py, pz = float(p3.X()), float(p3.Y()), float(p3.Z())
-        pnorm = math.sqrt(px*px + py*py + pz*pz)
+        pnorm = math.sqrt(px * px + py * py + pz * pz)
         if pnorm == 0.0:
             dbg("RETURN 0: |p|==0")
             return 0.0
-        ux, uy, uz = px/pnorm, py/pnorm, pz/pnorm
+        ux, uy, uz = px / pnorm, py / pnorm, pz / pnorm
 
         neigh = 0.0
         pass_s = pass_delta = pass_shell = 0
@@ -577,12 +600,12 @@ class CVPythonUniverse():
             dy = Y[j] - y0
             dz = Z[j] - z0
 
-            s = dx*ux + dy*uy + dz*uz
+            s = dx * ux + dy * uy + dz * uz
             if s <= 0.0:
                 continue
             pass_s += 1
 
-            rperp2 = dx*dx + dy*dy + dz*dz - s*s
+            rperp2 = dx * dx + dy * dy + dz * dz - s * s
             if rperp2 < 0.0:
                 rperp2 = 0.0
             rperp = math.sqrt(rperp2)
@@ -598,8 +621,16 @@ class CVPythonUniverse():
                 pass_shell += 1
                 neigh += Ecl[j]
 
-        dbg("cutflow: s>0", pass_s, "delta>0", pass_delta,
-            f"delta<{shell_thickness_mm}", pass_shell, "neigh", neigh)
+        dbg(
+            "cutflow: s>0",
+            pass_s,
+            "delta>0",
+            pass_delta,
+            f"delta<{shell_thickness_mm}",
+            pass_shell,
+            "neigh",
+            neigh,
+        )
 
         return neigh
 
@@ -630,232 +661,350 @@ class CVPythonUniverse():
         r = ROOT.Math.RotationX(-SystematicsConfig.BEAM_ANGLE)
         return r(p)
 
-
-
     @staticmethod
-    def Scale4VectorMomentum(vet,scale):
+    def Scale4VectorMomentum(vet, scale):
         return vet
 
-
     def PrimaryProtonScore(self):
-        score = self.MasterAnaDev_proton_score 
-        return score if score>=0 else -1
+        score = self.MasterAnaDev_proton_score
+        return score if score >= 0 else -1
 
     def PrimaryProtonTheta(self):
         theta = self.MasterAnaDev_proton_theta
-        return math.degrees(theta) if theta>=0 else -1
-
+        return math.degrees(theta) if theta >= 0 else -1
 
     # =============== collcetion of all recoil energy stuff.========
     def GetEAvail(self):
         if self.GetAnaToolName() == "MasterAnaDev" or self.GetAnaToolName() == "CCQENu":
-            return self.blob_recoil_E_tracker+self.blob_recoil_E_ecal 
+            return self.blob_recoil_E_tracker + self.blob_recoil_E_ecal
         else:
-            correction = AvailableECorrection.GetSmoothVisECorrection(self)*1e3 #Eavail correction 
-            #return self.recoile_passive_tracker+self.recoile_passive_ecal
-            return self.recoile_passive_tracker+self.recoile_passive_ecal+correction
+            correction = (
+                AvailableECorrection.GetSmoothVisECorrection(self) * 1e3
+            )  # Eavail correction
+            # return self.recoile_passive_tracker+self.recoile_passive_ecal
+            return self.recoile_passive_tracker + self.recoile_passive_ecal + correction
 
     def GetNuEFuzz(self):
         try:
-            fuzz = self.blob_nuefuzz_E_tracker+self.blob_nuefuzz_E_ecal
+            fuzz = self.blob_nuefuzz_E_tracker + self.blob_nuefuzz_E_ecal
         except:
             fuzz = 0
-        #return 0
-        return max(0,fuzz) * SystematicsConfig.AVAILABLE_E_CORRECTION
+        # return 0
+        return max(0, fuzz) * SystematicsConfig.AVAILABLE_E_CORRECTION
 
-
-    def GetLeakageCorrection(self): 
-        return SystematicsConfig.LEAKAGE_CORRECTION(self.ElectronEnergyRaw()) + (SystematicsConfig.LEAKAGE_BIAS if self.nsigma is None else 0) 
+    def GetLeakageCorrection(self):
+        return SystematicsConfig.LEAKAGE_CORRECTION(self.ElectronEnergyRaw()) + (
+            SystematicsConfig.LEAKAGE_BIAS if self.nsigma is None else 0
+        )
 
     def Pi0_Additional_Leakage(self):
-        return random.uniform(0,20) if self.mc and (self.mc_intType == 4 or (self.mc_current==2 and self.mc_intType==10)) else 0
+        return (
+            random.uniform(0, 20)
+            if self.mc
+            and (
+                self.mc_intType == 4 or (self.mc_current == 2 and self.mc_intType == 10)
+            )
+            else 0
+        )
 
     # A function wrapper that maps negative values to zero
     # returning MeV
     @Utilities.decorator_ReLU
     def AvailableEnergy(self):
-        #return self.GetEAvail()* SystematicsConfig.AVAILABLE_E_CORRECTION
+        # return self.GetEAvail()* SystematicsConfig.AVAILABLE_E_CORRECTION
         if abs(SystematicsConfig.AnaNuPDG) == 12:
-            return self.GetEAvail()* SystematicsConfig.AVAILABLE_E_CORRECTION -self.GetCorrection()
+            return (
+                self.GetEAvail() * SystematicsConfig.AVAILABLE_E_CORRECTION
+                - self.GetCorrection()
+            )
         else:
             return self.GetEAvail()
 
     @Utilities.decorator_ReLU
-    def RecoilEnergy(self): 
+    def RecoilEnergy(self):
         result = None
-        if self.GetAnaToolName() == "MasterAnaDev" or self.GetAnaToolName() == "CCQENu":            
-            return sum(self.__getattr__("blob_recoil_E_{}".format(i)) for i in ["tracker","ecal","hcal","od","nucl"])
+        if self.GetAnaToolName() == "MasterAnaDev" or self.GetAnaToolName() == "CCQENu":
+            return sum(
+                self.__getattr__("blob_recoil_E_{}".format(i))
+                for i in ["tracker", "ecal", "hcal", "od", "nucl"]
+            )
         else:
-            result = sum(self.__getattr__("recoile_passive_{}".format(i)) for i in ["tracker","ecal","hcal","odclus","nucl"])
-        return result - self.GetCorrection() 
+            result = sum(
+                self.__getattr__("recoile_passive_{}".format(i))
+                for i in ["tracker", "ecal", "hcal", "odclus", "nucl"]
+            )
+        return result - self.GetCorrection()
 
     def GetFuzzCorrection(self):
         return 0
 
     def GetEMEnergyShift(self):
-        return self.prong_ECALCalibE[0]*SystematicsConfig.EM_ENERGY_SCALE_SHIFT_ECAL if self.nsigma is None else 0
+        return (
+            self.prong_ECALCalibE[0] * SystematicsConfig.EM_ENERGY_SCALE_SHIFT_ECAL
+            if self.nsigma is None
+            else 0
+        )
 
     def dedxDelta(self):
         dedx = self.GetVecDouble("dEdXs")
-        dedx_dz  = self.GetVecDouble("dEdXs_dz")
-        dedx_proj  = self.GetVecDouble("dEdXs_proj")
+        dedx_dz = self.GetVecDouble("dEdXs_dz")
+        dedx_proj = self.GetVecDouble("dEdXs_proj")
         total = 0
         outer = 0
         if dedx.size() == 0:
             return 0.9999
-        for i in range(0,dedx.size()):
-            if dedx_proj[i]>400:
-                outer+=dedx[i]
-            total+=dedx[i]
-        return outer/total 
+        for i in range(0, dedx.size()):
+            if dedx_proj[i] > 400:
+                outer += dedx[i]
+            total += dedx[i]
+        return outer / total
+
 
 class CVSystematicUniverse(ROOT.PythonMinervaUniverse, CVPythonUniverse):
-    def __init__(self,chain,nsigma):
-        #self.weight = None
-        #self.tuning_weight = None
-        super(CVSystematicUniverse,self).__init__(chain,0 if nsigma is None else nsigma)
-        super(ROOT.PythonMinervaUniverse,self).InitWithoutSuper(chain, 1 if nsigma is not None else None)
+    def __init__(self, chain, nsigma):
+        # self.weight = None
+        # self.tuning_weight = None
+        super(CVSystematicUniverse, self).__init__(
+            chain, 0 if nsigma is None else nsigma
+        )
+        super(ROOT.PythonMinervaUniverse, self).InitWithoutSuper(
+            chain, 1 if nsigma is not None else None
+        )
 
-    def SetEntry(self,n_entry):
-        #go to another event, discard weight calculated.
+    def SetEntry(self, n_entry):
+        # go to another event, discard weight calculated.
         self.weight = None
         self.tuning_weight = None
         CVPythonUniverse.LLR = None
-        super(CVSystematicUniverse,self).SetEntry(n_entry)
-        super(ROOT.PythonMinervaUniverse,self).ResetWeight()
+        super(CVSystematicUniverse, self).SetEntry(n_entry)
+        super(ROOT.PythonMinervaUniverse, self).ResetWeight()
 
     def __repr__(self):
-        return self.LatexName()+" Universe at sigma: "+ str(self.GetSigma())
+        return self.LatexName() + " Universe at sigma: " + str(self.GetSigma())
 
-class FluxUniverse( ROOT.PlotUtils.FluxUniverse(ROOT.PythonMinervaUniverse),CVPythonUniverse):
-    def __init__(self,chain,universe_number):
-        super(FluxUniverse,self).__init__(chain,1,universe_number)
-        super(ROOT.PlotUtils.FluxUniverse(ROOT.PythonMinervaUniverse),self).InitWithoutSuper(chain,1)
+
+class FluxUniverse(
+    ROOT.PlotUtils.FluxUniverse(ROOT.PythonMinervaUniverse), CVPythonUniverse
+):
+    def __init__(self, chain, universe_number):
+        super(FluxUniverse, self).__init__(chain, 1, universe_number)
+        super(
+            ROOT.PlotUtils.FluxUniverse(ROOT.PythonMinervaUniverse), self
+        ).InitWithoutSuper(chain, 1)
 
     @staticmethod
     def GetSystematicsUniverses(chain):
-        return [FluxUniverse(chain,  i ) for i in range(0,SystematicsConfig.NUM_FLUX_UNIVERSE)]
+        return [
+            FluxUniverse(chain, i)
+            for i in range(0, SystematicsConfig.NUM_FLUX_UNIVERSE)
+        ]
 
-class GenieUniverse(ROOT.PlotUtils.GenieUniverse(ROOT.PythonMinervaUniverse), CVPythonUniverse):
-    def __init__(self,chain,nsigma,universe_name):
-        super(GenieUniverse,self).__init__(chain,nsigma,universe_name)
-        super(ROOT.PlotUtils.GenieUniverse(ROOT.PythonMinervaUniverse),self).InitWithoutSuper(chain,nsigma)
 
-    @staticmethod
-    def GetSystematicsUniverses(chain ):
-        return [GenieUniverse(chain,i,j) for j in SystematicsConfig.GENIE_UNIVERSES for i in OneSigmaShift]
-
-class GenieRvx1piUniverse(ROOT.PlotUtils.GenieRvx1piUniverse(ROOT.PythonMinervaUniverse),CVPythonUniverse):
-    def __init__(self,chain,nsigma,universe_name):
-        super(GenieRvx1piUniverse,self).__init__(chain,nsigma,universe_name)
-        super(ROOT.PlotUtils.GenieRvx1piUniverse(ROOT.PythonMinervaUniverse),self).InitWithoutSuper(chain,nsigma)
-
-    @staticmethod
-    def GetSystematicsUniverses(chain ):
-        return [GenieRvx1piUniverse(chain,i,j) for j in ["Rvn1pi","Rvp1pi"] for i in OneSigmaShift]
-
-class GenieFaCCQEUniverse(ROOT.PlotUtils.GenieFaCCQEUniverse(ROOT.PythonMinervaUniverse),CVPythonUniverse):
-    def __init__(self,chain,nsigma,universe_number):
-        super(GenieFaCCQEUniverse,self).__init__(chain,nsigma,universe_number)
-        super(ROOT.PlotUtils.GenieFaCCQEUniverse(ROOT.PythonMinervaUniverse),self).InitWithoutSuper(chain,nsigma)
+class GenieUniverse(
+    ROOT.PlotUtils.GenieUniverse(ROOT.PythonMinervaUniverse), CVPythonUniverse
+):
+    def __init__(self, chain, nsigma, universe_name):
+        super(GenieUniverse, self).__init__(chain, nsigma, universe_name)
+        super(
+            ROOT.PlotUtils.GenieUniverse(ROOT.PythonMinervaUniverse), self
+        ).InitWithoutSuper(chain, nsigma)
 
     @staticmethod
-    def GetSystematicsUniverses(chain ):
+    def GetSystematicsUniverses(chain):
+        return [
+            GenieUniverse(chain, i, j)
+            for j in SystematicsConfig.GENIE_UNIVERSES
+            for i in OneSigmaShift
+        ]
+
+
+class GenieRvx1piUniverse(
+    ROOT.PlotUtils.GenieRvx1piUniverse(ROOT.PythonMinervaUniverse), CVPythonUniverse
+):
+    def __init__(self, chain, nsigma, universe_name):
+        super(GenieRvx1piUniverse, self).__init__(chain, nsigma, universe_name)
+        super(
+            ROOT.PlotUtils.GenieRvx1piUniverse(ROOT.PythonMinervaUniverse), self
+        ).InitWithoutSuper(chain, nsigma)
+
+    @staticmethod
+    def GetSystematicsUniverses(chain):
+        return [
+            GenieRvx1piUniverse(chain, i, j)
+            for j in ["Rvn1pi", "Rvp1pi"]
+            for i in OneSigmaShift
+        ]
+
+
+class GenieFaCCQEUniverse(
+    ROOT.PlotUtils.GenieFaCCQEUniverse(ROOT.PythonMinervaUniverse), CVPythonUniverse
+):
+    def __init__(self, chain, nsigma, universe_number):
+        super(GenieFaCCQEUniverse, self).__init__(chain, nsigma, universe_number)
+        super(
+            ROOT.PlotUtils.GenieFaCCQEUniverse(ROOT.PythonMinervaUniverse), self
+        ).InitWithoutSuper(chain, nsigma)
+
+    @staticmethod
+    def GetSystematicsUniverses(chain):
         if ROOT.PythonMinervaUniverse.UseZExpansionFaReweight():
-            return [GenieFaCCQEUniverse(chain,1.0,i) for i in range(0,SystematicsConfig.NumZExpansionUniverses)]
+            return [
+                GenieFaCCQEUniverse(chain, 1.0, i)
+                for i in range(0, SystematicsConfig.NumZExpansionUniverses)
+            ]
         else:
-            return [GenieFaCCQEUniverse(chain,i,-1) for i in OneSigmaShift]
+            return [GenieFaCCQEUniverse(chain, i, -1) for i in OneSigmaShift]
 
-class GenieNormCCResUniverse(ROOT.PlotUtils.GenieNormCCResUniverse(ROOT.PythonMinervaUniverse),CVPythonUniverse):
-    def __init__(self,chain,nsigma):
-        super(GenieNormCCResUniverse,self).__init__(chain,nsigma)
-        super(ROOT.PlotUtils.GenieNormCCResUniverse(ROOT.PythonMinervaUniverse),self).InitWithoutSuper(chain,nsigma)
 
-    @staticmethod
-    def GetSystematicsUniverses(chain ):
-        return [GenieNormCCResUniverse(chain,i) for i in OneSigmaShift]
-
-class GenieMaResUniverse(ROOT.PlotUtils.GenieMaResUniverse(ROOT.PythonMinervaUniverse),CVPythonUniverse):
-    def __init__(self,chain,nsigma):
-        super(GenieMaResUniverse,self).__init__(chain,nsigma)
-        super(ROOT.PlotUtils.GenieMaResUniverse(ROOT.PythonMinervaUniverse),self).InitWithoutSuper(chain,nsigma)
+class GenieNormCCResUniverse(
+    ROOT.PlotUtils.GenieNormCCResUniverse(ROOT.PythonMinervaUniverse), CVPythonUniverse
+):
+    def __init__(self, chain, nsigma):
+        super(GenieNormCCResUniverse, self).__init__(chain, nsigma)
+        super(
+            ROOT.PlotUtils.GenieNormCCResUniverse(ROOT.PythonMinervaUniverse), self
+        ).InitWithoutSuper(chain, nsigma)
 
     @staticmethod
-    def GetSystematicsUniverses(chain ):
-        return [GenieMaResUniverse(chain,i) for i in OneSigmaShift]
+    def GetSystematicsUniverses(chain):
+        return [GenieNormCCResUniverse(chain, i) for i in OneSigmaShift]
 
-class GenieMvResUniverse(ROOT.PlotUtils.GenieMvResUniverse(ROOT.PythonMinervaUniverse),CVPythonUniverse):
-    def __init__(self,chain,nsigma):
-        super(GenieMvResUniverse,self).__init__(chain,nsigma)
-        super(ROOT.PlotUtils.GenieMvResUniverse(ROOT.PythonMinervaUniverse),self).InitWithoutSuper(chain,nsigma)
+
+class GenieMaResUniverse(
+    ROOT.PlotUtils.GenieMaResUniverse(ROOT.PythonMinervaUniverse), CVPythonUniverse
+):
+    def __init__(self, chain, nsigma):
+        super(GenieMaResUniverse, self).__init__(chain, nsigma)
+        super(
+            ROOT.PlotUtils.GenieMaResUniverse(ROOT.PythonMinervaUniverse), self
+        ).InitWithoutSuper(chain, nsigma)
 
     @staticmethod
-    def GetSystematicsUniverses(chain ):
-        return [GenieMvResUniverse(chain,i) for i in OneSigmaShift]
+    def GetSystematicsUniverses(chain):
+        return [GenieMaResUniverse(chain, i) for i in OneSigmaShift]
+
+
+class GenieMvResUniverse(
+    ROOT.PlotUtils.GenieMvResUniverse(ROOT.PythonMinervaUniverse), CVPythonUniverse
+):
+    def __init__(self, chain, nsigma):
+        super(GenieMvResUniverse, self).__init__(chain, nsigma)
+        super(
+            ROOT.PlotUtils.GenieMvResUniverse(ROOT.PythonMinervaUniverse), self
+        ).InitWithoutSuper(chain, nsigma)
+
+    @staticmethod
+    def GetSystematicsUniverses(chain):
+        return [GenieMvResUniverse(chain, i) for i in OneSigmaShift]
+
 
 # I don't think nu_e analysis need minos shift
 # class MinosUniverse(ROOT.PlotUtils.GenieUniverse(ROOT.PythonMinervaUniverse), CVPythonUniverse):
 
-class Universe2p2h(ROOT.PlotUtils.Universe2p2h(ROOT.PythonMinervaUniverse), CVPythonUniverse):
-    def __init__(self,chain,universe_number):
-        super(Universe2p2h,self).__init__(chain,1,universe_number)
-        super(ROOT.PlotUtils.Universe2p2h(ROOT.PythonMinervaUniverse),self).InitWithoutSuper(chain,1)
 
-    @staticmethod
-    def GetSystematicsUniverses(chain ):
-        return [Universe2p2h(chain, i) for i in SystematicsConfig.UNIVERSES_2P2H]
-
-class RPAUniverse(ROOT.PlotUtils.RPAUniverse(ROOT.PythonMinervaUniverse), CVPythonUniverse):
-    def __init__(self,chain, universe_number,q2_region):
-        super(RPAUniverse,self).__init__(chain,1,universe_number,q2_region)
-        super(ROOT.PlotUtils.RPAUniverse(ROOT.PythonMinervaUniverse),self).InitWithoutSuper(chain, 1)
-
-    @staticmethod
-    def GetSystematicsUniverses(chain ):
-        return [RPAUniverse(chain, i,j) for j in SystematicsConfig.RPA_UNIVERSES for i in SystematicsConfig.RPA_UNIVERSES[j] ]
-
-class ResponseUniverse(ROOT.PlotUtils.ResponseUniverse(ROOT.PythonMinervaUniverse), CVPythonUniverse):
-    def __init__(self,chain,nsigma,name):
-        super(ResponseUniverse,self).__init__(chain,nsigma,name)
-        super(ROOT.PlotUtils.ResponseUniverse(ROOT.PythonMinervaUniverse),self).InitWithoutSuper(chain,1)
-        self.re = "^blob_.*_E_(tracker|ecal|od|nucl|hcal)$"
-
-    def __getattr__(self,attrName):
-        if re.match(self.re,attrName) is None:
-            return super(ResponseUniverse,self).__getattr__(attrName)
-        else:
-            r = super(ResponseUniverse,self).__getattr__(attrName)
-            shift = super(ResponseUniverse,self).__getattr__("{}_{}".format(attrName,self.m_name))* self.m_frac_unc
-            return r+self.nsigma*shift
-
-    def RecoilClustersCalorimetry(self,splined):
-        return super(ResponseUniverse,self).RecoilClustersCalorimetry(splined)+self.GetRecoilShift()
+class Universe2p2h(
+    ROOT.PlotUtils.Universe2p2h(ROOT.PythonMinervaUniverse), CVPythonUniverse
+):
+    def __init__(self, chain, universe_number):
+        super(Universe2p2h, self).__init__(chain, 1, universe_number)
+        super(
+            ROOT.PlotUtils.Universe2p2h(ROOT.PythonMinervaUniverse), self
+        ).InitWithoutSuper(chain, 1)
 
     @staticmethod
     def GetSystematicsUniverses(chain):
-        return [ResponseUniverse(chain,i,j) for j in SystematicsConfig.RESPONSE_BRANCHES for i in OneSigmaShift]
+        return [Universe2p2h(chain, i) for i in SystematicsConfig.UNIVERSES_2P2H]
 
-class LowQ2PionUniverse(ROOT.PlotUtils.LowQ2PionUniverse(ROOT.PythonMinervaUniverse),CVPythonUniverse):
-    def __init__(self,chain,nsigma,channel):
-        super(LowQ2PionUniverse,self).__init__(chain,nsigma)
-        super(ROOT.PlotUtils.LowQ2PionUniverse(ROOT.PythonMinervaUniverse),self).InitWithoutSuper(chain,nsigma)
+
+class RPAUniverse(
+    ROOT.PlotUtils.RPAUniverse(ROOT.PythonMinervaUniverse), CVPythonUniverse
+):
+    def __init__(self, chain, universe_number, q2_region):
+        super(RPAUniverse, self).__init__(chain, 1, universe_number, q2_region)
+        super(
+            ROOT.PlotUtils.RPAUniverse(ROOT.PythonMinervaUniverse), self
+        ).InitWithoutSuper(chain, 1)
+
+    @staticmethod
+    def GetSystematicsUniverses(chain):
+        return [
+            RPAUniverse(chain, i, j)
+            for j in SystematicsConfig.RPA_UNIVERSES
+            for i in SystematicsConfig.RPA_UNIVERSES[j]
+        ]
+
+
+class ResponseUniverse(
+    ROOT.PlotUtils.ResponseUniverse(ROOT.PythonMinervaUniverse), CVPythonUniverse
+):
+    def __init__(self, chain, nsigma, name):
+        super(ResponseUniverse, self).__init__(chain, nsigma, name)
+        super(
+            ROOT.PlotUtils.ResponseUniverse(ROOT.PythonMinervaUniverse), self
+        ).InitWithoutSuper(chain, 1)
+        self.re = "^blob_.*_E_(tracker|ecal|od|nucl|hcal)$"
+
+    def __getattr__(self, attrName):
+        if re.match(self.re, attrName) is None:
+            return super(ResponseUniverse, self).__getattr__(attrName)
+        else:
+            r = super(ResponseUniverse, self).__getattr__(attrName)
+            shift = (
+                super(ResponseUniverse, self).__getattr__(
+                    "{}_{}".format(attrName, self.m_name)
+                )
+                * self.m_frac_unc
+            )
+            return r + self.nsigma * shift
+
+    def RecoilClustersCalorimetry(self, splined):
+        return (
+            super(ResponseUniverse, self).RecoilClustersCalorimetry(splined)
+            + self.GetRecoilShift()
+        )
+
+    @staticmethod
+    def GetSystematicsUniverses(chain):
+        return [
+            ResponseUniverse(chain, i, j)
+            for j in SystematicsConfig.RESPONSE_BRANCHES
+            for i in OneSigmaShift
+        ]
+
+
+class LowQ2PionUniverse(
+    ROOT.PlotUtils.LowQ2PionUniverse(ROOT.PythonMinervaUniverse), CVPythonUniverse
+):
+    def __init__(self, chain, nsigma, channel):
+        super(LowQ2PionUniverse, self).__init__(chain, nsigma)
+        super(
+            ROOT.PlotUtils.LowQ2PionUniverse(ROOT.PythonMinervaUniverse), self
+        ).InitWithoutSuper(chain, nsigma)
         self.channel = channel.upper() if channel is not None else None
 
     def GetMyLowQ2PiWeight(self):
         if self.nsigma == 0 or self.channel is None:
             return 1
-        else :
-            return super(LowQ2PionUniverse,self).GetLowQ2PiWeight(self.channel)
+        else:
+            return super(LowQ2PionUniverse, self).GetLowQ2PiWeight(self.channel)
 
     @staticmethod
     def GetSystematicsUniverses(chain):
-        cvshifts = [LowQ2PionUniverse(chain,i,SystematicsConfig.LowQ2PiWeightChannel) for i in OneSigmaShift] if SystematicsConfig.LowQ2PiWeightChannel is not None else []
-        #cvshifts.extend([LowQ2PionUniverse(chain,i,j) for j in SystematicsConfig.LowQ2PiWeightSysChannel for i in ([-1,1] if j is not None else [0])])
+        cvshifts = (
+            [
+                LowQ2PionUniverse(chain, i, SystematicsConfig.LowQ2PiWeightChannel)
+                for i in OneSigmaShift
+            ]
+            if SystematicsConfig.LowQ2PiWeightChannel is not None
+            else []
+        )
+        # cvshifts.extend([LowQ2PionUniverse(chain,i,j) for j in SystematicsConfig.LowQ2PiWeightSysChannel for i in ([-1,1] if j is not None else [0])])
         return cvshifts
 
+
 class LowQ2PionUniverseAlt(CVPythonUniverse):
-    def __init__(self,chain,channel):
-        super(LowQ2PionUniverseAlt,self).__init__(chain, 0)
+    def __init__(self, chain, channel):
+        super(LowQ2PionUniverseAlt, self).__init__(chain, 0)
         self.channel = channel
 
     def ShortName(self):
@@ -865,107 +1014,149 @@ class LowQ2PionUniverseAlt(CVPythonUniverse):
         return "Low Q2 Pion Suppression Channel {}".format(self.channel)
 
     def GetMyLowQ2PiWeight(self):
-        return super(LowQ2PionUniverseAlt,self).GetMyLowQ2PiWeight(self.channel)
+        return super(LowQ2PionUniverseAlt, self).GetMyLowQ2PiWeight(self.channel)
 
     def IsVerticalOnly(self):
         return True
 
     @staticmethod
     def GetSystematicsUniverses(chain):
-        return [LowQ2PionUniverseAlt(chain,i) for i in SystematicsConfig.LowQ2PiWeightSysChannel]
-
-class MuonAngleXResolutionUniverse(ROOT.PlotUtils.MuonAngleXResolutionUniverse(ROOT.PythonMinervaUniverse),CVPythonUniverse):
-    def __init__(self,chain,nsigma):
-        super(MuonAngleXResolutionUniverse,self).__init__(chain,nsigma)
-        super(ROOT.PlotUtils.MuonAngleXResolutionUniverse(ROOT.PythonMinervaUniverse),self).InitWithoutSuper(chain,nsigma)
+        return [
+            LowQ2PionUniverseAlt(chain, i)
+            for i in SystematicsConfig.LowQ2PiWeightSysChannel
+        ]
 
 
-    @staticmethod
-    def GetSystematicsUniverses(chain):
-        return [MuonAngleXResolutionUniverse(chain,i) for i in OneSigmaShift]
-
-class MuonResolutionUniverse(ROOT.PlotUtils.MuonResolutionUniverse(ROOT.PythonMinervaUniverse),CVPythonUniverse):
-    def __init__(self,chain,nsigma):
-        super(MuonResolutionUniverse,self).__init__(chain,nsigma)
-        super(ROOT.PlotUtils.MuonResolutionUniverse(ROOT.PythonMinervaUniverse),self).InitWithoutSuper(chain,nsigma)
-
-    @staticmethod
-    def GetSystematicsUniverses(chain):
-        return [MuonResolutionUniverse(chain,i) for i in OneSigmaShift]
-
-class MuonAngleYResolutionUniverse(ROOT.PlotUtils.MuonAngleYResolutionUniverse(ROOT.PythonMinervaUniverse),CVPythonUniverse):
-    def __init__(self,chain,nsigma):
-        super(MuonAngleYResolutionUniverse,self).__init__(chain,nsigma)
-        super(ROOT.PlotUtils.MuonAngleYResolutionUniverse(ROOT.PythonMinervaUniverse),self).InitWithoutSuper(chain,nsigma)
-
+class MuonAngleXResolutionUniverse(
+    ROOT.PlotUtils.MuonAngleXResolutionUniverse(ROOT.PythonMinervaUniverse),
+    CVPythonUniverse,
+):
+    def __init__(self, chain, nsigma):
+        super(MuonAngleXResolutionUniverse, self).__init__(chain, nsigma)
+        super(
+            ROOT.PlotUtils.MuonAngleXResolutionUniverse(ROOT.PythonMinervaUniverse),
+            self,
+        ).InitWithoutSuper(chain, nsigma)
 
     @staticmethod
     def GetSystematicsUniverses(chain):
-        return [MuonAngleYResolutionUniverse(chain,i) for i in OneSigmaShift]
-
-class MuonUniverseMinerva(ROOT.PlotUtils.MuonUniverseMinerva(ROOT.PythonMinervaUniverse),CVPythonUniverse):
-    def __init__(self,chain,nsigma):
-        super(MuonUniverseMinerva,self).__init__(chain,nsigma)
-        super(ROOT.PlotUtils.MuonUniverseMinerva(ROOT.PythonMinervaUniverse),self).InitWithoutSuper(chain,nsigma)
+        return [MuonAngleXResolutionUniverse(chain, i) for i in OneSigmaShift]
 
 
-    @staticmethod
-    def GetSystematicsUniverses(chain):
-        return [MuonUniverseMinerva(chain,i) for i in OneSigmaShift]
-
-
-class MuonUniverseMinos(ROOT.PlotUtils.MuonUniverseMinos(ROOT.PythonMinervaUniverse),CVPythonUniverse):
-    def __init__(self,chain,nsigma):
-        super(MuonUniverseMinos,self).__init__(chain,nsigma)
-        super(ROOT.PlotUtils.MuonUniverseMinos(ROOT.PythonMinervaUniverse),self).InitWithoutSuper(chain,nsigma)
-
+class MuonResolutionUniverse(
+    ROOT.PlotUtils.MuonResolutionUniverse(ROOT.PythonMinervaUniverse), CVPythonUniverse
+):
+    def __init__(self, chain, nsigma):
+        super(MuonResolutionUniverse, self).__init__(chain, nsigma)
+        super(
+            ROOT.PlotUtils.MuonResolutionUniverse(ROOT.PythonMinervaUniverse), self
+        ).InitWithoutSuper(chain, nsigma)
 
     @staticmethod
     def GetSystematicsUniverses(chain):
-        return [MuonUniverseMinos(chain,i) for i in OneSigmaShift]
+        return [MuonResolutionUniverse(chain, i) for i in OneSigmaShift]
 
-class MinosEfficiencyUniverse(ROOT.PlotUtils.MinosEfficiencyUniverse(ROOT.PythonMinervaUniverse),CVPythonUniverse):
-    def __init__(self,chain,nsigma):
-        super(MinosEfficiencyUniverse,self).__init__(chain,nsigma)
-        super(ROOT.PlotUtils.MinosEfficiencyUniverse(ROOT.PythonMinervaUniverse),self).InitWithoutSuper(chain,nsigma)
+
+class MuonAngleYResolutionUniverse(
+    ROOT.PlotUtils.MuonAngleYResolutionUniverse(ROOT.PythonMinervaUniverse),
+    CVPythonUniverse,
+):
+    def __init__(self, chain, nsigma):
+        super(MuonAngleYResolutionUniverse, self).__init__(chain, nsigma)
+        super(
+            ROOT.PlotUtils.MuonAngleYResolutionUniverse(ROOT.PythonMinervaUniverse),
+            self,
+        ).InitWithoutSuper(chain, nsigma)
+
+    @staticmethod
+    def GetSystematicsUniverses(chain):
+        return [MuonAngleYResolutionUniverse(chain, i) for i in OneSigmaShift]
+
+
+class MuonUniverseMinerva(
+    ROOT.PlotUtils.MuonUniverseMinerva(ROOT.PythonMinervaUniverse), CVPythonUniverse
+):
+    def __init__(self, chain, nsigma):
+        super(MuonUniverseMinerva, self).__init__(chain, nsigma)
+        super(
+            ROOT.PlotUtils.MuonUniverseMinerva(ROOT.PythonMinervaUniverse), self
+        ).InitWithoutSuper(chain, nsigma)
+
+    @staticmethod
+    def GetSystematicsUniverses(chain):
+        return [MuonUniverseMinerva(chain, i) for i in OneSigmaShift]
+
+
+class MuonUniverseMinos(
+    ROOT.PlotUtils.MuonUniverseMinos(ROOT.PythonMinervaUniverse), CVPythonUniverse
+):
+    def __init__(self, chain, nsigma):
+        super(MuonUniverseMinos, self).__init__(chain, nsigma)
+        super(
+            ROOT.PlotUtils.MuonUniverseMinos(ROOT.PythonMinervaUniverse), self
+        ).InitWithoutSuper(chain, nsigma)
+
+    @staticmethod
+    def GetSystematicsUniverses(chain):
+        return [MuonUniverseMinos(chain, i) for i in OneSigmaShift]
+
+
+class MinosEfficiencyUniverse(
+    ROOT.PlotUtils.MinosEfficiencyUniverse(ROOT.PythonMinervaUniverse), CVPythonUniverse
+):
+    def __init__(self, chain, nsigma):
+        super(MinosEfficiencyUniverse, self).__init__(chain, nsigma)
+        super(
+            ROOT.PlotUtils.MinosEfficiencyUniverse(ROOT.PythonMinervaUniverse), self
+        ).InitWithoutSuper(chain, nsigma)
 
     def GetMyMinosEfficiencyWeight(self):
-         if self.HasNoBackExitingTracks:
-             return 1
-         else:
-             return super(MinosEfficiencyUniverse,self).GetMinosEfficiencyWeight()
-
+        if self.HasNoBackExitingTracks:
+            return 1
+        else:
+            return super(MinosEfficiencyUniverse, self).GetMinosEfficiencyWeight()
 
     @staticmethod
     def GetSystematicsUniverses(chain):
-        return [MinosEfficiencyUniverse(chain,i) for i in OneSigmaShift]
+        return [MinosEfficiencyUniverse(chain, i) for i in OneSigmaShift]
+
 
 ###########################################################################
 class ElectronEnergyShiftUniverse(CVSystematicUniverse):
-    def __init__(self,chain, nsigma,region):
-        super(ElectronEnergyShiftUniverse,self).__init__(chain, nsigma)
+    def __init__(self, chain, nsigma, region):
+        super(ElectronEnergyShiftUniverse, self).__init__(chain, nsigma)
         self.region = region
 
     def GetEMEnergyShift(self):
-        return self.nsigma*SystematicsConfig.EM_ENERGY_SCALE_UNCERTAINTY[self.region]*self.GetVecElem("prong_"+self.region+"CalibE",0)
+        return (
+            self.nsigma
+            * SystematicsConfig.EM_ENERGY_SCALE_UNCERTAINTY[self.region]
+            * self.GetVecElem("prong_" + self.region + "CalibE", 0)
+        )
 
     def ShortName(self):
-        return "elE_"+self.region
+        return "elE_" + self.region
 
     def LatexName(self):
-        return "EM Energy Scale in "+ self.region
+        return "EM Energy Scale in " + self.region
 
     @staticmethod
     def GetSystematicsUniverses(chain):
-        return [ElectronEnergyShiftUniverse(chain, i,region) for region in SystematicsConfig.EM_ENERGY_SCALE_UNCERTAINTY for i in OneSigmaShift]
+        return [
+            ElectronEnergyShiftUniverse(chain, i, region)
+            for region in SystematicsConfig.EM_ENERGY_SCALE_UNCERTAINTY
+            for i in OneSigmaShift
+        ]
 
 
 ###########################################################################
 class ElectronAngleShiftUniverse(CVSystematicUniverse):
-    def __init__(self,chain, nsigma):
-        super(ElectronAngleShiftUniverse,self).__init__(chain, nsigma)
-        self.axis_angle = random.random()*math.pi
-        self.shift_angle = random.gauss(0,self.nsigma*SystematicsConfig.LEPTON_ANGLE_UNCERTAINTY)
+    def __init__(self, chain, nsigma):
+        super(ElectronAngleShiftUniverse, self).__init__(chain, nsigma)
+        self.axis_angle = random.random() * math.pi
+        self.shift_angle = random.gauss(
+            0, self.nsigma * SystematicsConfig.LEPTON_ANGLE_UNCERTAINTY
+        )
 
     def ShortName(self):
         return "eltheta"
@@ -974,42 +1165,56 @@ class ElectronAngleShiftUniverse(CVSystematicUniverse):
         return "Election Candidate Angle"
 
     def ElectronP3D(self):
-        p = super(ElectronAngleShiftUniverse,self).ElectronP3D()
-        unit_3_vector = p/p.R()
-        normal_vector1 = p.Cross(ROOT.Math.XYZVector(1.0,0,0))
+        p = super(ElectronAngleShiftUniverse, self).ElectronP3D()
+        unit_3_vector = p / p.R()
+        normal_vector1 = p.Cross(ROOT.Math.XYZVector(1.0, 0, 0))
         if normal_vector1.R() != 0:
-            normal_vector1 *= 1.0/normal_vector1.R()
-        r1 = ROOT.Math.AxisAngle(unit_3_vector,self.axis_angle)
+            normal_vector1 *= 1.0 / normal_vector1.R()
+        r1 = ROOT.Math.AxisAngle(unit_3_vector, self.axis_angle)
         rotation_axis = r1(normal_vector1)
-        r2 = ROOT.Math.AxisAngle(rotation_axis,self.shift_angle)
+        r2 = ROOT.Math.AxisAngle(rotation_axis, self.shift_angle)
         return r2(p)
 
     def ElectronTheta2(self):
-        theta = super(ElectronAngleShiftUniverse,self).ElectronTheta()
-        return theta+self.shift_angle
+        theta = super(ElectronAngleShiftUniverse, self).ElectronTheta()
+        return theta + self.shift_angle
 
     @staticmethod
-    def GetSystematicsUniverses(chain ):
-        return [ElectronAngleShiftUniverse(chain,  1) for i in range(SystematicsConfig.NUM_UNIVERSE)]
+    def GetSystematicsUniverses(chain):
+        return [
+            ElectronAngleShiftUniverse(chain, 1)
+            for i in range(SystematicsConfig.NUM_UNIVERSE)
+        ]
 
-    
 
 ###########################################################################
 class BirksShiftUniverse(CVSystematicUniverse):
-    def __init__(self,chain, nsigma):
-        super(BirksShiftUniverse,self).__init__(chain, nsigma)
+    def __init__(self, chain, nsigma):
+        super(BirksShiftUniverse, self).__init__(chain, nsigma)
 
     @property
     def prong_part_score(self):
-        return self.prong_part_score_BirkUP if self.nsigma>0 else self.prong_part_score_BirkDOWN
+        return (
+            self.prong_part_score_BirkUP
+            if self.nsigma > 0
+            else self.prong_part_score_BirkDOWN
+        )
 
     @property
     def prong_dEdXMeanFrontTracker(self):
-        return self.prong_dEdXMeanFrontTracker_BirkUP if self.nsigma>0 else self.prong_dEdXMeanFrontTracker_BirkDOWN
+        return (
+            self.prong_dEdXMeanFrontTracker_BirkUP
+            if self.nsigma > 0
+            else self.prong_dEdXMeanFrontTracker_BirkDOWN
+        )
 
     @property
     def prong_NonMIPClusFrac(self):
-        return self.prong_NonMIPClusFrac_BirkUP if self.nsigma>0 else self.prong_NonMIPClusFrac_BirkDOWN
+        return (
+            self.prong_NonMIPClusFrac_BirkUP
+            if self.nsigma > 0
+            else self.prong_NonMIPClusFrac_BirkDOWN
+        )
 
     def ShortName(self):
         return "birks"
@@ -1018,15 +1223,21 @@ class BirksShiftUniverse(CVSystematicUniverse):
         return "Birk's Constant"
 
     @staticmethod
-    def GetSystematicsUniverses(chain ):
+    def GetSystematicsUniverses(chain):
         return [BirksShiftUniverse(chain, i) for i in OneSigmaShift]
+
 
 ###########################################################################
 
+
 class BeamAngleShiftUniverse(CVSystematicUniverse):
-    def __init__(self,chain, nsigma, x):
-        super(BeamAngleShiftUniverse,self).__init__(chain, nsigma)
-        self.rotation =  ROOT.Math.RotationX(SystematicsConfig.BEAM_XANGLE_UNCERTAINTY*nsigma) if x else ROOT.Math.RotationY(SystematicsConfig.BEAM_YANGLE_UNCERTAINTY*nsigma)
+    def __init__(self, chain, nsigma, x):
+        super(BeamAngleShiftUniverse, self).__init__(chain, nsigma)
+        self.rotation = (
+            ROOT.Math.RotationX(SystematicsConfig.BEAM_XANGLE_UNCERTAINTY * nsigma)
+            if x
+            else ROOT.Math.RotationY(SystematicsConfig.BEAM_YANGLE_UNCERTAINTY * nsigma)
+        )
 
     def ShortName(self):
         return "beam_angle"
@@ -1035,47 +1246,70 @@ class BeamAngleShiftUniverse(CVSystematicUniverse):
         return "Beam Angle"
 
     def ElectronP3D(self):
-        p = super(BeamAngleShiftUniverse,self).ElectronP3D()
+        p = super(BeamAngleShiftUniverse, self).ElectronP3D()
         return self.rotation(p)
 
     @staticmethod
-    def GetSystematicsUniverses(chain ):
-        return [BeamAngleShiftUniverse(chain, i, j) for j in [True,False] for i in OneSigmaShift]
+    def GetSystematicsUniverses(chain):
+        return [
+            BeamAngleShiftUniverse(chain, i, j)
+            for j in [True, False]
+            for i in OneSigmaShift
+        ]
 
 
-class GeantHadronUniverse(ROOT.PlotUtils.GeantHadronUniverse(ROOT.PythonMinervaUniverse), CVPythonUniverse):
-    def __init__(self,chain,nsigma,pdg):
-        super(GeantHadronUniverse,self).__init__(chain,nsigma,pdg)
-        super(ROOT.PlotUtils.GeantHadronUniverse(ROOT.PythonMinervaUniverse),self).InitWithoutSuper(chain,nsigma)
+class GeantHadronUniverse(
+    ROOT.PlotUtils.GeantHadronUniverse(ROOT.PythonMinervaUniverse), CVPythonUniverse
+):
+    def __init__(self, chain, nsigma, pdg):
+        super(GeantHadronUniverse, self).__init__(chain, nsigma, pdg)
+        super(
+            ROOT.PlotUtils.GeantHadronUniverse(ROOT.PythonMinervaUniverse), self
+        ).InitWithoutSuper(chain, nsigma)
 
     @staticmethod
     def GetSystematicsUniverses(chain):
-        return [GeantHadronUniverse(chain,i,j) for j in SystematicsConfig.GEANT_PARTICLES for i in OneSigmaShift]
+        return [
+            GeantHadronUniverse(chain, i, j)
+            for j in SystematicsConfig.GEANT_PARTICLES
+            for i in OneSigmaShift
+        ]
 
-class TargetMassUniverse(ROOT.PlotUtils.TargetMassScintillatorUniverse(ROOT.PythonMinervaUniverse),CVPythonUniverse):
-    def __init__(self,chain,nsigma):
-        super(TargetMassUniverse,self).__init__(chain,nsigma)
-        super(ROOT.PlotUtils.TargetMassScintillatorUniverse(ROOT.PythonMinervaUniverse),self).InitWithoutSuper(chain,nsigma)
+
+class TargetMassUniverse(
+    ROOT.PlotUtils.TargetMassScintillatorUniverse(ROOT.PythonMinervaUniverse),
+    CVPythonUniverse,
+):
+    def __init__(self, chain, nsigma):
+        super(TargetMassUniverse, self).__init__(chain, nsigma)
+        super(
+            ROOT.PlotUtils.TargetMassScintillatorUniverse(ROOT.PythonMinervaUniverse),
+            self,
+        ).InitWithoutSuper(chain, nsigma)
+
     def GetStandardWeight(self):
-        weight = super(TargetMassUniverse,self).GetStandardWeight()
-        weight*= self.GetWeightRatioToCV()
+        weight = super(TargetMassUniverse, self).GetStandardWeight()
+        weight *= self.GetWeightRatioToCV()
         return weight
 
     @staticmethod
     def GetSystematicsUniverses(chain):
         return [TargetMassUniverse(chain, i) for i in OneSigmaShift]
 
+
 class MKModelUniverse(CVSystematicUniverse):
-    def __init__(self,chain,nsigma):
-        super(MKModelUniverse,self).__init__(chain,nsigma)
-        self.reweighter = ROOT.PlotUtils.MKReweighter(ROOT.PythonMinervaUniverse,ROOT.PlotUtils.detail.empty)()
+    def __init__(self, chain, nsigma):
+        super(MKModelUniverse, self).__init__(chain, nsigma)
+        self.reweighter = ROOT.PlotUtils.MKReweighter(
+            ROOT.PythonMinervaUniverse, ROOT.PlotUtils.detail.empty
+        )()
 
     def IsVerticalOnly(self):
         return True
 
     def GetStandardWeight(self):
-        weight = super(MKModelUniverse,self).GetStandardWeight()
-        weight*= self.reweighter.GetWeight(self,ROOT.PlotUtils.detail.empty())
+        weight = super(MKModelUniverse, self).GetStandardWeight()
+        weight *= self.reweighter.GetWeight(self, ROOT.PlotUtils.detail.empty())
         return weight
 
     def ShortName(self):
@@ -1086,20 +1320,22 @@ class MKModelUniverse(CVSystematicUniverse):
 
     @staticmethod
     def GetSystematicsUniverses(chain):
-        return [MKModelUniverse(chain,1)]
+        return [MKModelUniverse(chain, 1)]
 
 
 class FSIWeightUniverse(CVSystematicUniverse):
-    def __init__(self,chain,nsigma,iweight):
-        super(FSIWeightUniverse,self).__init__(chain,nsigma)
-        self.reweighter = ROOT.PlotUtils.FSIReweighter(ROOT.PythonMinervaUniverse,ROOT.PlotUtils.detail.empty)((iweight+1)//2,(iweight+1)%2)
+    def __init__(self, chain, nsigma, iweight):
+        super(FSIWeightUniverse, self).__init__(chain, nsigma)
+        self.reweighter = ROOT.PlotUtils.FSIReweighter(
+            ROOT.PythonMinervaUniverse, ROOT.PlotUtils.detail.empty
+        )((iweight + 1) // 2, (iweight + 1) % 2)
 
     def IsVerticalOnly(self):
         return True
 
     def GetStandardWeight(self):
-        weight = super(FSIWeightUniverse,self).GetStandardWeight()
-        weight*= self.reweighter.GetWeight(self,ROOT.PlotUtils.detail.empty())
+        weight = super(FSIWeightUniverse, self).GetStandardWeight()
+        weight *= self.reweighter.GetWeight(self, ROOT.PlotUtils.detail.empty())
         return weight
 
     def ShortName(self):
@@ -1110,12 +1346,15 @@ class FSIWeightUniverse(CVSystematicUniverse):
 
     @staticmethod
     def GetSystematicsUniverses(chain):
-        return [FSIWeightUniverse(chain,1,i) for i in range(3)]
+        return [FSIWeightUniverse(chain, 1, i) for i in range(3)]
+
 
 class SusaValenciaUniverse(CVSystematicUniverse):
-    def __init__(self,chain,nsigma):
-        super(SusaValenciaUniverse,self).__init__(chain,nsigma)
-        self.reweighter = ROOT.PlotUtils.SuSAFromValencia2p2hReweighter(ROOT.PythonMinervaUniverse,ROOT.PlotUtils.detail.empty)()
+    def __init__(self, chain, nsigma):
+        super(SusaValenciaUniverse, self).__init__(chain, nsigma)
+        self.reweighter = ROOT.PlotUtils.SuSAFromValencia2p2hReweighter(
+            ROOT.PythonMinervaUniverse, ROOT.PlotUtils.detail.empty
+        )()
 
     def IsVerticalOnly(self):
         return True
@@ -1133,20 +1372,25 @@ class SusaValenciaUniverse(CVSystematicUniverse):
         return "SuSA Valencia Weight"
 
     def GetStandardWeight(self):
-        weight = super(SusaValenciaUniverse,self).GetStandardWeight()
-        weight*= self.reweighter.GetWeight(self,ROOT.PlotUtils.detail.empty())
+        weight = super(SusaValenciaUniverse, self).GetStandardWeight()
+        weight *= self.reweighter.GetWeight(self, ROOT.PlotUtils.detail.empty())
         return weight
 
     @staticmethod
     def GetSystematicsUniverses(chain):
-        return [SusaValenciaUniverse(chain,1)]
+        return [SusaValenciaUniverse(chain, 1)]
+
 
 class LeakageUniverse(CVSystematicUniverse):
-    def __init__(self,chain,nsigma):
-        super(LeakageUniverse,self).__init__(chain,nsigma)
+    def __init__(self, chain, nsigma):
+        super(LeakageUniverse, self).__init__(chain, nsigma)
 
-    def GetLeakageCorrection(self): 
-        return super(LeakageUniverse,self).GetLeakageCorrection() + ( self.nsigma*SystematicsConfig.LEAKAGE_SYSTEMATICS if abs(self.mc_primaryLepton) ==11 else 0)
+    def GetLeakageCorrection(self):
+        return super(LeakageUniverse, self).GetLeakageCorrection() + (
+            self.nsigma * SystematicsConfig.LEAKAGE_SYSTEMATICS
+            if abs(self.mc_primaryLepton) == 11
+            else 0
+        )
 
     def ShortName(self):
         return "Leakage_Uncertainty"
@@ -1156,46 +1400,50 @@ class LeakageUniverse(CVSystematicUniverse):
 
     @staticmethod
     def GetSystematicsUniverses(chain):
-        return [LeakageUniverse(chain,i) for i in OneSigmaShift]
+        return [LeakageUniverse(chain, i) for i in OneSigmaShift]
 
 
-def GetAllSystematicsUniverses(chain,is_data,is_pc =False,exclude=None,playlist=None):
-    #use list because I want to control the order, process cv first, then vertical shifts, then lateral shifts
+def GetAllSystematicsUniverses(
+    chain, is_data, is_pc=False, exclude=None, playlist=None
+):
+    # use list because I want to control the order, process cv first, then vertical shifts, then lateral shifts
     universes = []
     CVPythonUniverse.is_pc = is_pc
-    CVPythonUniverse.LeafGetters= {}
+    CVPythonUniverse.LeafGetters = {}
     if is_data:
-        #data has only cv universe
+        # data has only cv universe
         universes.append(CVSystematicUniverse(chain, None))
     else:
-        #Set Playlist, only MC cares about playlist
+        # Set Playlist, only MC cares about playlist
         if playlist is None:
-            #attempt guess playlist from the chain
-            playlist = Utilities.PlaylistLookup(chain.GetValue("mc_run",0))
+            # attempt guess playlist from the chain
+            playlist = Utilities.PlaylistLookup(chain.GetValue("mc_run", 0))
 
         if not is_pc:
             CVSystematicUniverse.SetPlaylist(playlist)
-            #Set NuE constraint
+            # Set NuE constraint
             CVSystematicUniverse.SetNuEConstraint(SystematicsConfig.USE_NUE_CONSTRAINT)
         else:
             CVSystematicUniverse.SetPlaylist("dummy")
             CVSystematicUniverse.SetNuEConstraint(False)
 
-        #Set nu_type
+        # Set nu_type
         CVSystematicUniverse.SetAnalysisNuPDG(SystematicsConfig.AnaNuPDG)
 
-        #Set NonResPi weight
+        # Set NonResPi weight
         CVSystematicUniverse.SetNonResPiReweight(True)
         CVSystematicUniverse.SetDeuteriumGeniePiTune(True)
-        CVSystematicUniverse.SetZExpansionFaReweight(bool(SystematicsConfig.NumZExpansionUniverses)) 
+        CVSystematicUniverse.SetZExpansionFaReweight(
+            bool(SystematicsConfig.NumZExpansionUniverses)
+        )
         CVSystematicUniverse.SetNFluxUniverses(SystematicsConfig.NUM_FLUX_UNIVERSE)
         CVSystematicUniverse.RPAMaterials(True)
 
         if chain.GetTree().GetName() == "Truth":
             CVSystematicUniverse.SetTruth(True)
 
-        #append cv universe
-        universes.append(CVSystematicUniverse(chain,0))
+        # append cv universe
+        universes.append(CVSystematicUniverse(chain, 0))
 
         # if exclude is None or "all" not in exclude:
         #     # Vertical shift first to skip some cut calculation
@@ -1270,30 +1518,30 @@ def GetAllSystematicsUniverses(chain,is_data,is_pc =False,exclude=None,playlist=
         #     #target mass universe
         #     universes.extend(TargetMassUniverse.GetSystematicsUniverses(chain ))
 
-
     # Group universes in dict.
     univ_dict = OrderedDict()
     for univ in universes:
         univ_dict.setdefault(univ.ShortName(), []).append(univ)
 
-    if exclude is not None and len(univ_dict)>1:
+    if exclude is not None and len(univ_dict) > 1:
         for i in exclude:
             if i in univ_dict:
                 del univ_dict[i]
 
     return univ_dict
 
-#code for testing new cv universe.
+
+# code for testing new cv universe.
 if __name__ == "__main__":
 
-    #path = "/exp/minerva/data/users/hsu/merged_files/merged-1558038217.root"
-    #path = "/pnfs/minerva/persistent/users/jyhan/NuECCQE/v21r1p1_recoilE_final/mcme1A/grid/central_value/minerva/ana/v21r1p1/00/11/00/17/SIM_minerva_00110017_Subruns_0325_NuECCQE_Ana_Tuple_v21r1p1.root"
+    # path = "/exp/minerva/data/users/hsu/merged_files/merged-1558038217.root"
+    # path = "/pnfs/minerva/persistent/users/jyhan/NuECCQE/v21r1p1_recoilE_final/mcme1A/grid/central_value/minerva/ana/v21r1p1/00/11/00/17/SIM_minerva_00110017_Subruns_0325_NuECCQE_Ana_Tuple_v21r1p1.root"
     path = "/pnfs/minerva/persistent/DataPreservation/p4/FullDetector/Merged_mc_ana_me1A_DualVertex_p4/MasterAnaDev_mc_AnaTuple_run00110011_Playlist.root"
-    
+
     chainWrapper = PlotUtils.ChainWrapper("MasterAnaDev")
     chainWrapper.Add(path)
-    chainWrapper.GetValue("prong_part_score",0)
-    univs = GetAllSystematicsUniverses(chainWrapper,False)
+    chainWrapper.GetValue("prong_part_score", 0)
+    univs = GetAllSystematicsUniverses(chainWrapper, False)
     for u in univs.keys():
         print(u)
         for univ in univs[u]:

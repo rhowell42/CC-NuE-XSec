@@ -93,9 +93,7 @@ def extract_native(hist, band_name):
 
     for u in range(nuniv):
         hu = band.GetHist(u)
-        universes[:, u] = [
-            hu.GetBinContent(i) for i in range(1, nbins + 1)
-        ]
+        universes[:, u] = [hu.GetBinContent(i) for i in range(1, nbins + 1)]
 
     return cv, universes
 
@@ -205,9 +203,11 @@ def main():
     print("nbins     :", len(centers))
     print("universes :", u_mu.shape[1])
     print()
-    print("{:>18s} {:>10s} {:>10s} {:>10s} {:>12s}".format(
-        "Etrue bin [GeV]", "sig_mu", "sig_e", "rho", "sig_mu/e"
-    ))
+    print(
+        "{:>18s} {:>10s} {:>10s} {:>10s} {:>12s}".format(
+            "Etrue bin [GeV]", "sig_mu", "sig_e", "rho", "sig_mu/e"
+        )
+    )
 
     for i in range(len(centers)):
         print(

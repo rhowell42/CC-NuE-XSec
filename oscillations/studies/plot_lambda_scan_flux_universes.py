@@ -10,6 +10,7 @@ from collections import defaultdict
 import numpy as np
 
 import matplotlib
+
 matplotlib.use("Agg")
 import matplotlib.pyplot as plt
 
@@ -18,13 +19,13 @@ LABEL_MAP = {
     "lambda_scan_fluxUniverseThrows_prodNueel_includeAll_maskNone_allChunks_nullOnly": "prodNueel include ratio",
     "lambda_scan_fluxUniverseThrows_prodNueel_profileOnlyRatio_maskNonRatio_allChunks_nullOnly": "prodNueel only ratio",
     "lambda_scan_fluxUniverseThrows_prodNueel_noRatio_includeAll_maskNone_allChunks_nullOnly": "prodNueel_noRatio",
-
     # optional: also map chunk files if you ever plot them directly
     "lambda_scan_fluxUniverseThrows_prodNueel_excludeRatio_maskRatio": "prodNueel exclude ratio",
     "lambda_scan_fluxUniverseThrows_prodNueel_includeAll_maskNone": "prodNueel include ratio",
     "lambda_scan_fluxUniverseThrows_prodNueel_profileOnlyRatio_maskNonRatio": "prodNueel only ratio",
     "lambda_scan_fluxUniverseThrows_prodNueel_noRatio_includeAll_maskNone": "prodNueel_noRatio",
 }
+
 
 def read_csv(path):
     rows = []
@@ -171,7 +172,9 @@ def get_universe_curves(rows, xkey, ykey):
     return out
 
 
-def plot_summary_vs_lambda(datasets, ykey, ylabel, outpath, logx=True, show_individual=False):
+def plot_summary_vs_lambda(
+    datasets, ykey, ylabel, outpath, logx=True, show_individual=False
+):
     plt.figure(figsize=(8, 5.5))
 
     for label, rows in datasets:
@@ -204,6 +207,7 @@ def plot_summary_vs_lambda(datasets, ykey, ylabel, outpath, logx=True, show_indi
     plt.tight_layout()
     plt.savefig(outpath, dpi=200)
     plt.close()
+
 
 def plot_lambda_vs_summary(datasets, ykey, xlabel, outpath, show_individual=False):
     """
@@ -255,14 +259,19 @@ def plot_lambda_vs_summary(datasets, ykey, xlabel, outpath, show_individual=Fals
     plt.yscale("log")
     plt.xlabel(xlabel)
     plt.ylabel(r"$\lambda$")
-    plt.title(r"Stored flux-universe Asimov null residual $\chi^2$ scan (median with 16--84% band)")
+    plt.title(
+        r"Stored flux-universe Asimov null residual $\chi^2$ scan (median with 16--84% band)"
+    )
     plt.grid(True, alpha=0.35)
     plt.legend(fontsize=8)
     plt.tight_layout()
     plt.savefig(outpath, dpi=200)
     plt.close()
 
-def plot_lcurve_summary(datasets, outpath, which="null", show_individual=False, show_band=False):
+
+def plot_lcurve_summary(
+    datasets, outpath, which="null", show_individual=False, show_band=False
+):
     """
     L-curve using median residual and penalty over thrown flux universes.
 
@@ -306,7 +315,9 @@ def plot_lcurve_summary(datasets, outpath, which="null", show_individual=False, 
             resid_curves = get_universe_curves(rows, "lambda", resid_key)
             pen_curves = get_universe_curves(rows, "lambda", penalty_key)
 
-            common = sorted(set(resid_curves.keys()).intersection(set(pen_curves.keys())))
+            common = sorted(
+                set(resid_curves.keys()).intersection(set(pen_curves.keys()))
+            )
             for u in common:
                 lam_r, res_u = resid_curves[u]
                 lam_p, pen_u = pen_curves[u]
@@ -633,7 +644,7 @@ def main():
         os.path.join(args.outdir, "umu4_vs_lambda_median_band.png"),
         show_individual=args.show_individual,
     )
- 
+
     plot_lambda_vs_summary(
         datasets,
         "resid_null",
@@ -681,7 +692,10 @@ def main():
     plot_delta_chi2_distribution_at_lambda(
         datasets,
         args.target_lambda,
-        os.path.join(args.outdir, "delta_chi2_distribution_lambda{}.png".format(args.target_lambda)),
+        os.path.join(
+            args.outdir,
+            "delta_chi2_distribution_lambda{}.png".format(args.target_lambda),
+        ),
     )
 
     write_lambda_summary(

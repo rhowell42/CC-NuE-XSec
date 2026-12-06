@@ -9,6 +9,7 @@ import argparse
 from collections import defaultdict
 
 import matplotlib
+
 matplotlib.use("Agg")
 import matplotlib.pyplot as plt
 
@@ -36,31 +37,17 @@ MASKED_RATIO_CASE = r"$\nu+e$ + CC$\nu_\mu$, ratios omitted from profiling and $
 
 CASE_PATTERNS = {
     "excludeRatio_maskRatio": MASKED_RATIO_CASE,
-    "excludeRatio":
-        r"$\nu+e$ + CC ratios + CC$\nu_\mu$, ratios excluded from profiling",
-
-    "directCC_profileAll":
-        r"$\nu+e$ + CC$\nu_e$ + CC$\nu_\mu$, all profiled",
-
-    "ratioOnly":
-        r"Profile only CC ratios",
-
-    "ratio_profileAll":
-        r"$\nu+e$ + CC ratios + CC$\nu_\mu$, all profiled",
+    "excludeRatio": r"$\nu+e$ + CC ratios + CC$\nu_\mu$, ratios excluded from profiling",
+    "directCC_profileAll": r"$\nu+e$ + CC$\nu_e$ + CC$\nu_\mu$, all profiled",
+    "ratioOnly": r"Profile only CC ratios",
+    "ratio_profileAll": r"$\nu+e$ + CC ratios + CC$\nu_\mu$, all profiled",
 }
 CASE_SAFE_NAMES = {
     MASKED_RATIO_CASE: "excludeRatio_maskRatio",
-    r"$\nu+e$ + CC ratios + CC$\nu_\mu$, ratios excluded from profiling":
-        "excludeRatio",
-
-    r"$\nu+e$ + CC ratios + CC$\nu_\mu$, all profiled":
-        "includeAll_ratioConfig",
-
-    r"Profile only CC ratios":
-        "profileOnlyRatio",
-
-    r"$\nu+e$ + CC$\nu_e$ + CC$\nu_\mu$, all profiled":
-        "directCC_includeAll",
+    r"$\nu+e$ + CC ratios + CC$\nu_\mu$, ratios excluded from profiling": "excludeRatio",
+    r"$\nu+e$ + CC ratios + CC$\nu_\mu$, all profiled": "includeAll_ratioConfig",
+    r"Profile only CC ratios": "profileOnlyRatio",
+    r"$\nu+e$ + CC$\nu_e$ + CC$\nu_\mu$, all profiled": "directCC_includeAll",
 }
 CASE_ORDER = [
     MASKED_RATIO_CASE,
@@ -70,11 +57,10 @@ CASE_ORDER = [
     r"Profile only CC ratios",
 ]
 
+
 def safe_case_name(case):
     if case not in CASE_SAFE_NAMES:
-        raise RuntimeError(
-            "No safe filename mapping defined for case: {}".format(case)
-        )
+        raise RuntimeError("No safe filename mapping defined for case: {}".format(case))
 
     return CASE_SAFE_NAMES[case]
 
@@ -114,7 +100,9 @@ def infer_case_and_nprof(path):
 
     # Current scan filenames include tune tags between p8 and profileAll.
     # Match their suffix explicitly before the older filename conventions.
-    mode = re.search(r"_(profileAll|profileOnlyRatio|excludeRatio_maskRatio)_Nprof\d+(?:_|$)", stem)
+    mode = re.search(
+        r"_(profileAll|profileOnlyRatio|excludeRatio_maskRatio)_Nprof\d+(?:_|$)", stem
+    )
     if mode:
         name = mode.group(1)
         if name == "excludeRatio_maskRatio":
@@ -139,16 +127,11 @@ def infer_case_and_nprof(path):
 # def get_lambda1_row(rows):
 #     return min(rows, key=lambda r: abs(float(r["lambda"]) - 1.0))
 def get_lambda1_row(rows):
-    matches = [
-        r for r in rows
-        if abs(float(r["lambda"]) - 1.0) < 1e-10
-    ]
+    matches = [r for r in rows if abs(float(r["lambda"]) - 1.0) < 1e-10]
 
     if len(matches) != 1:
         raise RuntimeError(
-            "Expected exactly one lambda=1 row, found {}".format(
-                len(matches)
-            )
+            "Expected exactly one lambda=1 row, found {}".format(len(matches))
         )
 
     return matches[0]
@@ -178,7 +161,14 @@ def plot_lcurves_by_case(grouped, outdir):
                     y.append(float(r["penalty_null"]))
                     lam.append(float(r["lambda"]))
 
-            plt.plot(x, y, marker="o", linewidth=1.5, markersize=4, label="Nprof={}".format(nprof))
+            plt.plot(
+                x,
+                y,
+                marker="o",
+                linewidth=1.5,
+                markersize=4,
+                label="Nprof={}".format(nprof),
+            )
 
             for xi, yi, li in zip(x, y, lam):
                 if li in [0.1, 1, 2, 5, 10, 100]:
@@ -211,11 +201,7 @@ def plot_lcurves_by_nprof(grouped, outdir):
         grouped[case][nprof] = rows
     """
     all_nprof = sorted(
-        set(
-            nprof
-            for case, by_nprof in grouped.items()
-            for nprof in by_nprof.keys()
-        )
+        set(nprof for case, by_nprof in grouped.items() for nprof in by_nprof.keys())
     )
 
     for nprof in all_nprof:
@@ -238,7 +224,11 @@ def plot_lcurves_by_nprof(grouped, outdir):
             lam = []
 
             for r in rows:
-                if finite(r.get("resid_null")) and finite(r.get("penalty_null")) and finite(r.get("lambda")):
+                if (
+                    finite(r.get("resid_null"))
+                    and finite(r.get("penalty_null"))
+                    and finite(r.get("lambda"))
+                ):
                     x.append(float(r["resid_null"]))
                     y.append(float(r["penalty_null"]))
                     lam.append(float(r["lambda"]))
@@ -276,7 +266,11 @@ def plot_lambda1_vs_nprof(grouped, outdir):
     For each case, show lambda=1 diagnostics vs Nprof.
     """
     metrics = [
-        ("chi2_null", r"Total profiled null $\chi^2$", "lambda1_chi2_null_vs_nprof.png"),
+        (
+            "chi2_null",
+            r"Total profiled null $\chi^2$",
+            "lambda1_chi2_null_vs_nprof.png",
+        ),
         ("resid_null", r"Residual null $\chi^2$", "lambda1_resid_null_vs_nprof.png"),
         ("penalty_null", r"Flux penalty", "lambda1_penalty_null_vs_nprof.png"),
         ("norm_a_null", r"$||a||$", "lambda1_norm_a_vs_nprof.png"),
@@ -349,7 +343,14 @@ def plot_vs_lambda_grid(grouped, outdir):
                         x.append(float(r["lambda"]))
                         y.append(float(r[key]))
 
-                plt.plot(x, y, marker="o", linewidth=1.5, markersize=4, label="Nprof={}".format(nprof))
+                plt.plot(
+                    x,
+                    y,
+                    marker="o",
+                    linewidth=1.5,
+                    markersize=4,
+                    label="Nprof={}".format(nprof),
+                )
 
             plt.xscale("log")
             plt.xlabel(r"$\lambda$")
@@ -366,8 +367,16 @@ def plot_vs_lambda_grid(grouped, outdir):
 
 
 def write_lambda1_summary(grouped, outpath):
-    fields = ["case", "nprof", "lambda", "chi2_null", "resid_null",
-              "penalty_null", "norm_a_null", "max_abs_a_null"]
+    fields = [
+        "case",
+        "nprof",
+        "lambda",
+        "chi2_null",
+        "resid_null",
+        "penalty_null",
+        "norm_a_null",
+        "max_abs_a_null",
+    ]
     with open(outpath, "w", newline="") as f:
         writer = csv.DictWriter(f, fieldnames=fields)
         writer.writeheader()
@@ -376,8 +385,9 @@ def write_lambda1_summary(grouped, outpath):
                 continue
             for nprof in sorted(grouped[case]):
                 r = get_lambda1_row(grouped[case][nprof])
-                writer.writerow(dict(case=case, nprof=nprof,
-                                     **{key: r[key] for key in fields[2:]}))
+                writer.writerow(
+                    dict(case=case, nprof=nprof, **{key: r[key] for key in fields[2:]})
+                )
     print("Wrote", outpath)
 
 
@@ -407,7 +417,11 @@ def main():
         case, nprof = infer_case_and_nprof(path)
         rows = read_csv(path)
         grouped[case][nprof] = rows
-        print("Loaded case='{}' Nprof={} rows={} path={}".format(case, nprof, len(rows), path))
+        print(
+            "Loaded case='{}' Nprof={} rows={} path={}".format(
+                case, nprof, len(rows), path
+            )
+        )
 
     if len(grouped) == 0:
         raise RuntimeError("No datasets found")
@@ -416,7 +430,9 @@ def main():
     plot_lcurves_by_nprof(grouped, args.outdir)
     plot_lambda1_vs_nprof(grouped, args.outdir)
     plot_vs_lambda_grid(grouped, args.outdir)
-    write_lambda1_summary(grouped, os.path.join(args.outdir, "lambda1_nprof_summary.csv"))
+    write_lambda1_summary(
+        grouped, os.path.join(args.outdir, "lambda1_nprof_summary.csv")
+    )
 
     print("\nDone. Output:", args.outdir)
 

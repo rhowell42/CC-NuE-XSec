@@ -11,19 +11,27 @@ BASE_DIR = "/exp/minerva/data/users/qvuong"
 
 CONFIG = {
     "fhc": {
-        "num_data": BASE_DIR + "/nu_mu/kin_dist_dataleFHC_p8Tuples_CCnumu_allSystematics_MAD.root",
-        "num_mc":   BASE_DIR + "/nu_mu/kin_dist_mcleFHC_p8Tuples_CCnumu_allSystematics_MAD.root",
-        "den_data": BASE_DIR + "/nu_e/kin_dist_dataleFHC_p8Tuples_CCnue_allSystematics_MAD.root",
-        "den_mc":   BASE_DIR + "/nu_e/kin_dist_mcleFHC_p8Tuples_CCnue_allSystematics_MAD.root",
+        "num_data": BASE_DIR
+        + "/nu_mu/kin_dist_dataleFHC_p8Tuples_CCnumu_allSystematics_MAD.root",
+        "num_mc": BASE_DIR
+        + "/nu_mu/kin_dist_mcleFHC_p8Tuples_CCnumu_allSystematics_MAD.root",
+        "den_data": BASE_DIR
+        + "/nu_e/kin_dist_dataleFHC_p8Tuples_CCnue_allSystematics_MAD.root",
+        "den_mc": BASE_DIR
+        + "/nu_e/kin_dist_mcleFHC_p8Tuples_CCnue_allSystematics_MAD.root",
         "title": "FHC CC#nu_{#mu}/CC#nu_{e}",
         "data_label": "Data CC#nu_{#mu}/CC#nu_{e}",
         "mc_label": "MC CC#nu_{#mu}/CC#nu_{e}",
     },
     "rhc": {
-        "num_data": BASE_DIR + "/antinu_mu/kin_dist_datale5_p8Tuples_CCnumubar_allSystematics_MAD.root",
-        "num_mc":   BASE_DIR + "/antinu_mu/kin_dist_mcle5_p8Tuples_CCnumubar_allSystematics_MAD.root",
-        "den_data": BASE_DIR + "/antinu_e/kin_dist_datale5_p8Tuples_CCnuebar_allSystematics_MAD.root",
-        "den_mc":   BASE_DIR + "/antinu_e/kin_dist_mcle5_p8Tuples_CCnuebar_allSystematics_MAD.root",
+        "num_data": BASE_DIR
+        + "/antinu_mu/kin_dist_datale5_p8Tuples_CCnumubar_allSystematics_MAD.root",
+        "num_mc": BASE_DIR
+        + "/antinu_mu/kin_dist_mcle5_p8Tuples_CCnumubar_allSystematics_MAD.root",
+        "den_data": BASE_DIR
+        + "/antinu_e/kin_dist_datale5_p8Tuples_CCnuebar_allSystematics_MAD.root",
+        "den_mc": BASE_DIR
+        + "/antinu_e/kin_dist_mcle5_p8Tuples_CCnuebar_allSystematics_MAD.root",
         "title": "RHC CC#bar{#nu}_{#mu}/CC#bar{#nu}_{e}",
         "data_label": "Data CC#bar{#nu}_{#mu}/CC#bar{#nu}_{e}",
         "mc_label": "MC CC#bar{#nu}_{#mu}/CC#bar{#nu}_{e}",
@@ -72,7 +80,9 @@ def make_bin_number_hist(h_energy, name):
     return h_bin
 
 
-def draw_pair(h_data, h_mc, title, xtitle, data_label, mc_label, outname, ymin=None, ymax=None):
+def draw_pair(
+    h_data, h_mc, title, xtitle, data_label, mc_label, outname, ymin=None, ymax=None
+):
     c = ROOT.TCanvas("c_" + outname.replace(".png", ""), "c", 900, 700)
 
     h_data.SetLineColor(ROOT.kBlack)
@@ -128,10 +138,14 @@ def process_mode(mode, cfg, hname, outdir, ymin, ymax):
     h_num_mc = get_hist(cfg["num_mc"], hname)
     h_den_mc = get_hist(cfg["den_mc"], hname)
 
-    r_data_energy = divide(h_num_data, h_den_data, mode + "_data_ccnumu_over_ccnue_energy")
+    r_data_energy = divide(
+        h_num_data, h_den_data, mode + "_data_ccnumu_over_ccnue_energy"
+    )
     r_mc_energy = divide(h_num_mc, h_den_mc, mode + "_mc_ccnumu_over_ccnue_energy")
 
-    r_data_bin = make_bin_number_hist(r_data_energy, mode + "_data_ccnumu_over_ccnue_bin")
+    r_data_bin = make_bin_number_hist(
+        r_data_energy, mode + "_data_ccnumu_over_ccnue_bin"
+    )
     r_mc_bin = make_bin_number_hist(r_mc_energy, mode + "_mc_ccnumu_over_ccnue_bin")
 
     # Titles avoid .format() to keep ROOT #nu_{...} braces safe.
@@ -185,13 +199,17 @@ def main():
 
     modes = [m.strip().lower() for m in args.modes.split(",") if m.strip()]
 
-    fout = ROOT.TFile(os.path.join(args.outdir, "ccnumu_ccnue_selection_ratios.root"), "RECREATE")
+    fout = ROOT.TFile(
+        os.path.join(args.outdir, "ccnumu_ccnue_selection_ratios.root"), "RECREATE"
+    )
 
     for mode in modes:
         if mode not in CONFIG:
             raise RuntimeError("Unknown mode: " + mode)
 
-        out = process_mode(mode, CONFIG[mode], args.hist, args.outdir, args.ymin, args.ymax)
+        out = process_mode(
+            mode, CONFIG[mode], args.hist, args.outdir, args.ymin, args.ymax
+        )
 
         fout.cd()
         for name, hist in out.items():

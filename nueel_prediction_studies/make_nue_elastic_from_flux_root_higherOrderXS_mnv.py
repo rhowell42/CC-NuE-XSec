@@ -36,9 +36,7 @@ def get_mnv_hist(root_file, hist_name):
 
     if not h:
         f.Close()
-        raise RuntimeError(
-            f"Could not find histogram {hist_name} in {root_file}"
-        )
+        raise RuntimeError(f"Could not find histogram {hist_name} in {root_file}")
 
     # Do NOT Clone(), SetDirectory(0), or close the file here.
     ROOT.SetOwnership(h, False)
@@ -86,11 +84,7 @@ def dilog(x):
     if x == 1.0:
         return math.pi * math.pi / 6.0
     if x > 0.5:
-        return (
-            math.pi * math.pi / 6.0
-            - math.log(x) * math.log1p(-x)
-            - dilog(1.0 - x)
-        )
+        return math.pi * math.pi / 6.0 - math.log(x) * math.log1p(-x) - dilog(1.0 - x)
 
     total = 0.0
     term = x
@@ -129,9 +123,7 @@ def x1_radiative(Enu, y):
     li2_y = dilog(y)
 
     return (
-        (1.0 / 12.0)
-        * (6.0 * y + 12.0 * log_1my - 6.0 * log_y - 5.0)
-        * log_scale
+        (1.0 / 12.0) * (6.0 * y + 12.0 * log_1my - 6.0 * log_y - 5.0) * log_scale
         - 0.5 * li2_y
         + y * y / 24.0
         - 11.0 * y / 12.0
@@ -153,32 +145,26 @@ def x2_radiative(Enu, y):
     li2_y = dilog(y)
 
     term1 = (
-        -4.0 * y * y
-        + (-6.0 * y * y + 6.0 * y - 3.0) * log_y
-        + 11.0 * y
-        + 6.0 * omy2 * log_1my
-        - 7.0
-    ) * log_scale / (6.0 * omy2)
+        (
+            -4.0 * y * y
+            + (-6.0 * y * y + 6.0 * y - 3.0) * log_y
+            + 11.0 * y
+            + 6.0 * omy2 * log_1my
+            - 7.0
+        )
+        * log_scale
+        / (6.0 * omy2)
+    )
 
     term2 = (
-        (-y * y + y - 0.5)
-        * (li2_y + log_y * log_y - math.pi * math.pi / 6.0)
-        / omy2
+        (-y * y + y - 0.5) * (li2_y + log_y * log_y - math.pi * math.pi / 6.0) / omy2
     )
 
-    term3 = (
-        (4.0 * y * y + 2.0 * y - 3.0)
-        * log_y
-        / (4.0 * omy2)
-    )
+    term3 = (4.0 * y * y + 2.0 * y - 3.0) * log_y / (4.0 * omy2)
 
     term4 = -(31.0 - 49.0 * y) / (72.0 * one_minus_y)
 
-    term5 = (
-        (10.0 * y - 7.0)
-        * log_1my
-        / (6.0 * one_minus_y)
-    )
+    term5 = (10.0 * y - 7.0) * log_1my / (6.0 * one_minus_y)
 
     term6 = log_1my * (log_y - 0.5 * log_1my)
 
@@ -434,8 +420,7 @@ def main():
     }
 
     active_flavors = [
-        flavor for flavor, filename in input_files.items()
-        if filename is not None
+        flavor for flavor, filename in input_files.items() if filename is not None
     ]
 
     if not active_flavors:
@@ -462,16 +447,11 @@ def main():
                 f"Available bands: {available}"
             )
 
-        this_n_universes = (
-            h_flux.GetVertErrorBand(args.flux_band_name).GetNHists()
-        )
+        this_n_universes = h_flux.GetVertErrorBand(args.flux_band_name).GetNHists()
 
         if n_universes is None:
             n_universes = this_n_universes
-            print(
-                f"Using {n_universes} universes from "
-                f"'{args.flux_band_name}'"
-            )
+            print(f"Using {n_universes} universes from " f"'{args.flux_band_name}'")
         elif this_n_universes != n_universes:
             raise RuntimeError(
                 "Flux universe count mismatch: "
@@ -492,10 +472,7 @@ def main():
         flavor_cv[flavor] = h_cv
         flavor_universes[flavor] = h_univs
 
-        print(
-            f"  {flavor:7s} CV total = "
-            f"{h_cv.Integral():.8e}"
-        )
+        print(f"  {flavor:7s} CV total = " f"{h_cv.Integral():.8e}")
 
         # Now all information from this input MnvH1D has been copied
         # into our own temporary TH1Ds, so it is safe to close.
@@ -535,8 +512,7 @@ def main():
         for i in range(0, h_total.GetNbinsX() + 2):
             h_total.SetBinContent(
                 i,
-                h_total.GetBinContent(i)
-                + flavor_cv[flavor].GetBinContent(i),
+                h_total.GetBinContent(i) + flavor_cv[flavor].GetBinContent(i),
             )
 
     total_band = h_total.GetVertErrorBand(args.flux_band_name)
@@ -550,8 +526,7 @@ def main():
             for i in range(0, h_total.GetNbinsX() + 2):
                 h_total_u.SetBinContent(
                     i,
-                    h_total_u.GetBinContent(i)
-                    + h_flavor_u.GetBinContent(i),
+                    h_total_u.GetBinContent(i) + h_flavor_u.GetBinContent(i),
                 )
 
     fout = ROOT.TFile(args.output, "RECREATE")
@@ -578,9 +553,7 @@ def main():
         f"Preserved vertical error band '{args.flux_band_name}' "
         f"with {n_universes} universes."
     )
-    print(
-        "The total uses the same universe index u across all flavors."
-    )
+    print("The total uses the same universe index u across all flavors.")
 
 
 if __name__ == "__main__":

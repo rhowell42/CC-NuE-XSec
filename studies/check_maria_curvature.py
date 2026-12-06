@@ -1,4 +1,3 @@
-
 #!/usr/bin/env python3
 
 import argparse
@@ -46,17 +45,18 @@ if tree is None:
         print(" ", candidate.GetName())
     print("\nMissing branches by tree:")
     for candidate in trees:
-        missing = [name for name in required
-                   if not candidate.GetBranch(name)]
+        missing = [name for name in required if not candidate.GetBranch(name)]
         print(candidate.GetName(), missing)
     raise RuntimeError("No tree contains all required branches")
 
 print("Tree:", tree.GetName())
 print("Total entries:", tree.GetEntries())
 
+
 def get_value(name):
     leaf = tree.GetLeaf(name)
     return float(leaf.GetValue(0))
+
 
 counts = Counter()
 curvature_values = []
@@ -89,7 +89,7 @@ for i in range(n):
     counts["matched_FHC"] += 1
 
     # Our charge selection, including the -1 sentinel.
-    our_charge = (qp != -1 and qp < 0)
+    our_charge = qp != -1 and qp < 0
 
     if our_charge:
         counts["our_charge_pass"] += 1
@@ -135,10 +135,7 @@ for i in range(n):
         counts["neither"] += 1
 
     if len(examples) < args.print_events:
-        examples.append((
-            i, used, qp, eqp, significance,
-            our_charge, maria_pass
-        ))
+        examples.append((i, used, qp, eqp, significance, our_charge, maria_pass))
 
 print("\n========== RAW COUNTS ==========")
 for key, value in sorted(counts.items()):
@@ -169,7 +166,7 @@ if curvature_values:
     values = sorted(curvature_values)
 
     for percentile in [0, 1, 5, 25, 50, 75, 95, 99, 100]:
-        idx = round((len(values)-1) * percentile / 100)
+        idx = round((len(values) - 1) * percentile / 100)
         print(f"{percentile:3d}th percentile: {values[idx]:12.5g}")
 
 print("\n========== EXAMPLE EVENTS ==========")

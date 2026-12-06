@@ -9,6 +9,7 @@ import shutil
 import numpy as np
 
 import matplotlib
+
 matplotlib.use("Agg")
 import matplotlib.pyplot as plt
 
@@ -19,7 +20,10 @@ def parse_args_strip_project_args():
     )
 
     parser.add_argument("--hist-config-tag", default="prodNueel")
-    parser.add_argument("--outdir", default="/exp/minerva/data/users/qvuong/surfaces/plots/check_unoscillated_projection")
+    parser.add_argument(
+        "--outdir",
+        default="/exp/minerva/data/users/qvuong/surfaces/plots/check_unoscillated_projection",
+    )
 
     parser.add_argument("--dm2", type=float, default=13.8977)
     parser.add_argument("--ue4", type=float, default=0.05914)
@@ -50,6 +54,7 @@ def parse_args_strip_project_args():
 args = parse_args_strip_project_args()
 
 import ROOT
+
 ROOT.TH1.AddDirectory(False)
 ROOT.SetMemoryPolicy(ROOT.kMemoryStrict)
 
@@ -171,8 +176,17 @@ def plot_sample(sample, x, nominal, zero_proj, bf_raw, outdir):
     # Absolute prediction overlay.
     plt.figure(figsize=(8, 5.5))
     plt.plot(x, nominal, marker="o", linewidth=2, label="nominal 1D MC")
-    plt.plot(x, zero_proj, marker="s", linewidth=1.7, linestyle="--", label="zero-mixing projection")
-    plt.plot(x, bf_raw, marker="^", linewidth=1.7, linestyle=":", label="raw BF oscillated")
+    plt.plot(
+        x,
+        zero_proj,
+        marker="s",
+        linewidth=1.7,
+        linestyle="--",
+        label="zero-mixing projection",
+    )
+    plt.plot(
+        x, bf_raw, marker="^", linewidth=1.7, linestyle=":", label="raw BF oscillated"
+    )
     plt.xlabel("Local bin")
     plt.ylabel("Prediction")
     plt.title(sample + ": prediction comparison")
@@ -185,8 +199,17 @@ def plot_sample(sample, x, nominal, zero_proj, bf_raw, outdir):
     # Ratio to nominal.
     plt.figure(figsize=(8, 5.5))
     plt.axhline(1.0, color="black", linewidth=1)
-    plt.plot(x, ratio_zero, marker="s", linewidth=1.7, linestyle="--", label="zero-mixing / nominal")
-    plt.plot(x, ratio_bf, marker="^", linewidth=1.7, linestyle=":", label="raw BF / nominal")
+    plt.plot(
+        x,
+        ratio_zero,
+        marker="s",
+        linewidth=1.7,
+        linestyle="--",
+        label="zero-mixing / nominal",
+    )
+    plt.plot(
+        x, ratio_bf, marker="^", linewidth=1.7, linestyle=":", label="raw BF / nominal"
+    )
     plt.xlabel("Local bin")
     plt.ylabel("Ratio to nominal")
     plt.title(sample + ": ratio to nominal")
@@ -199,8 +222,17 @@ def plot_sample(sample, x, nominal, zero_proj, bf_raw, outdir):
     # Fractional difference.
     plt.figure(figsize=(8, 5.5))
     plt.axhline(0.0, color="black", linewidth=1)
-    plt.plot(x, frac_zero, marker="s", linewidth=1.7, linestyle="--", label="zero-mixing projection")
-    plt.plot(x, frac_bf, marker="^", linewidth=1.7, linestyle=":", label="raw BF oscillated")
+    plt.plot(
+        x,
+        frac_zero,
+        marker="s",
+        linewidth=1.7,
+        linestyle="--",
+        label="zero-mixing projection",
+    )
+    plt.plot(
+        x, frac_bf, marker="^", linewidth=1.7, linestyle=":", label="raw BF oscillated"
+    )
     plt.xlabel("Local bin")
     plt.ylabel("(prediction - nominal) / nominal")
     plt.title(sample + ": fractional difference from nominal")
@@ -279,9 +311,9 @@ def main():
         if sample not in keep_samples:
             continue
 
-        nom = nominal[start:end + 1]
-        zer = zero_proj[start:end + 1]
-        bf = bf_raw[start:end + 1]
+        nom = nominal[start : end + 1]
+        zer = zero_proj[start : end + 1]
+        bf = bf_raw[start : end + 1]
 
         x = np.arange(1, len(nom) + 1)
 
@@ -295,33 +327,57 @@ def main():
         plot_sample(sample, x, nom, zer, bf, sample_outdir)
 
         for ilocal in range(len(nom)):
-            bin_rows.append({
-                "sample": sample,
-                "local_bin": ilocal + 1,
-                "global_bin_zero_based": start + ilocal,
-                "global_bin_one_based": start + ilocal + 1,
-                "nominal": float(nom[ilocal]),
-                "zero_mixing_projection": float(zer[ilocal]),
-                "raw_bf_oscillated": float(bf[ilocal]),
-                "zero_over_nominal": float(ratio_zero[ilocal]) if np.isfinite(ratio_zero[ilocal]) else np.nan,
-                "bf_over_nominal": float(ratio_bf[ilocal]) if np.isfinite(ratio_bf[ilocal]) else np.nan,
-                "frac_zero_minus_nominal": float(frac_zero[ilocal]) if np.isfinite(frac_zero[ilocal]) else np.nan,
-                "frac_bf_minus_nominal": float(frac_bf[ilocal]) if np.isfinite(frac_bf[ilocal]) else np.nan,
-            })
+            bin_rows.append(
+                {
+                    "sample": sample,
+                    "local_bin": ilocal + 1,
+                    "global_bin_zero_based": start + ilocal,
+                    "global_bin_one_based": start + ilocal + 1,
+                    "nominal": float(nom[ilocal]),
+                    "zero_mixing_projection": float(zer[ilocal]),
+                    "raw_bf_oscillated": float(bf[ilocal]),
+                    "zero_over_nominal": (
+                        float(ratio_zero[ilocal])
+                        if np.isfinite(ratio_zero[ilocal])
+                        else np.nan
+                    ),
+                    "bf_over_nominal": (
+                        float(ratio_bf[ilocal])
+                        if np.isfinite(ratio_bf[ilocal])
+                        else np.nan
+                    ),
+                    "frac_zero_minus_nominal": (
+                        float(frac_zero[ilocal])
+                        if np.isfinite(frac_zero[ilocal])
+                        else np.nan
+                    ),
+                    "frac_bf_minus_nominal": (
+                        float(frac_bf[ilocal])
+                        if np.isfinite(frac_bf[ilocal])
+                        else np.nan
+                    ),
+                }
+            )
 
-        summary_rows.append({
-            "sample": sample,
-            "n_bins": len(nom),
-            "nominal_sum": float(np.sum(nom)),
-            "zero_projection_sum": float(np.sum(zer)),
-            "raw_bf_sum": float(np.sum(bf)),
-            "zero_projection_sum_over_nominal": float(np.sum(zer) / np.sum(nom)) if np.sum(nom) != 0 else np.nan,
-            "raw_bf_sum_over_nominal": float(np.sum(bf) / np.sum(nom)) if np.sum(nom) != 0 else np.nan,
-            "zero_max_abs_frac_diff": max_abs_finite(frac_zero),
-            "zero_rms_frac_diff": rms_finite(frac_zero),
-            "bf_max_abs_frac_diff": max_abs_finite(frac_bf),
-            "bf_rms_frac_diff": rms_finite(frac_bf),
-        })
+        summary_rows.append(
+            {
+                "sample": sample,
+                "n_bins": len(nom),
+                "nominal_sum": float(np.sum(nom)),
+                "zero_projection_sum": float(np.sum(zer)),
+                "raw_bf_sum": float(np.sum(bf)),
+                "zero_projection_sum_over_nominal": (
+                    float(np.sum(zer) / np.sum(nom)) if np.sum(nom) != 0 else np.nan
+                ),
+                "raw_bf_sum_over_nominal": (
+                    float(np.sum(bf) / np.sum(nom)) if np.sum(nom) != 0 else np.nan
+                ),
+                "zero_max_abs_frac_diff": max_abs_finite(frac_zero),
+                "zero_rms_frac_diff": rms_finite(frac_zero),
+                "bf_max_abs_frac_diff": max_abs_finite(frac_bf),
+                "bf_rms_frac_diff": rms_finite(frac_bf),
+            }
+        )
 
     write_csv(
         bin_rows,
@@ -348,9 +404,15 @@ def main():
     print("  sample plots under:", args.outdir)
 
     print("\nInterpretation guide:")
-    print("  If zero-mixing projection differs from nominal, investigate template projection / normalization / bin mapping.")
-    print("  If zero-mixing projection matches nominal but raw BF wiggles, investigate oscillation weighting or ratio amplification.")
-    print("  For ratio samples, large BF wiggles can be amplified by a small/noisy CCnue denominator.")
+    print(
+        "  If zero-mixing projection differs from nominal, investigate template projection / normalization / bin mapping."
+    )
+    print(
+        "  If zero-mixing projection matches nominal but raw BF wiggles, investigate oscillation weighting or ratio amplification."
+    )
+    print(
+        "  For ratio samples, large BF wiggles can be amplified by a small/noisy CCnue denominator."
+    )
 
 
 if __name__ == "__main__":

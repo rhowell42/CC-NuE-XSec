@@ -5,6 +5,7 @@ import argparse
 import numpy as np
 
 import matplotlib
+
 matplotlib.use("Agg")
 from matplotlib import pyplot as plt
 from matplotlib.lines import Line2D
@@ -14,7 +15,6 @@ DEFAULT_DATA_DCHI2 = {
     "prodNueel_profiledFlux_includeAll_Nprof40": 10.275,
     "prodNueel_profiledFlux_excluderatio_Nprof40": 42.832,
     "prodNueel_noRatio_profiledFlux_includeAll_Nprof40": 8.650,
-
     # optional comparison
     "prodNueel_profiledFlux_includeAll_Nprof30": 11.639,
     "prodNueel_profiledFlux_includeAll_Nprof35": 11.580,

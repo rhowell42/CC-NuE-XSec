@@ -59,6 +59,7 @@ AnalysisConfig.stitch_input_set = _stitch_args.stitch_input_set
 
 ccnueroot = os.environ.get("CCNUEROOT")
 
+
 def load_stitch_input_config():
     input_config_path = getattr(
         AnalysisConfig,
@@ -98,9 +99,7 @@ def stitch_path(sample, key):
         path = STITCH_INPUTS[sample][key]
     except KeyError:
         raise RuntimeError(
-            "Missing stitch input path for sample='{}', key='{}'".format(
-                sample, key
-            )
+            "Missing stitch input path for sample='{}', key='{}'".format(sample, key)
         )
 
     print("[INPUT] {}.{} = {}".format(sample, key, path))
@@ -115,7 +114,7 @@ for k, v in CONSOLIDATED_ERROR_GROUPS.items():
         vec.push_back(vs)
     MNVPLOTTER.error_summary_group_map[k] = vec
 
-errsToRemove = ["LowQ2Pi","elETracker"]
+errsToRemove = ["LowQ2Pi", "elETracker"]
 ROOT.TH1.AddDirectory(False)
 
 JAEWON_INPUT_FILE = "jaewon_nue_elastic_data.json"
@@ -126,9 +125,7 @@ JAEWON_INPUT_FILE = "jaewon_nue_elastic_data.json"
 #     "/exp/minerva/data/users/qvuong/elastic_nue/kin_dist_mcmeFHC_p8_scattering_LElike_v4p3p0_MAD.root"
 # )
 
-PREDICTED_ELASTIC_FILE = (
-    "/exp/minerva/data/users/qvuong/nueel_prediction_studies/nue_elastic_prediction_TomalakXS_fixedTotalNorm_newElectronResponse_mnv_FHC.root"
-)
+PREDICTED_ELASTIC_FILE = "/exp/minerva/data/users/qvuong/nueel_prediction_studies/nue_elastic_prediction_TomalakXS_fixedTotalNorm_newElectronResponse_mnv_FHC.root"
 
 JAEWON_ELEP_EDGES = [0.8, 2.0, 3.0, 5.0, 7.0, 9.0, 100.0]
 
@@ -143,10 +140,7 @@ def check_1d_edges(h, expected_edges, label, tol=1e-8):
             )
         )
 
-    actual = [
-        h.GetXaxis().GetBinLowEdge(i)
-        for i in range(1, h.GetNbinsX() + 1)
-    ]
+    actual = [h.GetXaxis().GetBinLowEdge(i) for i in range(1, h.GetNbinsX() + 1)]
     actual.append(h.GetXaxis().GetBinUpEdge(h.GetNbinsX()))
 
     for i, (a, e) in enumerate(zip(actual, expected_edges)):
@@ -159,6 +153,7 @@ def check_1d_edges(h, expected_edges, label, tol=1e-8):
                     e,
                 )
             )
+
 
 def check_1d_component_closure(
     h_total,
@@ -175,9 +170,7 @@ def check_1d_component_closure(
     fractional differences and optionally raises on failed closure.
     """
     if not components:
-        raise RuntimeError(
-            "{}: no component histograms were provided".format(label)
-        )
+        raise RuntimeError("{}: no component histograms were provided".format(label))
 
     n_bins = h_total.GetNbinsX()
 
@@ -201,18 +194,11 @@ def check_1d_component_closure(
 
     for i in range(1, n_bins + 1):
         total = h_total.GetBinContent(i)
-        component_values = [
-            component.GetBinContent(i)
-            for component in components
-        ]
+        component_values = [component.GetBinContent(i) for component in components]
         component_sum = sum(component_values)
 
         diff = component_sum - total
-        frac = (
-            diff / total
-            if abs(total) > 1e-12
-            else float("nan")
-        )
+        frac = diff / total if abs(total) > 1e-12 else float("nan")
 
         max_abs_diff = max(max_abs_diff, abs(diff))
 
@@ -251,6 +237,7 @@ def check_1d_component_closure(
 
     return failed_bins
 
+
 def check_flux_universe_component_closure(
     h_total,
     components,
@@ -270,11 +257,7 @@ def check_flux_universe_component_closure(
     for every universe u and regular bin i.
     """
 
-    print(
-        "\n===== FLUX UNIVERSE COMPONENT CLOSURE: {} =====".format(
-            label
-        )
-    )
+    print("\n===== FLUX UNIVERSE COMPONENT CLOSURE: {} =====".format(label))
 
     # Make sure the requested band exists everywhere.
     hists = [h_total] + list(components)
@@ -293,10 +276,7 @@ def check_flux_universe_component_closure(
             )
 
     total_band = h_total.GetVertErrorBand(band_name)
-    component_bands = [
-        h.GetVertErrorBand(band_name)
-        for h in components
-    ]
+    component_bands = [h.GetVertErrorBand(band_name) for h in components]
 
     n_universes = total_band.GetNHists()
 
@@ -320,10 +300,7 @@ def check_flux_universe_component_closure(
 
     for u in range(n_universes):
         h_total_u = total_band.GetHist(u)
-        component_u = [
-            band.GetHist(u)
-            for band in component_bands
-        ]
+        component_u = [band.GetHist(u) for band in component_bands]
 
         universe_failed = False
         universe_max_abs = 0.0
@@ -332,20 +309,13 @@ def check_flux_universe_component_closure(
         for i in range(1, h_total.GetNbinsX() + 1):
             total = h_total_u.GetBinContent(i)
 
-            component_values = [
-                h.GetBinContent(i)
-                for h in component_u
-            ]
+            component_values = [h.GetBinContent(i) for h in component_u]
 
             component_sum = sum(component_values)
 
             diff = component_sum - total
 
-            frac = (
-                diff / total
-                if abs(total) > 1e-12
-                else float("nan")
-            )
+            frac = diff / total if abs(total) > 1e-12 else float("nan")
 
             universe_max_abs = max(
                 universe_max_abs,
@@ -385,10 +355,7 @@ def check_flux_universe_component_closure(
                     }
                 )
 
-        if (
-            u < max_universes_to_print
-            or universe_failed
-        ):
+        if u < max_universes_to_print or universe_failed:
             print(
                 "univ {:4d}: max_abs_diff={:12.6g} "
                 "max_frac_diff={:12.6g} {}".format(
@@ -416,10 +383,7 @@ def check_flux_universe_component_closure(
                     entry["universe"],
                     entry["bin"],
                     entry["total"],
-                    [
-                        "{:.6g}".format(x)
-                        for x in entry["components"]
-                    ],
+                    ["{:.6g}".format(x) for x in entry["components"]],
                     entry["sum"],
                     entry["diff"],
                     entry["frac"],
@@ -437,13 +401,10 @@ def check_flux_universe_component_closure(
             )
 
     else:
-        print(
-            "{} universes close exactly within tolerance.".format(
-                band_name
-            )
-        )
+        print("{} universes close exactly within tolerance.".format(band_name))
 
     return failed
+
 
 def get_pot_from_meta(fin):
     meta = fin.Get("Meta")
@@ -474,13 +435,17 @@ def get_pot_from_meta(fin):
             return total
 
     raise RuntimeError(
-        "Could not find POT branch in Meta. Available branches = {}".format(branch_names)
+        "Could not find POT branch in Meta. Available branches = {}".format(
+            branch_names
+        )
     )
+
 
 def clone_total(holder, name):
     h = holder.hists["Total"].Clone(name)
     h.SetDirectory(0)
     return h
+
 
 def clone_category_sum(hist_holder, categories, name):
     output = hist_holder.hists["Total"].Clone(name)
@@ -510,6 +475,7 @@ def clone_category_sum(hist_holder, categories, name):
 
     return output
 
+
 def get_hist_checked(root_file, names, label):
     """
     Try several possible histogram names and return the first one found.
@@ -529,6 +495,7 @@ def get_hist_checked(root_file, names, label):
             print("  ", kname)
 
     raise RuntimeError("Could not find {}. Tried: {}".format(label, names))
+
 
 def sum_hists_from_file(root_file, hist_names, out_name):
     hsum = None
@@ -554,6 +521,7 @@ def sum_hists_from_file(root_file, hist_names, out_name):
 
     return hsum
 
+
 def check_bad_bins(h, label):
     print("\nChecking", label)
     print("Integral:", h.Integral())
@@ -562,6 +530,7 @@ def check_bad_bins(h, label):
         e = h.GetBinError(i)
         if not np.isfinite(v) or not np.isfinite(e):
             print("  BAD bin", i, "content =", v, "error =", e)
+
 
 def print_hist_bins(h, label, max_bins=20):
     print("\n===== {} =====".format(label))
@@ -577,6 +546,7 @@ def print_hist_bins(h, label, max_bins=20):
                 h.GetBinError(i),
             )
         )
+
 
 def print_pot_scale_check(label, data_pot, mc_pot, standPOT):
     print("\n===== POT SCALE CHECK: {} =====".format(label))
@@ -594,6 +564,7 @@ def print_pot_scale_check(label, data_pot, mc_pot, standPOT):
     else:
         print("  Data scale = standPOT / data_pot =", standPOT / data_pot)
 
+
 def print_integral_change(label, h_raw, h_scaled):
     print("\n===== INTEGRAL CHANGE: {} =====".format(label))
     print("  raw integral    =", h_raw.Integral())
@@ -603,6 +574,7 @@ def print_integral_change(label, h_raw, h_scaled):
         print("  scaled/raw      =", h_scaled.Integral() / h_raw.Integral())
     else:
         print("  scaled/raw      = undefined")
+
 
 def compare_1d_2d_template(label, h_1d, h_2d, project_axis="x"):
     """
@@ -630,6 +602,7 @@ def compare_1d_2d_template(label, h_1d, h_2d, project_axis="x"):
         print("  1D - 2D incl flow =", h_1d.Integral() - total_with_flow)
     except Exception as e:
         print("  Could not compute 2D flow-inclusive integral:", e)
+
 
 def scale_tmatrix(mat, scale):
     """
@@ -669,6 +642,7 @@ def exclude_has(exclude, token):
         parts = list(exclude)
     return token in parts
 
+
 # This is my LE FHC nue elastic sample
 # This is my LE FHC nue elastic sample, using production 1D normalization
 # and FHC-scaled LElike 2D templates from PAPER_ELASTIC_FILE.
@@ -679,7 +653,7 @@ def load_nue_elastic_fhc():
     # }
     type_path_map = {
         "data": stitch_path("fhc_elastic", "data"),
-        "mc":   stitch_path("fhc_elastic", "mc"),
+        "mc": stitch_path("fhc_elastic", "mc"),
     }
 
     data_file, mc_file, pot_scale, data_pot, mc_pot = Utilities.getFilesAndPOTScale(
@@ -692,9 +666,7 @@ def load_nue_elastic_fhc():
     # tuned_file = ROOT.TFile.Open(
     #     "/exp/minerva/data/users/qvuong/elastic_nue/bkgfit_leFHC_nueElastic_matrix_NuE_allSystematics_fullStatsFluxes_MAD.root"
     # )
-    tuned_file = ROOT.TFile.Open(
-        stitch_path("fhc_elastic", "bkgfit")
-    )
+    tuned_file = ROOT.TFile.Open(stitch_path("fhc_elastic", "bkgfit"))
     if not tuned_file or tuned_file.IsZombie():
         raise RuntimeError("Could not open FHC NuE elastic bkgfit file.")
 
@@ -702,30 +674,24 @@ def load_nue_elastic_fhc():
     h_data = tuned_file.Get("Eel_data_bkgSubbed")
 
     if not h_mc or not h_data:
-        raise RuntimeError("Could not load NuE elastic tuned histograms from bkgfit file.")
+        raise RuntimeError(
+            "Could not load NuE elastic tuned histograms from bkgfit file."
+        )
 
     h_mc = h_mc.Clone("fhc_elastic_mc")
     h_data = h_data.Clone("fhc_elastic_data")
     h_mc.SetDirectory(0)
     h_data.SetDirectory(0)
 
-    print_hist_bins(h_mc,   "FHC elastic tuned MC from bkgfit")
+    print_hist_bins(h_mc, "FHC elastic tuned MC from bkgfit")
     print_hist_bins(h_data, "FHC elastic bkg-subtracted data from bkgfit")
 
     # -------------------------------------------------
     # 1D flavor components from production MC
     # -------------------------------------------------
-    h_electron = get_hist_checked(
-        mc_file,
-        ["Eel_NuEElasticE"],
-        "electron_fhc_elastic"
-    )
+    h_electron = get_hist_checked(mc_file, ["Eel_NuEElasticE"], "electron_fhc_elastic")
 
-    h_muon = get_hist_checked(
-        mc_file,
-        ["Eel_NuEElasticMu"],
-        "muon_fhc_elastic"
-    )
+    h_muon = get_hist_checked(mc_file, ["Eel_NuEElasticMu"], "muon_fhc_elastic")
 
     if mc_pot is None or mc_pot == 0:
         raise RuntimeError("Bad mc_pot for FHC NuE elastic: {}".format(mc_pot))
@@ -747,7 +713,7 @@ def load_nue_elastic_fhc():
     h_muon.Scale(scale)
 
     print_integral_change("FHC elastic electron flavor", h_electron_raw, h_electron)
-    print_integral_change("FHC elastic muon flavor",     h_muon_raw,     h_muon)
+    print_integral_change("FHC elastic muon flavor", h_muon_raw, h_muon)
 
     # -------------------------------------------------
     # Check whether the production flavor decomposition
@@ -795,16 +761,14 @@ def load_nue_elastic_fhc():
     # Check the same electron+muon decomposition in every
     # Flux universe.
     # -------------------------------------------------
-    elastic_flux_closure_failures = (
-        check_flux_universe_component_closure(
-            h_mc,
-            [h_electron, h_muon],
-            "FHC elastic tuned MC vs electron+muon",
-            band_name="Flux",
-            tol=1e-8,
-            max_universes_to_print=5,
-            raise_on_failure=False,
-        )
+    elastic_flux_closure_failures = check_flux_universe_component_closure(
+        h_mc,
+        [h_electron, h_muon],
+        "FHC elastic tuned MC vs electron+muon",
+        band_name="Flux",
+        tol=1e-8,
+        max_universes_to_print=5,
+        raise_on_failure=False,
     )
 
     if elastic_flux_closure_failures:
@@ -834,9 +798,7 @@ def load_nue_elastic_fhc():
         "template_2d",
     )
 
-    template_file_2d = ROOT.TFile.Open(
-        template_2d_path
-    )
+    template_file_2d = ROOT.TFile.Open(template_2d_path)
 
     if not template_file_2d or template_file_2d.IsZombie():
         raise RuntimeError(
@@ -911,16 +873,10 @@ def load_nue_elastic_fhc():
     tuned_file.Close()
 
     compare_1d_2d_template(
-        "FHC elastic electron production",
-        h_electron,
-        h_template_electron
+        "FHC elastic electron production", h_electron, h_template_electron
     )
 
-    compare_1d_2d_template(
-        "FHC elastic muon production",
-        h_muon,
-        h_template_muon
-    )
+    compare_1d_2d_template("FHC elastic muon production", h_muon, h_template_muon)
 
     print("\nFHC NuE elastic production check:")
     print("  tuned mc integral       =", h_mc.Integral())
@@ -944,7 +900,6 @@ def load_nue_elastic_fhc():
         "template_numubar": h2_numubar,
         "cov": None,
     }
-
 
 
 def normalize_template_reco_slices(
@@ -975,9 +930,7 @@ def normalize_template_reco_slices(
         n_reco = h2_out.GetNbinsX()
         n_osc = h2_out.GetNbinsY()
     else:
-        raise RuntimeError(
-            "Unknown reco_axis: {}".format(reco_axis)
-        )
+        raise RuntimeError("Unknown reco_axis: {}".format(reco_axis))
 
     if n_reco != h1_target.GetNbinsX():
         raise RuntimeError(
@@ -1074,9 +1027,7 @@ def check_template_projection(
         )
 
     else:
-        raise RuntimeError(
-            "Unknown reco_axis: {}".format(reco_axis)
-        )
+        raise RuntimeError("Unknown reco_axis: {}".format(reco_axis))
 
     projection.SetDirectory(0)
 
@@ -1089,11 +1040,7 @@ def check_template_projection(
             )
         )
 
-    print(
-        "\n===== TEMPLATE PROJECTION CHECK: {} =====".format(
-            label
-        )
-    )
+    print("\n===== TEMPLATE PROJECTION CHECK: {} =====".format(label))
 
     for i in range(1, h1_target.GetNbinsX() + 1):
         target = h1_target.GetBinContent(i)
@@ -1123,6 +1070,7 @@ def check_template_projection(
                 )
             )
 
+
 def check_2d_reco_edges(
     h2,
     expected_edges,
@@ -1141,15 +1089,10 @@ def check_2d_reco_edges(
             )
         )
 
-    actual_edges = [
-        axis.GetBinLowEdge(i)
-        for i in range(1, axis.GetNbins() + 1)
-    ]
+    actual_edges = [axis.GetBinLowEdge(i) for i in range(1, axis.GetNbins() + 1)]
     actual_edges.append(axis.GetBinUpEdge(axis.GetNbins()))
 
-    for i, (actual, expected) in enumerate(
-        zip(actual_edges, expected_edges)
-    ):
+    for i, (actual, expected) in enumerate(zip(actual_edges, expected_edges)):
         if abs(actual - expected) > tol:
             raise RuntimeError(
                 "{} edge {} mismatch: actual={}, expected={}".format(
@@ -1159,7 +1102,6 @@ def check_2d_reco_edges(
                     expected,
                 )
             )
-
 
 
 def load_jaewon_data_json(path):
@@ -1250,9 +1192,7 @@ def load_jaewon_data_json(path):
 
     for i in range(n_bins):
         for j in range(n_bins):
-            cov[i][j] = float(
-                covariance[i][j]
-            )
+            cov[i][j] = float(covariance[i][j])
 
     print("\n===== JAEWON NUE ELASTIC INPUT =====")
     print("file =", path)
@@ -1263,13 +1203,7 @@ def load_jaewon_data_json(path):
 
     print("\nCovariance:")
     for i in range(n_bins):
-        print(
-            "  " +
-            " ".join(
-                "{:12.6g}".format(cov[i][j])
-                for j in range(n_bins)
-            )
-        )
+        print("  " + " ".join("{:12.6g}".format(cov[i][j]) for j in range(n_bins)))
 
     return h_data, cov, config
 
@@ -1300,21 +1234,15 @@ def load_nue_elastic_fhc_prediction():
     # Jaewon published data + non-flux covariance
     # =================================================
 
-    h_data, cov, jaewon_config = load_jaewon_data_json(
-        JAEWON_INPUT_FILE
-    )
+    h_data, cov, jaewon_config = load_jaewon_data_json(JAEWON_INPUT_FILE)
 
-    jaewon_pot = float(
-        jaewon_config["pot"]
-    )
+    jaewon_pot = float(jaewon_config["pot"])
 
     print("\n===== JAEWON POT CHECK =====")
     print("JSON POT     =", jaewon_pot)
     print("Expected POT =", PAPER_NUE_ELASTIC_POT)
 
-    if abs(
-        jaewon_pot - PAPER_NUE_ELASTIC_POT
-    ) > 1e-6 * PAPER_NUE_ELASTIC_POT:
+    if abs(jaewon_pot - PAPER_NUE_ELASTIC_POT) > 1e-6 * PAPER_NUE_ELASTIC_POT:
         raise RuntimeError(
             "Jaewon JSON POT mismatch: "
             "JSON={} expected={}".format(
@@ -1337,7 +1265,7 @@ def load_nue_elastic_fhc_prediction():
     print("paper POT        =", jaewon_pot)
     print("analysis POT     =", FHC_ANALYSIS_POT)
     print("data scale       =", jaewon_pot_scale)
-    print("covariance scale =", jaewon_pot_scale ** 2)
+    print("covariance scale =", jaewon_pot_scale**2)
 
     print("data integral before =", h_data.Integral())
 
@@ -1353,11 +1281,7 @@ def load_nue_elastic_fhc_prediction():
     print("\nScaled Jaewon covariance:")
     for i in range(cov.GetNrows()):
         print(
-            "  " +
-            " ".join(
-                "{:12.6g}".format(cov[i][j])
-                for j in range(cov.GetNcols())
-            )
+            "  " + " ".join("{:12.6g}".format(cov[i][j]) for j in range(cov.GetNcols()))
         )
 
     print("data integral after  =", h_data.Integral())
@@ -1377,18 +1301,11 @@ def load_nue_elastic_fhc_prediction():
     # New flux-folded prediction
     # =================================================
 
-    prediction_file = ROOT.TFile.Open(
-        PREDICTED_ELASTIC_FILE
-    )
+    prediction_file = ROOT.TFile.Open(PREDICTED_ELASTIC_FILE)
 
-    if (
-        not prediction_file
-        or prediction_file.IsZombie()
-    ):
+    if not prediction_file or prediction_file.IsZombie():
         raise RuntimeError(
-            "Could not open predicted elastic file: {}".format(
-                PREDICTED_ELASTIC_FILE
-            )
+            "Could not open predicted elastic file: {}".format(PREDICTED_ELASTIC_FILE)
         )
 
     h_mc = get_hist_checked(
@@ -1454,10 +1371,7 @@ def load_nue_elastic_fhc_prediction():
 
     for label, hist in prediction_hists:
 
-        band_names = [
-            str(x)
-            for x in hist.GetVertErrorBandNames()
-        ]
+        band_names = [str(x) for x in hist.GetVertErrorBandNames()]
 
         if "Flux" not in band_names:
             raise RuntimeError(
@@ -1468,11 +1382,7 @@ def load_nue_elastic_fhc_prediction():
                 )
             )
 
-        n_flux = (
-            hist
-            .GetVertErrorBand("Flux")
-            .GetNHists()
-        )
+        n_flux = hist.GetVertErrorBand("Flux").GetNHists()
 
         print(
             "{:8s}: {} Flux universes".format(
@@ -1500,15 +1410,11 @@ def load_nue_elastic_fhc_prediction():
     #     numu + numubar
     # =================================================
 
-    h_electron = h_nue.Clone(
-        "electron_fhc_elastic"
-    )
+    h_electron = h_nue.Clone("electron_fhc_elastic")
     h_electron.SetDirectory(0)
     h_electron.Add(h_nuebar)
 
-    h_muon = h_numu.Clone(
-        "muon_fhc_elastic"
-    )
+    h_muon = h_numu.Clone("muon_fhc_elastic")
     h_muon.SetDirectory(0)
     h_muon.Add(h_numubar)
 
@@ -1516,15 +1422,11 @@ def load_nue_elastic_fhc_prediction():
     # CV component closure
     # =================================================
 
-    h_prediction_sum = h_electron.Clone(
-        "fhc_elastic_prediction_sum_check"
-    )
+    h_prediction_sum = h_electron.Clone("fhc_elastic_prediction_sum_check")
     h_prediction_sum.SetDirectory(0)
     h_prediction_sum.Add(h_muon)
 
-    print(
-        "\n===== NEW NUE ELASTIC PREDICTION CLOSURE ====="
-    )
+    print("\n===== NEW NUE ELASTIC PREDICTION CLOSURE =====")
 
     print("total prediction =", h_mc.Integral())
     print("nue              =", h_nue.Integral())
@@ -1536,13 +1438,10 @@ def load_nue_elastic_fhc_prediction():
     print("flavor sum       =", h_prediction_sum.Integral())
     print(
         "flavor sum-total =",
-        h_prediction_sum.Integral()
-        - h_mc.Integral(),
+        h_prediction_sum.Integral() - h_mc.Integral(),
     )
 
-    print(
-        "\n===== PREDICTION BIN-BY-BIN CLOSURE ====="
-    )
+    print("\n===== PREDICTION BIN-BY-BIN CLOSURE =====")
 
     for i in range(
         1,
@@ -1551,9 +1450,7 @@ def load_nue_elastic_fhc_prediction():
 
         total = h_mc.GetBinContent(i)
 
-        flavor_sum = (
-            h_prediction_sum.GetBinContent(i)
-        )
+        flavor_sum = h_prediction_sum.GetBinContent(i)
 
         diff = flavor_sum - total
 
@@ -1568,13 +1465,9 @@ def load_nue_elastic_fhc_prediction():
             )
         )
 
-        if (
-            abs(diff)
-            > 1e-8 * max(1.0, abs(total))
-        ):
+        if abs(diff) > 1e-8 * max(1.0, abs(total)):
             raise RuntimeError(
-                "Prediction flavor closure failed "
-                "in bin {}".format(i)
+                "Prediction flavor closure failed " "in bin {}".format(i)
             )
 
     # =================================================
@@ -1616,16 +1509,11 @@ def load_nue_elastic_fhc_prediction():
     # =================================================
     # Load high-statistics 2D oscillation templates
     # =================================================
-    prediction_template_path = stitch_path(
-        "fhc_elastic", "prediction_template_2d"
-    )
+    prediction_template_path = stitch_path("fhc_elastic", "prediction_template_2d")
 
     template_file = ROOT.TFile.Open(prediction_template_path)
 
-    if (
-        not template_file
-        or template_file.IsZombie()
-    ):
+    if not template_file or template_file.IsZombie():
         raise RuntimeError(
             f"Could not open prediction 2D template: {prediction_template_path}"
         )
@@ -1769,15 +1657,11 @@ def load_nue_elastic_fhc_prediction():
     # Group 2D templates for the oscillation machinery
     # =================================================
 
-    h_template_electron = h2_nue.Clone(
-        "fhc_elastic_template_electron"
-    )
+    h_template_electron = h2_nue.Clone("fhc_elastic_template_electron")
     h_template_electron.SetDirectory(0)
     h_template_electron.Add(h2_nuebar)
 
-    h_template_muon = h2_numu.Clone(
-        "fhc_elastic_template_muon"
-    )
+    h_template_muon = h2_numu.Clone("fhc_elastic_template_muon")
     h_template_muon.SetDirectory(0)
     h_template_muon.Add(h2_numubar)
 
@@ -1830,8 +1714,7 @@ def load_nue_elastic_fhc_prediction():
 
     print(
         "electron + muon            =",
-        h_electron.Integral()
-        + h_muon.Integral(),
+        h_electron.Integral() + h_muon.Integral(),
     )
 
     print(
@@ -1860,23 +1743,18 @@ def load_nue_elastic_fhc_prediction():
     return {
         "mc": h_mc,
         "data": h_data,
-
         "electron": h_electron,
         "muon": h_muon,
-
         "nue": h_nue,
         "nuebar": h_nuebar,
         "numu": h_numu,
         "numubar": h_numubar,
-
         "template_electron": h_template_electron,
         "template_muon": h_template_muon,
-
         "template_nue": h2_nue,
         "template_nuebar": h2_nuebar,
         "template_numu": h2_numu,
         "template_numubar": h2_numubar,
-
         "cov": cov,
     }
 
@@ -1884,7 +1762,7 @@ def load_nue_elastic_fhc_prediction():
 def load_ccnue_fhc():
     type_path_map = {
         "data": stitch_path("fhc_ccnue", "data"),
-        "mc":   stitch_path("fhc_ccnue", "mc"),
+        "mc": stitch_path("fhc_ccnue", "mc"),
     }
 
     data_file, mc_file, pot_scale, data_pot, mc_pot = Utilities.getFilesAndPOTScale(
@@ -1896,9 +1774,7 @@ def load_ccnue_fhc():
 
     print_pot_scale_check("FHC CCnue", data_pot, mc_pot, standPOT)
 
-    tuned_file = ROOT.TFile.Open(
-        stitch_path("fhc_ccnue", "bkgfit")
-    )
+    tuned_file = ROOT.TFile.Open(stitch_path("fhc_ccnue", "bkgfit"))
 
     if not tuned_file or tuned_file.IsZombie():
         raise RuntimeError("Could not open FHC CCnue bkgfit file.")
@@ -1914,21 +1790,14 @@ def load_ccnue_fhc():
     h_mc.SetDirectory(0)
     h_data.SetDirectory(0)
 
-    print_hist_bins(h_mc,   "FHC CCnue tuned MC from bkgfit")
+    print_hist_bins(h_mc, "FHC CCnue tuned MC from bkgfit")
     print_hist_bins(h_data, "FHC CCnue bkg-subtracted data from bkgfit")
 
     # Nominal nue L/E template.
-    template_file = ROOT.TFile.Open(
-        stitch_path("fhc_ccnue", "mc")
-    )
+    template_file = ROOT.TFile.Open(stitch_path("fhc_ccnue", "mc"))
 
     template_holder = HistHolder(
-        "Reco Energy vs L/E",
-        template_file,
-        "Signal",
-        True,
-        mc_pot,
-        standPOT
+        "Reco Energy vs L/E", template_file, "Signal", True, mc_pot, standPOT
     )
 
     # Full nominal template before scaling, for diagnostics.
@@ -1966,9 +1835,7 @@ def load_ccnue_fhc():
     print("total selected integral =", h_template_total.Integral())
     print("signal-only integral    =", h_template.Integral())
 
-    swap_type_path_map = {
-        "mc": stitch_path("fhc_ccnue", "swap_mc")
-    }
+    swap_type_path_map = {"mc": stitch_path("fhc_ccnue", "swap_mc")}
 
     _, swap_mc_file, _, _, swap_mc_pot = Utilities.getFilesAndPOTScale(
         "CCnueswap_allSystematics_fullStatsFluxes", swap_type_path_map, "MAD", True
@@ -1976,26 +1843,14 @@ def load_ccnue_fhc():
 
     print_pot_scale_check("FHC CCnue swap", None, swap_mc_pot, standPOT)
 
-    swap_file = ROOT.TFile.Open(
-        stitch_path("fhc_ccnue", "swap_mc")
-    )
+    swap_file = ROOT.TFile.Open(stitch_path("fhc_ccnue", "swap_mc"))
 
     swap_template_holder = HistHolder(
-        "Reco Energy vs L/E",
-        swap_file,
-        "Signal",
-        True,
-        swap_mc_pot,
-        standPOT
+        "Reco Energy vs L/E", swap_file, "Signal", True, swap_mc_pot, standPOT
     )
 
     swap_hist_holder = HistHolder(
-        "Biased Neutrino Energy",
-        swap_file,
-        "Signal",
-        True,
-        swap_mc_pot,
-        standPOT
+        "Biased Neutrino Energy", swap_file, "Signal", True, swap_mc_pot, standPOT
     )
 
     # Diagnostic full selected swap before scaling.
@@ -2072,17 +1927,9 @@ def load_ccnue_fhc():
         h_swap_template_total,
     )
 
-    compare_1d_2d_template(
-        "FHC CCnue nominal",
-        h_mc,
-        h_template
-    )
+    compare_1d_2d_template("FHC CCnue nominal", h_mc, h_template)
 
-    compare_1d_2d_template(
-        "FHC CCnue swap",
-        h_swap,
-        h_swap_template
-    )
+    compare_1d_2d_template("FHC CCnue swap", h_swap, h_swap_template)
 
     return {
         "mc": h_mc,
@@ -2096,7 +1943,7 @@ def load_ccnue_fhc():
 def load_ccnuebar_rhc():
     type_path_map = {
         "data": stitch_path("rhc_ccnuebar", "data"),
-        "mc":   stitch_path("rhc_ccnuebar", "mc"),
+        "mc": stitch_path("rhc_ccnuebar", "mc"),
     }
 
     data_file, mc_file, pot_scale, data_pot, mc_pot = Utilities.getFilesAndPOTScale(
@@ -2108,9 +1955,7 @@ def load_ccnuebar_rhc():
 
     print_pot_scale_check("RHC CCnuebar", data_pot, mc_pot, standPOT)
 
-    tuned_file = ROOT.TFile.Open(
-        stitch_path("rhc_ccnuebar", "bkgfit")
-    )
+    tuned_file = ROOT.TFile.Open(stitch_path("rhc_ccnuebar", "bkgfit"))
 
     if not tuned_file or tuned_file.IsZombie():
         raise RuntimeError("Could not open RHC CCnuebar bkgfit file.")
@@ -2126,20 +1971,13 @@ def load_ccnuebar_rhc():
     h_mc.SetDirectory(0)
     h_data.SetDirectory(0)
 
-    print_hist_bins(h_mc,   "RHC CCnuebar tuned MC from bkgfit")
+    print_hist_bins(h_mc, "RHC CCnuebar tuned MC from bkgfit")
     print_hist_bins(h_data, "RHC CCnuebar bkg-subtracted data from bkgfit")
 
-    template_file = ROOT.TFile.Open(
-        stitch_path("rhc_ccnuebar", "mc")
-    )
+    template_file = ROOT.TFile.Open(stitch_path("rhc_ccnuebar", "mc"))
 
     template_holder = HistHolder(
-        "Reco Energy vs L/E",
-        template_file,
-        "Signal",
-        True,
-        mc_pot,
-        standPOT
+        "Reco Energy vs L/E", template_file, "Signal", True, mc_pot, standPOT
     )
 
     # Full nominal template before scaling, for diagnostics.
@@ -2177,9 +2015,7 @@ def load_ccnuebar_rhc():
     print("total selected integral =", h_template_total.Integral())
     print("signal-only integral    =", h_template.Integral())
 
-    swap_type_path_map = {
-        "mc": stitch_path("rhc_ccnuebar", "swap_mc")
-    }
+    swap_type_path_map = {"mc": stitch_path("rhc_ccnuebar", "swap_mc")}
 
     _, swap_mc_file, _, _, swap_mc_pot = Utilities.getFilesAndPOTScale(
         "CCnuebarswap_allSystematics_fullStatsFluxes", swap_type_path_map, "MAD", True
@@ -2187,26 +2023,14 @@ def load_ccnuebar_rhc():
 
     print_pot_scale_check("RHC CCnuebar swap", None, swap_mc_pot, standPOT)
 
-    swap_file = ROOT.TFile.Open(
-        stitch_path("rhc_ccnuebar", "swap_mc")
-    )
+    swap_file = ROOT.TFile.Open(stitch_path("rhc_ccnuebar", "swap_mc"))
 
     swap_template_holder = HistHolder(
-        "Reco Energy vs L/E",
-        swap_file,
-        "Signal",
-        True,
-        swap_mc_pot,
-        standPOT
+        "Reco Energy vs L/E", swap_file, "Signal", True, swap_mc_pot, standPOT
     )
 
     swap_hist_holder = HistHolder(
-        "Biased Neutrino Energy",
-        swap_file,
-        "Signal",
-        True,
-        swap_mc_pot,
-        standPOT
+        "Biased Neutrino Energy", swap_file, "Signal", True, swap_mc_pot, standPOT
     )
 
     # Full selected swap before POT scaling.
@@ -2251,17 +2075,9 @@ def load_ccnuebar_rhc():
     h_swap.SetDirectory(0)
     h_swap_template.SetDirectory(0)
 
-    compare_1d_2d_template(
-        "RHC CCnuebar nominal",
-        h_mc,
-        h_template
-    )
+    compare_1d_2d_template("RHC CCnuebar nominal", h_mc, h_template)
 
-    compare_1d_2d_template(
-        "RHC CCnuebar swap",
-        h_swap,
-        h_swap_template
-    )
+    compare_1d_2d_template("RHC CCnuebar swap", h_swap, h_swap_template)
 
     return {
         "mc": h_mc,
@@ -2275,7 +2091,7 @@ def load_ccnuebar_rhc():
 def load_ccnumu_fhc():
     type_path_map = {
         "data": stitch_path("fhc_ccnumu", "data"),
-        "mc":   stitch_path("fhc_ccnumu", "mc"),
+        "mc": stitch_path("fhc_ccnumu", "mc"),
     }
 
     data_file, mc_file, pot_scale, data_pot, mc_pot = Utilities.getFilesAndPOTScale(
@@ -2288,30 +2104,15 @@ def load_ccnumu_fhc():
     print_pot_scale_check("FHC CCnumu", data_pot, mc_pot, standPOT)
 
     mc_holder = HistHolder(
-        "Biased Neutrino Energy",
-        mc_file,
-        "Signal",
-        True,
-        mc_pot,
-        standPOT
+        "Biased Neutrino Energy", mc_file, "Signal", True, mc_pot, standPOT
     )
 
     data_holder = HistHolder(
-        "Biased Neutrino Energy",
-        data_file,
-        "Signal",
-        False,
-        data_pot,
-        standPOT
+        "Biased Neutrino Energy", data_file, "Signal", False, data_pot, standPOT
     )
 
     template_holder = HistHolder(
-        "Reco Energy vs L/E",
-        mc_file,
-        "Signal",
-        True,
-        mc_pot,
-        standPOT
+        "Reco Energy vs L/E", mc_file, "Signal", True, mc_pot, standPOT
     )
 
     h_mc_raw = clone_total(mc_holder, "fhc_ccnumu_mc_raw")
@@ -2335,11 +2136,7 @@ def load_ccnumu_fhc():
     print_integral_change("FHC CCnumu data", h_data_raw, h_data)
     print_integral_change("FHC CCnumu template", h_template_raw, h_template)
 
-    compare_1d_2d_template(
-        "FHC CCnumu",
-        h_mc,
-        h_template
-    )
+    compare_1d_2d_template("FHC CCnumu", h_mc, h_template)
 
     return {
         "mc": h_mc,
@@ -2351,7 +2148,7 @@ def load_ccnumu_fhc():
 def load_ccnumubar_rhc():
     type_path_map = {
         "data": stitch_path("rhc_ccnumubar", "data"),
-        "mc":   stitch_path("rhc_ccnumubar", "mc"),
+        "mc": stitch_path("rhc_ccnumubar", "mc"),
     }
 
     data_file, mc_file, pot_scale, data_pot, mc_pot = Utilities.getFilesAndPOTScale(
@@ -2364,12 +2161,7 @@ def load_ccnumubar_rhc():
     print_pot_scale_check("RHC CCnumubar", data_pot, mc_pot, standPOT)
 
     mc_holder = HistHolder(
-        "Biased Neutrino Energy",
-        mc_file,
-        "Signal",
-        True,
-        mc_pot,
-        standPOT
+        "Biased Neutrino Energy", mc_file, "Signal", True, mc_pot, standPOT
     )
 
     print("\n===== RHC CCnumubar 2p2h keys =====")
@@ -2387,23 +2179,12 @@ def load_ccnumubar_rhc():
             else:
                 print(name)
 
-
     data_holder = HistHolder(
-        "Biased Neutrino Energy",
-        data_file,
-        "Signal",
-        False,
-        data_pot,
-        standPOT
+        "Biased Neutrino Energy", data_file, "Signal", False, data_pot, standPOT
     )
 
     template_holder = HistHolder(
-        "Reco Energy vs L/E",
-        mc_file,
-        "Signal",
-        True,
-        mc_pot,
-        standPOT
+        "Reco Energy vs L/E", mc_file, "Signal", True, mc_pot, standPOT
     )
 
     h_mc_raw = clone_total(mc_holder, "rhc_ccnumubar_mc_raw")
@@ -2428,17 +2209,14 @@ def load_ccnumubar_rhc():
     print_integral_change("RHC CCnumubar data", h_data_raw, h_data)
     print_integral_change("RHC CCnumubar template", h_template_raw, h_template)
 
-    compare_1d_2d_template(
-        "RHC CCnumubar",
-        h_mc,
-        h_template
-    )
+    compare_1d_2d_template("RHC CCnumubar", h_mc, h_template)
 
     return {
         "mc": h_mc,
         "data": h_data,
         "template_numu": h_template,
     }
+
 
 if __name__ == "__main__":
     binwidthScale = getattr(AnalysisConfig, "binwidth", False)
@@ -2488,11 +2266,7 @@ if __name__ == "__main__":
         fhc_elastic = load_nue_elastic_fhc()
 
     else:
-        raise RuntimeError(
-            "Unknown elastic_source: {}".format(
-                elastic_source
-            )
-        )
+        raise RuntimeError("Unknown elastic_source: {}".format(elastic_source))
 
     print("\n===== INPUT CHECK =====")
     print("fhc_ccnue mc integral   :", fhc_ccnue["mc"].Integral())
@@ -2533,23 +2307,33 @@ if __name__ == "__main__":
     )
 
     # Add regular samples first, especially numu samples
-    sample_histogram.AddHistograms("fhc_nue_selection", fhc_ccnue["mc"], fhc_ccnue["data"])
-    sample_histogram.AddHistograms("rhc_nue_selection", rhc_ccnuebar["mc"], rhc_ccnuebar["data"])
+    sample_histogram.AddHistograms(
+        "fhc_nue_selection", fhc_ccnue["mc"], fhc_ccnue["data"]
+    )
+    sample_histogram.AddHistograms(
+        "rhc_nue_selection", rhc_ccnuebar["mc"], rhc_ccnuebar["data"]
+    )
 
-    sample_histogram.AddHistograms("fhc_numu_selection", fhc_ccnumu["mc"], fhc_ccnumu["data"])
-    sample_histogram.AddHistograms("rhc_numu_selection", rhc_ccnumubar["mc"], rhc_ccnumubar["data"])
+    sample_histogram.AddHistograms(
+        "fhc_numu_selection", fhc_ccnumu["mc"], fhc_ccnumu["data"]
+    )
+    sample_histogram.AddHistograms(
+        "rhc_numu_selection", rhc_ccnumubar["mc"], rhc_ccnumubar["data"]
+    )
 
     # Now swapped samples can safely look up fhc/rhc numu integrals
     sample_histogram.AddSwappedSample("fhc_nue_selection", fhc_ccnue["swap"])
     sample_histogram.AddSwappedSample("rhc_nue_selection", rhc_ccnuebar["swap"])
 
     # Now nue elastic scattering
-    sample_histogram.AddScatteringFlavors("electron_fhc_elastic", fhc_elastic["electron"])
+    sample_histogram.AddScatteringFlavors(
+        "electron_fhc_elastic", fhc_elastic["electron"]
+    )
     sample_histogram.AddScatteringFlavors("muon_fhc_elastic", fhc_elastic["muon"])
 
-    sample_histogram.AddHistograms("fhc_elastic", fhc_elastic["mc"], fhc_elastic["data"])
-
-
+    sample_histogram.AddHistograms(
+        "fhc_elastic", fhc_elastic["mc"], fhc_elastic["data"]
+    )
 
     # Add all templates before making ratios / copying
     sample_histogram.AddTemplates(
@@ -2599,7 +2383,9 @@ if __name__ == "__main__":
         print("  Making RHC flavor ratio")
         stitched.MakeRatio("rhc")
     else:
-        print("\nRatio mode is OFF: using direct CCnue/CCnuebar/CCnumu/CCnumubar samples")
+        print(
+            "\nRatio mode is OFF: using direct CCnue/CCnuebar/CCnumu/CCnumubar samples"
+        )
 
     # Apply broad keyword exclusions, e.g. --exclude nue
     stitched.ApplyExclusion(exclude_samples)
@@ -2622,10 +2408,7 @@ if __name__ == "__main__":
             "rhc_numu_selection",
         ]
 
-    stitched.stitchKeys = [
-        k for k in desired_order
-        if k in stitched.stitchKeys
-    ]
+    stitched.stitchKeys = [k for k in desired_order if k in stitched.stitchKeys]
 
     print("\nSamples to be stitched:")
     for k in stitched.stitchKeys:

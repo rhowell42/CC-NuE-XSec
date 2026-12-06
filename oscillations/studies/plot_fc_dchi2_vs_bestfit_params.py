@@ -6,13 +6,14 @@ import glob
 import numpy as np
 
 import matplotlib
+
 matplotlib.use("Agg")
 from matplotlib import pyplot as plt
 
 
 PARAMS = [
-    ("dm2",  r"Best-fit $\Delta m^2$ [eV$^2$]"),
-    ("ue4",  r"Best-fit $|U_{e4}|^2$"),
+    ("dm2", r"Best-fit $\Delta m^2$ [eV$^2$]"),
+    ("ue4", r"Best-fit $|U_{e4}|^2$"),
     ("umu4", r"Best-fit $|U_{\mu4}|^2$"),
     ("utau4", r"Best-fit $|U_{\tau4}|^2$"),
 ]
@@ -109,7 +110,9 @@ def load_csv_table(input_dir, mode):
     ]
 
     # Also allow any CSV with the mode name.
-    candidates.extend(sorted(glob.glob(os.path.join(input_dir, "*{}*.csv".format(mode)))))
+    candidates.extend(
+        sorted(glob.glob(os.path.join(input_dir, "*{}*.csv".format(mode))))
+    )
 
     for f in candidates:
         if not os.path.isfile(f):
@@ -133,9 +136,9 @@ def load_csv_table(input_dir, mode):
             return None
 
         col_dchi2 = find_col(["dchi2", "delta_chi2", "deltachi2", "toy_dchi2"])
-        col_dm2   = find_col(["dm2", "m", "best_dm2", "bf_dm2", "delta_m2", "delta_m"])
-        col_ue4   = find_col(["ue4", "best_ue4", "bf_ue4", "u_e4", "ue4sq"])
-        col_umu4  = find_col(["umu4", "best_umu4", "bf_umu4", "u_mu4", "umu4sq"])
+        col_dm2 = find_col(["dm2", "m", "best_dm2", "bf_dm2", "delta_m2", "delta_m"])
+        col_ue4 = find_col(["ue4", "best_ue4", "bf_ue4", "u_e4", "ue4sq"])
+        col_umu4 = find_col(["umu4", "best_umu4", "bf_umu4", "u_mu4", "umu4sq"])
         col_utau4 = find_col(["utau4", "best_utau4", "bf_utau4", "u_tau4", "utau4sq"])
 
         needed = [col_dchi2, col_dm2, col_ue4, col_umu4, col_utau4]
@@ -149,9 +152,9 @@ def load_csv_table(input_dir, mode):
 
         data = {
             "dchi2": np.asarray(arr[col_dchi2], dtype=float),
-            "dm2":   np.asarray(arr[col_dm2], dtype=float),
-            "ue4":   np.asarray(arr[col_ue4], dtype=float),
-            "umu4":  np.asarray(arr[col_umu4], dtype=float),
+            "dm2": np.asarray(arr[col_dm2], dtype=float),
+            "ue4": np.asarray(arr[col_ue4], dtype=float),
+            "umu4": np.asarray(arr[col_umu4], dtype=float),
             "utau4": np.asarray(arr[col_utau4], dtype=float),
         }
 
@@ -184,31 +187,41 @@ def load_npy_arrays(input_dir, mode):
         return None
 
     files = {
-        "dchi2": find_one([
-            "asimov_deltachi2s_{}.npy",
-            "deltachi2s_{}.npy",
-            "dchi2s_{}.npy",
-        ]),
-        "dm2": find_one([
-            "asimov_best_dm2s_{}.npy",
-            "best_dm2s_{}.npy",
-            "bf_dm2s_{}.npy",
-        ]),
-        "ue4": find_one([
-            "asimov_best_ue4s_{}.npy",
-            "best_ue4s_{}.npy",
-            "bf_ue4s_{}.npy",
-        ]),
-        "umu4": find_one([
-            "asimov_best_umu4s_{}.npy",
-            "best_umu4s_{}.npy",
-            "bf_umu4s_{}.npy",
-        ]),
-        "utau4": find_one([
-            "asimov_best_utau4s_{}.npy",
-            "best_utau4s_{}.npy",
-            "bf_utau4s_{}.npy",
-        ]),
+        "dchi2": find_one(
+            [
+                "asimov_deltachi2s_{}.npy",
+                "deltachi2s_{}.npy",
+                "dchi2s_{}.npy",
+            ]
+        ),
+        "dm2": find_one(
+            [
+                "asimov_best_dm2s_{}.npy",
+                "best_dm2s_{}.npy",
+                "bf_dm2s_{}.npy",
+            ]
+        ),
+        "ue4": find_one(
+            [
+                "asimov_best_ue4s_{}.npy",
+                "best_ue4s_{}.npy",
+                "bf_ue4s_{}.npy",
+            ]
+        ),
+        "umu4": find_one(
+            [
+                "asimov_best_umu4s_{}.npy",
+                "best_umu4s_{}.npy",
+                "bf_umu4s_{}.npy",
+            ]
+        ),
+        "utau4": find_one(
+            [
+                "asimov_best_utau4s_{}.npy",
+                "best_utau4s_{}.npy",
+                "bf_utau4s_{}.npy",
+            ]
+        ),
     }
 
     missing = [k for k, f in files.items() if f is None]
@@ -258,19 +271,23 @@ def summarize(label, data):
     print("\n===== {} =====".format(label))
     print("ntoys =", len(data["dchi2"]))
 
-    print("dchi2: mean={:.6g}, median={:.6g}, 95%={:.6g}".format(
-        np.mean(data["dchi2"]),
-        np.median(data["dchi2"]),
-        np.percentile(data["dchi2"], 95),
-    ))
+    print(
+        "dchi2: mean={:.6g}, median={:.6g}, 95%={:.6g}".format(
+            np.mean(data["dchi2"]),
+            np.median(data["dchi2"]),
+            np.percentile(data["dchi2"], 95),
+        )
+    )
 
     for p, _ in PARAMS:
-        print("{}: min={:.6g}, median={:.6g}, max={:.6g}".format(
-            p,
-            np.min(data[p]),
-            np.median(data[p]),
-            np.max(data[p]),
-        ))
+        print(
+            "{}: min={:.6g}, median={:.6g}, max={:.6g}".format(
+                p,
+                np.min(data[p]),
+                np.median(data[p]),
+                np.max(data[p]),
+            )
+        )
 
 
 def safe_tag(x):

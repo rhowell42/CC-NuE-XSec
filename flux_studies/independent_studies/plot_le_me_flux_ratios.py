@@ -32,6 +32,7 @@ def make_ratio(num, den, name):
     r.Divide(num, den, 1.0, 1.0)
     return r
 
+
 def flux_path(flux_dir, pdg, tag):
     return "{}/flux-gen2thin-pdg{}-{}.root".format(flux_dir, pdg, tag)
 
@@ -58,7 +59,9 @@ def make_right_sign_ratio(flux_dir, tag, mode, hname):
     return make_ratio(h_num, h_den, ratio_name)
 
 
-def draw_compare(r_le, r_me, title, le_label, me_label, out_png, out_pdf=None, xmax=20.0):
+def draw_compare(
+    r_le, r_me, title, le_label, me_label, out_png, out_pdf=None, xmax=20.0
+):
     r_le.SetLineColor(ROOT.kBlue + 1)
     r_le.SetLineWidth(3)
 

@@ -45,9 +45,7 @@ def get_hist(root_file, hist_name):
     h = f.Get(hist_name)
 
     if not h:
-        raise RuntimeError(
-            f"Could not find histogram {hist_name} in {root_file}"
-        )
+        raise RuntimeError(f"Could not find histogram {hist_name} in {root_file}")
 
     h.SetDirectory(0)
     f.Close()
@@ -108,11 +106,7 @@ def make_jaewon_style_prediction_hist(
         # Total prediction:
         #
         # preserve ratio relative to paper's actual 9-inf count.
-        target_last = (
-            PAPER_LAST_BIN_PLOT
-            * old_last
-            / PAPER_LAST_BIN_ACTUAL
-        )
+        target_last = PAPER_LAST_BIN_PLOT * old_last / PAPER_LAST_BIN_ACTUAL
 
         if old_last != 0.0:
             last_bin_scale = target_last / old_last
@@ -196,11 +190,7 @@ def make_paper_data_graph():
         )
 
     g.SetName("g_paper_data_per2gev")
-    g.SetTitle(
-        "Paper data;"
-        "E_{l}^{true} [GeV];"
-        "Events / 2 GeV"
-    )
+    g.SetTitle("Paper data;" "E_{l}^{true} [GeV];" "Events / 2 GeV")
 
     g.SetMarkerStyle(20)
     g.SetMarkerSize(1.1)
@@ -238,10 +228,7 @@ def main():
     parser.add_argument(
         "--input",
         required=True,
-        help=(
-            "Input ROOT file from "
-            "make_nue_elastic_from_flux_root*.py."
-        ),
+        help=("Input ROOT file from " "make_nue_elastic_from_flux_root*.py."),
     )
 
     parser.add_argument(
@@ -259,10 +246,7 @@ def main():
     parser.add_argument(
         "--overlay-flavors",
         action="store_true",
-        help=(
-            "Overlay nue, nuebar, numu, numubar "
-            "components if present."
-        ),
+        help=("Overlay nue, nuebar, numu, numubar " "components if present."),
     )
 
     parser.add_argument(
@@ -304,49 +288,24 @@ def main():
 
     physical_last = h_total_physical.GetBinContent(6)
 
-    h_total_plot, last_bin_scale = (
-        make_jaewon_style_prediction_hist(
-            h_total_physical
-        )
-    )
+    h_total_plot, last_bin_scale = make_jaewon_style_prediction_hist(h_total_physical)
 
     visual_last = h_total_plot.GetBinContent(6)
 
     print()
     print("Visualization-only last-bin treatment:")
-    print(
-        f"  physical prediction 9-inf = "
-        f"{physical_last:.6f}"
-    )
-    print(
-        f"  paper 9-inf count         = "
-        f"{PAPER_LAST_BIN_ACTUAL:.6f}"
-    )
-    print(
-        f"  assumed paper 9-20 count  = "
-        f"{PAPER_LAST_BIN_PLOT:.6f}"
-    )
-    print(
-        f"  displayed pred 9-20       = "
-        f"{visual_last:.6f}"
-    )
-    print(
-        f"  last-bin scale factor      = "
-        f"{last_bin_scale:.6f}"
-    )
+    print(f"  physical prediction 9-inf = " f"{physical_last:.6f}")
+    print(f"  paper 9-inf count         = " f"{PAPER_LAST_BIN_ACTUAL:.6f}")
+    print(f"  assumed paper 9-20 count  = " f"{PAPER_LAST_BIN_PLOT:.6f}")
+    print(f"  displayed pred 9-20       = " f"{visual_last:.6f}")
+    print(f"  last-bin scale factor      = " f"{last_bin_scale:.6f}")
     print()
 
-    h_total = scale_to_per_2gev(
-        h_total_plot
-    )
+    h_total = scale_to_per_2gev(h_total_plot)
 
-    h_total.GetXaxis().SetTitle(
-        "True lepton energy E_{l}^{true} [GeV]"
-    )
+    h_total.GetXaxis().SetTitle("True lepton energy E_{l}^{true} [GeV]")
 
-    h_total.GetYaxis().SetTitle(
-        "Events / 2 GeV"
-    )
+    h_total.GetYaxis().SetTitle("Events / 2 GeV")
 
     h_total.SetTitle("")
 
@@ -380,25 +339,18 @@ def main():
                 )
 
             except RuntimeError:
-                print(
-                    f"Warning: could not find "
-                    f"{hname}, skipping."
-                )
+                print(f"Warning: could not find " f"{hname}, skipping.")
                 continue
 
             # Apply the same last-bin scaling as the total.
             # This preserves the flavor composition.
-            h_plot, _ = (
-                make_jaewon_style_prediction_hist(
-                    h_physical,
-                    name_suffix="_jaewon_plot",
-                    last_bin_scale=last_bin_scale,
-                )
+            h_plot, _ = make_jaewon_style_prediction_hist(
+                h_physical,
+                name_suffix="_jaewon_plot",
+                last_bin_scale=last_bin_scale,
             )
 
-            h = scale_to_per_2gev(
-                h_plot
-            )
+            h = scale_to_per_2gev(h_plot)
 
             style_hist(
                 h,
@@ -457,9 +409,7 @@ def main():
     if args.overlay_paper_data:
         paper_graph = make_paper_data_graph()
 
-        for i in range(
-            paper_graph.GetN()
-        ):
+        for i in range(paper_graph.GetN()):
             y = paper_graph.GetPointY(i)
 
             ymax = max(
@@ -484,11 +434,7 @@ def main():
         ymin,
         xmax,
         ymax_plot,
-        (
-            ";True lepton energy "
-            "E_{l}^{true} [GeV];"
-            "Events / 2 GeV"
-        ),
+        (";True lepton energy " "E_{l}^{true} [GeV];" "Events / 2 GeV"),
     )
 
     stack = ROOT.THStack(
@@ -503,9 +449,7 @@ def main():
         "nuebar",
     ]:
         if flavor in flavor_hists:
-            stack.Add(
-                flavor_hists[flavor]
-            )
+            stack.Add(flavor_hists[flavor])
 
     if len(flavor_hists) > 0:
         stack.Draw("hist same")
@@ -600,13 +544,9 @@ def main():
     #     "9-20 GeV bin approximated for visualization only",
     # )
 
-    c.SaveAs(
-        args.output
-    )
+    c.SaveAs(args.output)
 
-    print(
-        f"Wrote plot to {args.output}"
-    )
+    print(f"Wrote plot to {args.output}")
 
 
 if __name__ == "__main__":

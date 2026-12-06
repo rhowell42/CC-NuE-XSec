@@ -62,8 +62,18 @@ def main():
     parser = argparse.ArgumentParser()
     parser.add_argument("--tag", default="prodNueel")
     # parser.add_argument("--mode", required=True, choices=["excludeRatio_maskRatio", "includeAll_maskNone"])
-    parser.add_argument("--mode", required=True, choices=["excludeRatio_maskRatio", "includeAll_maskNone", "profileOnlyRatio_maskNonRatio"])
-    parser.add_argument("--csv-dir", default="/exp/minerva/data/users/qvuong/surfaces/csvs")
+    parser.add_argument(
+        "--mode",
+        required=True,
+        choices=[
+            "excludeRatio_maskRatio",
+            "includeAll_maskNone",
+            "profileOnlyRatio_maskNonRatio",
+        ],
+    )
+    parser.add_argument(
+        "--csv-dir", default="/exp/minerva/data/users/qvuong/surfaces/csvs"
+    )
     args = parser.parse_args()
 
     pattern = os.path.join(

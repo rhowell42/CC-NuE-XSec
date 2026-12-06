@@ -8,29 +8,32 @@ import subprocess
 argv_backup = sys.argv[:]
 sys.argv = [sys.argv[0]]
 from config.AnalysisConfig import AnalysisConfig
+
 sys.argv = argv_backup
 
 from datetime import datetime
 from typing import Dict, Optional, List, Tuple
 
 
-RE_RUN_CMD = re.compile(r'^\s*Running command:\s*$')
-RE_SEL_CMD = re.compile(r'^\s*python\s+selection/gridSelection\.py\b(.*)$')
-RE_PLAYLIST = re.compile(r'--playlist\s+(\S+)')
-RE_TAG = re.compile(r'--selection_tag\s+(\S+)')
-RE_TAR = re.compile(r'qvuong-CCNUE_selection_(\d{4}-\d{2}-\d{2}-\d{6})\.tar\.gz')
-RE_JOBS = re.compile(r'^\s*(\d+)\s+job\(s\)\s+submitted\b')
-RE_NOTES_STAMP = re.compile(r'(.+_\d{4}-\d{2}-\d{2}_\d{6})\.txt$')
+RE_RUN_CMD = re.compile(r"^\s*Running command:\s*$")
+RE_SEL_CMD = re.compile(r"^\s*python\s+selection/gridSelection\.py\b(.*)$")
+RE_PLAYLIST = re.compile(r"--playlist\s+(\S+)")
+RE_TAG = re.compile(r"--selection_tag\s+(\S+)")
+RE_TAR = re.compile(r"qvuong-CCNUE_selection_(\d{4}-\d{2}-\d{2}-\d{6})\.tar\.gz")
+RE_JOBS = re.compile(r"^\s*(\d+)\s+job\(s\)\s+submitted\b")
+RE_NOTES_STAMP = re.compile(r"(.+_\d{4}-\d{2}-\d{2}_\d{6})\.txt$")
 
 # Detect which submission type we're in by wrapper name
-RE_WRAPPER_TYPE = re.compile(r'CCNuE-[^-]+\-(mc|data)_wrapper\.sh\b')
+RE_WRAPPER_TYPE = re.compile(r"CCNuE-[^-]+\-(mc|data)_wrapper\.sh\b")
 
 # Heuristic token match for ROOT output type
-RE_MC_TOKEN = re.compile(r'(^|[._-])mc([._-]|$)', re.IGNORECASE)
-RE_DATA_TOKEN = re.compile(r'(^|[._-])data([._-]|$)', re.IGNORECASE)
+RE_MC_TOKEN = re.compile(r"(^|[._-])mc([._-]|$)", re.IGNORECASE)
+RE_DATA_TOKEN = re.compile(r"(^|[._-])data([._-]|$)", re.IGNORECASE)
+
 
 def strip_p6(s: str) -> str:
     return s[:-3] if s.endswith("_p6") else s
+
 
 def count_root_files_by_type(path: str) -> Dict[str, int]:
     """
@@ -59,6 +62,7 @@ def count_root_files_by_type(path: str) -> Dict[str, int]:
         pass
     return counts
 
+
 def format_block_log(block: dict, file_counts: Dict[str, int]) -> List[str]:
     playlist_raw = block["playlist"]
     tag = block["selection_tag"]
@@ -68,7 +72,11 @@ def format_block_log(block: dict, file_counts: Dict[str, int]) -> List[str]:
     exp_total = exp_mc + exp_data
 
     playlist = strip_p6(playlist_raw) if playlist_raw else None
-    in_dir = f"/pnfs/minerva/persistent/users/qvuong/CCNUE_selection_{stamp}_hists/" if stamp else "(unknown)"
+    in_dir = (
+        f"/pnfs/minerva/persistent/users/qvuong/CCNUE_selection_{stamp}_hists/"
+        if stamp
+        else "(unknown)"
+    )
 
     seen_mc = file_counts["mc"]
     seen_data = file_counts["data"]
@@ -110,10 +118,12 @@ def format_block_log(block: dict, file_counts: Dict[str, int]) -> List[str]:
     lines.append("")
     return lines
 
+
 def block_ok(block: dict, file_counts: Dict[str, int]) -> Tuple[bool, bool]:
-    ok_mc = (file_counts["mc"] == block["expected_mc_jobs"])
-    ok_data = (file_counts["data"] == block["expected_data_jobs"])
+    ok_mc = file_counts["mc"] == block["expected_mc_jobs"]
+    ok_data = file_counts["data"] == block["expected_data_jobs"]
     return ok_mc, ok_data
+
 
 def handle_block(block: dict, dry_run: bool, log_sink: Optional[List[str]] = None):
     if not block:
@@ -145,12 +155,17 @@ def handle_block(block: dict, dry_run: bool, log_sink: Optional[List[str]] = Non
         log_sink.extend(format_block_log(block, file_counts))
 
     cmd = [
-        "python", "combine_file.py",
-        "--playlist", playlist,
-        "--i", in_dir,
+        "python",
+        "combine_file.py",
+        "--playlist",
+        playlist,
+        "--i",
+        in_dir,
         "--cal_POT",
-        "--ntuple_tag", "MAD",
-        "--selection_tag", tag,
+        "--ntuple_tag",
+        "MAD",
+        "--selection_tag",
+        tag,
     ]
 
     print("Command:")
@@ -164,7 +179,9 @@ def handle_block(block: dict, dry_run: bool, log_sink: Optional[List[str]] = Non
         if should_run:
             print("[DRY-RUN] would execute combine_file.py (counts OK for MC and DATA)")
             if log_sink is not None:
-                log_sink.append("[DRY-RUN] would execute combine_file.py (counts OK for MC and DATA)")
+                log_sink.append(
+                    "[DRY-RUN] would execute combine_file.py (counts OK for MC and DATA)"
+                )
                 log_sink.append("")
         else:
             print("[DRY-RUN] would SKIP combine_file.py (count mismatch)")
@@ -179,15 +196,32 @@ def handle_block(block: dict, dry_run: bool, log_sink: Optional[List[str]] = Non
                 log_sink.append("")
             subprocess.run(cmd, input="\n", text=True)
         else:
-            print("[SKIP] Not running combine_file.py because counts did not match for MC and/or DATA")
+            print(
+                "[SKIP] Not running combine_file.py because counts did not match for MC and/or DATA"
+            )
             if log_sink is not None:
-                log_sink.append("[SKIP] Not running combine_file.py because counts did not match for MC and/or DATA")
+                log_sink.append(
+                    "[SKIP] Not running combine_file.py because counts did not match for MC and/or DATA"
+                )
                 log_sink.append("")
 
-EXPECTED_MC_PLAYLISTS = ["le1", "le7", "le9", "le13C"]
-EXPECTED_DATA_PLAYLISTS = ["le1", "le7", "le9", "le13A", "le13B", "le13C", "le13D", "le13E"]
 
-def combined_output_path(playlist: str, selection_tag: str, is_data: bool, ntuple_tag: str = "MAD") -> str:
+EXPECTED_MC_PLAYLISTS = ["le1", "le7", "le9", "le13C"]
+EXPECTED_DATA_PLAYLISTS = [
+    "le1",
+    "le7",
+    "le9",
+    "le13A",
+    "le13B",
+    "le13C",
+    "le13D",
+    "le13E",
+]
+
+
+def combined_output_path(
+    playlist: str, selection_tag: str, is_data: bool, ntuple_tag: str = "MAD"
+) -> str:
     old_playlist = getattr(AnalysisConfig, "playlist", None)
     old_selection_tag = getattr(AnalysisConfig, "selection_tag", None)
     old_ntuple_tag = getattr(AnalysisConfig, "ntuple_tag", None)
@@ -205,12 +239,10 @@ def combined_output_path(playlist: str, selection_tag: str, is_data: bool, ntupl
 
 def maybe_hadd_fhc(selection_tag: str, dry_run: bool, log_sink=None):
     mc_files = [
-        combined_output_path(pl, selection_tag, False)
-        for pl in EXPECTED_MC_PLAYLISTS
+        combined_output_path(pl, selection_tag, False) for pl in EXPECTED_MC_PLAYLISTS
     ]
     data_files = [
-        combined_output_path(pl, selection_tag, True)
-        for pl in EXPECTED_DATA_PLAYLISTS
+        combined_output_path(pl, selection_tag, True) for pl in EXPECTED_DATA_PLAYLISTS
     ]
 
     # Put FHC outputs in the same directory as the first corresponding input
@@ -229,7 +261,9 @@ def maybe_hadd_fhc(selection_tag: str, dry_run: bool, log_sink=None):
     lines.append(f"MC output dir : {mc_dir}")
     lines.append(f"DATA output dir: {data_dir}")
     lines.append(f"Found MC      : {len(mc_files) - len(missing_mc)}/{len(mc_files)}")
-    lines.append(f"Found DATA    : {len(data_files) - len(missing_data)}/{len(data_files)}")
+    lines.append(
+        f"Found DATA    : {len(data_files) - len(missing_data)}/{len(data_files)}"
+    )
 
     if missing_mc:
         lines.append("[WARN] Missing MC files:")
@@ -281,6 +315,7 @@ def maybe_hadd_fhc(selection_tag: str, dry_run: bool, log_sink=None):
         subprocess.run(cmd_mc, check=False)
         print("[RUNNING] hadd for FHC DATA")
         subprocess.run(cmd_data, check=False)
+
 
 def main():
     parser = argparse.ArgumentParser()
@@ -348,8 +383,13 @@ def main():
                 # finalize previous block
                 if current is not None:
                     finalize_block()
-                    if args.max_blocks is not None and blocks_processed >= args.max_blocks:
-                        print(f"[INFO] Reached --max-blocks={args.max_blocks}, stopping.")
+                    if (
+                        args.max_blocks is not None
+                        and blocks_processed >= args.max_blocks
+                    ):
+                        print(
+                            f"[INFO] Reached --max-blocks={args.max_blocks}, stopping."
+                        )
                         break
 
                 # start new block
@@ -403,7 +443,9 @@ def main():
                         current["expected_data_jobs"] += n
 
     # Handle last block (if we didn't break early due to max-blocks)
-    if current is not None and (args.max_blocks is None or blocks_processed < args.max_blocks):
+    if current is not None and (
+        args.max_blocks is None or blocks_processed < args.max_blocks
+    ):
         finalize_block()
 
     for tag in sorted(tags_seen):
@@ -430,12 +472,9 @@ def main():
     except OSError as e:
         print(f"[ERROR] Failed to write log file {log_path}: {e}", file=sys.stderr)
 
+
 if __name__ == "__main__":
     main()
-
-
-
-
 
 
 # import os
@@ -893,4 +932,3 @@ if __name__ == "__main__":
 
 # if __name__ == "__main__":
 #     main()
-

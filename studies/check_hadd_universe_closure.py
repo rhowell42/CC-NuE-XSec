@@ -10,9 +10,9 @@ TAG = "CCnue_allSystematics_testCVs"  # change if needed
 BASE = "/exp/minerva/data/users/qvuong/nu_e"
 
 INPUTS = {
-    "le1":   f"{BASE}/kin_dist_mcle1_{TAG}_MAD.root",
-    "le7":   f"{BASE}/kin_dist_mcle7_{TAG}_MAD.root",
-    "le9":   f"{BASE}/kin_dist_mcle9_{TAG}_MAD.root",
+    "le1": f"{BASE}/kin_dist_mcle1_{TAG}_MAD.root",
+    "le7": f"{BASE}/kin_dist_mcle7_{TAG}_MAD.root",
+    "le9": f"{BASE}/kin_dist_mcle9_{TAG}_MAD.root",
     "le13C": f"{BASE}/kin_dist_mcle13C_{TAG}_MAD.root",
 }
 
@@ -21,11 +21,13 @@ FHC = f"{BASE}/kin_dist_mcleFHC_{TAG}_MAD.root"
 HISTS = ["EN4", "EN4_CCNuEQE", "EN4_CCNuEDelta", "EN4_NCPi0"]
 BAND = "Flux"
 
+
 def clone_hist(h, name):
     out = ROOT.TH1D(h)
     out.SetName(name)
     out.SetDirectory(0)
     return out
+
 
 def get_hist(path, hname):
     f = ROOT.TFile.Open(path)
@@ -40,6 +42,7 @@ def get_hist(path, hname):
     f.Close()
     return hc
 
+
 def max_abs_diff(h1, h2):
     maxdiff = 0.0
     maxbin = -1
@@ -49,6 +52,7 @@ def max_abs_diff(h1, h2):
             maxdiff = d
             maxbin = b
     return maxdiff, maxbin
+
 
 def check_one(hname, bandname):
     print("\n" + "=" * 100)
@@ -111,8 +115,16 @@ def check_one(hname, bandname):
     d_bcv, b_bcv = max_abs_diff(bfhc, summed_bandcv)
 
     print("\nClosure:")
-    print("  FHC parent CV vs sum(input CV):       maxdiff={} at bin {}".format(d_cv, b_cv))
-    print("  FHC band CV vs sum(input band CV):    maxdiff={} at bin {}".format(d_bcv, b_bcv))
+    print(
+        "  FHC parent CV vs sum(input CV):       maxdiff={} at bin {}".format(
+            d_cv, b_cv
+        )
+    )
+    print(
+        "  FHC band CV vs sum(input band CV):    maxdiff={} at bin {}".format(
+            d_bcv, b_bcv
+        )
+    )
 
     # Universe closure
     bad = 0
@@ -141,6 +153,7 @@ def check_one(hname, bandname):
                 fhc_u / hfhc.Integral() if hfhc.Integral() else 0.0,
             )
         )
+
 
 for hname in HISTS:
     check_one(hname, BAND)

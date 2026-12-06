@@ -6,6 +6,7 @@
 
 # load the C++ objects and bind them into the namespace.
 import os
+
 if os.getenv("PLOTUTILSTYPE") == "STANDALONE":
     from . import LoadPlotUtilsLib
 else:

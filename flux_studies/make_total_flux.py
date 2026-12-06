@@ -5,13 +5,14 @@ import ROOT
 # This is the same mechanism your compute_flux.py uses to get PlotUtils classes
 import PlotUtils.LoadPlotUtilsLib
 
+
 def make_total(infile, outfile):
     fin = ROOT.TFile.Open(infile, "READ")
     if not fin or fin.IsZombie():
         raise RuntimeError(f"Cannot open input file: {infile}")
 
     h_unw_total = None
-    h_cv_total  = None
+    h_cv_total = None
 
     keys = fin.GetListOfKeys()
     for k in keys:
@@ -36,7 +37,9 @@ def make_total(infile, outfile):
             h_cv_total.Add(h)
 
     if h_unw_total is None or h_cv_total is None:
-        raise RuntimeError("Did not find both unweighted and cvweighted parent flux histograms.")
+        raise RuntimeError(
+            "Did not find both unweighted and cvweighted parent flux histograms."
+        )
 
     totalPOT = fin.Get("total_POT")  # TParameter<double>
 
@@ -52,7 +55,10 @@ def make_total(infile, outfile):
 
     fout.Close()
     fin.Close()
-    print(f"Wrote {outfile} with: flux_E_unweighted_total, flux_E_cvweighted_total, total_POT")
+    print(
+        f"Wrote {outfile} with: flux_E_unweighted_total, flux_E_cvweighted_total, total_POT"
+    )
+
 
 if __name__ == "__main__":
     if len(sys.argv) != 3:

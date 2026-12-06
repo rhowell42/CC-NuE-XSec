@@ -57,6 +57,7 @@ def load_mode(mode):
 # Part 1: old axis-crossing comparison
 # ============================================================
 
+
 def first_crossing(axis, values, critical):
     """
     Return the first axis value where dchi2 >= critical.
@@ -182,6 +183,7 @@ def compare_fixed_umu4(results, dm2_indices, umu4_indices):
 # Part 2: 2D excluded-area / overlap comparison
 # ============================================================
 
+
 def build_log_cell_weights():
     """
     Construct area weights in:
@@ -204,33 +206,17 @@ def build_log_cell_weights():
     umu_edges = np.empty(len(log_umu) + 1)
     ue_edges = np.empty(len(log_ue) + 1)
 
-    umu_edges[1:-1] = (
-        0.5 * (log_umu[:-1] + log_umu[1:])
-    )
+    umu_edges[1:-1] = 0.5 * (log_umu[:-1] + log_umu[1:])
 
-    ue_edges[1:-1] = (
-        0.5 * (log_ue[:-1] + log_ue[1:])
-    )
+    ue_edges[1:-1] = 0.5 * (log_ue[:-1] + log_ue[1:])
 
-    umu_edges[0] = (
-        log_umu[0]
-        - 0.5 * (log_umu[1] - log_umu[0])
-    )
+    umu_edges[0] = log_umu[0] - 0.5 * (log_umu[1] - log_umu[0])
 
-    umu_edges[-1] = (
-        log_umu[-1]
-        + 0.5 * (log_umu[-1] - log_umu[-2])
-    )
+    umu_edges[-1] = log_umu[-1] + 0.5 * (log_umu[-1] - log_umu[-2])
 
-    ue_edges[0] = (
-        log_ue[0]
-        - 0.5 * (log_ue[1] - log_ue[0])
-    )
+    ue_edges[0] = log_ue[0] - 0.5 * (log_ue[1] - log_ue[0])
 
-    ue_edges[-1] = (
-        log_ue[-1]
-        + 0.5 * (log_ue[-1] - log_ue[-2])
-    )
+    ue_edges[-1] = log_ue[-1] + 0.5 * (log_ue[-1] - log_ue[-2])
 
     dlog_umu = np.diff(umu_edges)
     dlog_ue = np.diff(ue_edges)
@@ -247,9 +233,7 @@ def compare_excluded_regions(results):
     dm2_values = ratio["dm2"]
 
     if not np.allclose(dm2_values, direct["dm2"]):
-        raise RuntimeError(
-            "Ratio and direct configurations use different dm2 grids."
-        )
+        raise RuntimeError("Ratio and direct configurations use different dm2 grids.")
 
     rows = []
 
@@ -257,9 +241,7 @@ def compare_excluded_regions(results):
     print(
         "============================================================================"
     )
-    print(
-        "95% FC expected exclusion comparison in log10(Umu4)-log10(Ue4) area"
-    )
+    print("95% FC expected exclusion comparison in log10(Umu4)-log10(Ue4) area")
     print(
         "============================================================================"
     )
@@ -283,13 +265,9 @@ def compare_excluded_regions(results):
 
         finite = np.isfinite(dr) & np.isfinite(dd)
 
-        ratio_excl = (
-            dr >= ratio["critical95"]
-        ) & finite
+        ratio_excl = (dr >= ratio["critical95"]) & finite
 
-        direct_excl = (
-            dd >= direct["critical95"]
-        ) & finite
+        direct_excl = (dd >= direct["critical95"]) & finite
 
         overlap = ratio_excl & direct_excl
         ratio_only = ratio_excl & (~direct_excl)
@@ -311,30 +289,15 @@ def compare_excluded_regions(results):
             f_direct_only = np.nan
 
         else:
-            f_ratio = (
-                np.sum(valid_weights * ratio_excl)
-                / total_area
-            )
+            f_ratio = np.sum(valid_weights * ratio_excl) / total_area
 
-            f_direct = (
-                np.sum(valid_weights * direct_excl)
-                / total_area
-            )
+            f_direct = np.sum(valid_weights * direct_excl) / total_area
 
-            f_overlap = (
-                np.sum(valid_weights * overlap)
-                / total_area
-            )
+            f_overlap = np.sum(valid_weights * overlap) / total_area
 
-            f_ratio_only = (
-                np.sum(valid_weights * ratio_only)
-                / total_area
-            )
+            f_ratio_only = np.sum(valid_weights * ratio_only) / total_area
 
-            f_direct_only = (
-                np.sum(valid_weights * direct_only)
-                / total_area
-            )
+            f_direct_only = np.sum(valid_weights * direct_only) / total_area
 
         rows.append(
             [
@@ -365,6 +328,7 @@ def compare_excluded_regions(results):
 # Part 3: global summary
 # ============================================================
 
+
 def summarize_sensitive_region(rows):
     f_ratio = rows[:, 1]
     f_direct = rows[:, 2]
@@ -375,20 +339,14 @@ def summarize_sensitive_region(rows):
     sensitive = (
         np.isfinite(f_ratio)
         & np.isfinite(f_direct)
-        & (
-            (f_ratio > 0.0)
-            | (f_direct > 0.0)
-        )
+        & ((f_ratio > 0.0) | (f_direct > 0.0))
     )
 
     if not np.any(sensitive):
         print("\nNo dm2 slices have 95% expected exclusion.")
         return
 
-    diff = (
-        f_ratio[sensitive]
-        - f_direct[sensitive]
-    )
+    diff = f_ratio[sensitive] - f_direct[sensitive]
 
     print("\n")
     print("============================================")
@@ -400,32 +358,16 @@ def summarize_sensitive_region(rows):
         np.sum(sensitive),
     )
 
-    print(
-        "\nMean excluded area:"
-    )
+    print("\nMean excluded area:")
+
+    print("  ratio  = {:.2f}%".format(100.0 * np.mean(f_ratio[sensitive])))
+
+    print("  direct = {:.2f}%".format(100.0 * np.mean(f_direct[sensitive])))
+
+    print("\nMean overlap area = {:.2f}%".format(100.0 * np.mean(overlap[sensitive])))
 
     print(
-        "  ratio  = {:.2f}%".format(
-            100.0 * np.mean(f_ratio[sensitive])
-        )
-    )
-
-    print(
-        "  direct = {:.2f}%".format(
-            100.0 * np.mean(f_direct[sensitive])
-        )
-    )
-
-    print(
-        "\nMean overlap area = {:.2f}%".format(
-            100.0 * np.mean(overlap[sensitive])
-        )
-    )
-
-    print(
-        "Mean ratio-only area = {:.2f}%".format(
-            100.0 * np.mean(ratio_only[sensitive])
-        )
+        "Mean ratio-only area = {:.2f}%".format(100.0 * np.mean(ratio_only[sensitive]))
     )
 
     print(
@@ -436,16 +378,12 @@ def summarize_sensitive_region(rows):
 
     print(
         "\nMean ratio - direct excluded area = "
-        "{:+.2f} percentage points".format(
-            100.0 * np.mean(diff)
-        )
+        "{:+.2f} percentage points".format(100.0 * np.mean(diff))
     )
 
     print(
         "Maximum |ratio - direct| = "
-        "{:.2f} percentage points".format(
-            100.0 * np.max(np.abs(diff))
-        )
+        "{:.2f} percentage points".format(100.0 * np.max(np.abs(diff)))
     )
 
 

@@ -3,6 +3,7 @@ import time
 import logging, sys
 import argparse
 import math
+
 try:
     import psutil
 except ImportError:
@@ -13,14 +14,15 @@ from array import array
 import numpy as np
 from scipy import optimize
 
-ccnueroot = os.environ.get('CCNUEROOT')
+ccnueroot = os.environ.get("CCNUEROOT")
 
 import ROOT
 import ctypes
 import PlotUtils
-#insert path for modules of this package.
+
+# insert path for modules of this package.
 from tools.PlotLibrary import HistHolder
-from config.SystematicsConfig import CONSOLIDATED_ERROR_GROUPS 
+from config.SystematicsConfig import CONSOLIDATED_ERROR_GROUPS
 
 from tools.StitchedHistogram import *
 from tools.Helper import *
@@ -28,12 +30,12 @@ from tools.Helper import *
 logging.basicConfig(stream=sys.stderr, level=logging.INFO)
 
 MNVPLOTTER = PlotUtils.MnvPlotter()
-MNVPLOTTER.error_summary_group_map.clear();
-for k,v in CONSOLIDATED_ERROR_GROUPS.items():
+MNVPLOTTER.error_summary_group_map.clear()
+for k, v in CONSOLIDATED_ERROR_GROUPS.items():
     vec = ROOT.vector("std::string")()
-    for vs in v :
+    for vs in v:
         vec.push_back(vs)
-    MNVPLOTTER.error_summary_group_map[k]= vec
+    MNVPLOTTER.error_summary_group_map[k] = vec
 
 # Get This from Rob. Thanks Rob.
 # This helps python and ROOT not fight over deleting something, by stopping ROOT from trying to own the histogram. Thanks, Phil!
@@ -41,8 +43,17 @@ for k,v in CONSOLIDATED_ERROR_GROUPS.items():
 ROOT.TH1.AddDirectory(False)
 ROOT.SetMemoryPolicy(ROOT.kMemoryStrict)
 
-class Fitter():
-    def __init__(self,histogram,invCov=None,remakeCov=False,useNewUniverses=False,exclude="",lam=1):
+
+class Fitter:
+    def __init__(
+        self,
+        histogram,
+        invCov=None,
+        remakeCov=False,
+        useNewUniverses=False,
+        exclude="",
+        lam=1,
+    ):
         self.hist = histogram
         self.remakeCov = remakeCov
         self.useNewUniverses = useNewUniverses
@@ -52,19 +63,46 @@ class Fitter():
         self.lam = lam
 
     def DoFit(self):
-        x0 = [0.0,0.0,0.0,0.0]
-        bounds = np.array([[0.0,1.0],[0.0,0.15],[0.0,0.41],[0,0.66]], dtype = float)
-        cons = optimize.LinearConstraint([[0,1,1,1]],-np.inf,1)
+        x0 = [0.0, 0.0, 0.0, 0.0]
+        bounds = np.array(
+            [[0.0, 1.0], [0.0, 0.15], [0.0, 0.41], [0, 0.66]], dtype=float
+        )
+        cons = optimize.LinearConstraint([[0, 1, 1, 1]], -np.inf, 1)
 
-        null = optimize.minimize(fun=self.CalChi2,x0=x0,tol=self.tol,options={"maxiter":20},method="SLSQP",bounds=bounds,constraints=cons)
+        null = optimize.minimize(
+            fun=self.CalChi2,
+            x0=x0,
+            tol=self.tol,
+            options={"maxiter": 20},
+            method="SLSQP",
+            bounds=bounds,
+            constraints=cons,
+        )
         null_chi2 = float(null.fun)
         print("fit near null: {}".format(null.fun))
 
-        res = optimize.differential_evolution(func=self.CalChi2,tol=self.tol,bounds=bounds,polish=False,x0=x0,maxiter=50,disp=True,constraints=cons)
+        res = optimize.differential_evolution(
+            func=self.CalChi2,
+            tol=self.tol,
+            bounds=bounds,
+            polish=False,
+            x0=x0,
+            maxiter=50,
+            disp=True,
+            constraints=cons,
+        )
         new_x0 = res.x
         print("best fit: {}".format(res.fun))
 
-        res = optimize.minimize(fun=self.CalChi2,x0=new_x0,tol=self.tol,options={"maxiter":20},method="SLSQP",bounds=bounds,constraints=cons)
+        res = optimize.minimize(
+            fun=self.CalChi2,
+            x0=new_x0,
+            tol=self.tol,
+            options={"maxiter": 20},
+            method="SLSQP",
+            bounds=bounds,
+            constraints=cons,
+        )
         chi2 = float(res.fun)
         print("polish fit: {}".format(res.fun))
 
@@ -72,14 +110,17 @@ class Fitter():
             chi2 = null_chi2
             res = null
 
-        return(chi2,{"m":res.x[0]*100,"ue4":res.x[1],"umu4":res.x[2],"utau4":res.x[3]})
+        return (
+            chi2,
+            {"m": res.x[0] * 100, "ue4": res.x[1], "umu4": res.x[2], "utau4": res.x[3]},
+        )
 
-    def CalChi2(self,x):
-        ms = x[0]*100
+    def CalChi2(self, x):
+        ms = x[0] * 100
         U_e4 = x[1]
         U_mu4 = x[2]
         U_tau4 = x[3]
-        OscillateHistogram(self.hist,ms,U_e4,U_mu4,U_tau4,False,False)
+        OscillateHistogram(self.hist, ms, U_e4, U_mu4, U_tau4, False, False)
 
         # Do we want to recalculate the same invCovariance matrix for each hypothesis?
         if self.remakeCov:
@@ -87,11 +128,22 @@ class Fitter():
         else:
             self.invCov = self.hist.GetInverseCovarianceMatrix(sansFlux=True)
 
-        chi2,penalty = Chi2DataMC(self.hist,invCov=self.invCov,marginalize=True,useOsc=True,remakeCov=self.remakeCov,useNewUniverses=self.useNewUniverses,exclude=self.exclude,lam=self.lam)
-        return(chi2)
+        chi2, penalty = Chi2DataMC(
+            self.hist,
+            invCov=self.invCov,
+            marginalize=True,
+            useOsc=True,
+            remakeCov=self.remakeCov,
+            useNewUniverses=self.useNewUniverses,
+            exclude=self.exclude,
+            lam=self.lam,
+        )
+        return chi2
 
 
-def FluxSolution(histogram,invCov=None,useOsc=False,usePseudo=False,exclude="ratio",lam=1):
+def FluxSolution(
+    histogram, invCov=None, useOsc=False, usePseudo=False, exclude="ratio", lam=1
+):
     if usePseudo:
         dataHist = histogram.GetPseudoHistogram()
     else:
@@ -111,26 +163,27 @@ def FluxSolution(histogram,invCov=None,useOsc=False,usePseudo=False,exclude="rat
 
     A = histogram.GetAMatrix()
 
-    sliceInds = GetSliceIndices("HIST_CONFIG.json",exclude,histogram.keys)
+    sliceInds = GetSliceIndices("HIST_CONFIG.json", exclude, histogram.keys)
 
-    data = slicer(data,sliceInds)
-    mc   = slicer(mc,sliceInds)
-    A    = slicer(A,sliceInds,axis=1)
-    V    = slicer(invCov,sliceInds)
+    data = slicer(data, sliceInds)
+    mc = slicer(mc, sliceInds)
+    A = slicer(A, sliceInds, axis=1)
+    V = slicer(invCov, sliceInds)
 
     C = data - mc
     I = np.identity(len(universes))
 
     L = 2 * A @ V @ C
     Q = A @ V @ A.T + I * lam
-    solution = np.linalg.inv(Q) @ L/2
+    solution = np.linalg.inv(Q) @ L / 2
     penalty = lam * solution @ solution
-    return(solution,penalty)
+    return (solution, penalty)
 
-def ReweightCV(histogram,fluxSolution,cv=None,mc=None):
+
+def ReweightCV(histogram, fluxSolution, cv=None, mc=None):
     if cv is None:
         cv = np.array(histogram)[1:-1]
-    
+
     band = histogram.GetVertErrorBand("Flux")
     nhists = band.GetNHists()
     nhists = 100
@@ -144,15 +197,31 @@ def ReweightCV(histogram,fluxSolution,cv=None,mc=None):
     new_cv = mc + fluxSolution @ A
 
     weights = histogram.GetCVHistoWithStatError()
-    for j in range(1,weights.GetNbinsX()+1):
-        weight = weights.GetBinContent(j) / new_cv[j-1] if new_cv[j-1] != 0 else weights.GetBinContent(j)
-        weights.SetBinContent(j,weight)
-        weights.SetBinError(j,0)
+    for j in range(1, weights.GetNbinsX() + 1):
+        weight = (
+            weights.GetBinContent(j) / new_cv[j - 1]
+            if new_cv[j - 1] != 0
+            else weights.GetBinContent(j)
+        )
+        weights.SetBinContent(j, weight)
+        weights.SetBinError(j, 0)
 
-    histogram.DivideSingle(histogram,weights)
-    return(weights)
+    histogram.DivideSingle(histogram, weights)
+    return weights
 
-def MarginalizeFlux(histogram,invCov=None,fluxSolution=None,useOsc=False,usePseudo=False,setHists=False,remakeCov=False,useNewUniverses=False,exclude=None,lam=1):
+
+def MarginalizeFlux(
+    histogram,
+    invCov=None,
+    fluxSolution=None,
+    useOsc=False,
+    usePseudo=False,
+    setHists=False,
+    remakeCov=False,
+    useNewUniverses=False,
+    exclude=None,
+    lam=1,
+):
     if usePseudo:
         dataHist = histogram.GetPseudoHistogram()
     else:
@@ -174,7 +243,9 @@ def MarginalizeFlux(histogram,invCov=None,fluxSolution=None,useOsc=False,usePseu
         if "Flux" in mcHist.GetVertErrorBandNames():
             band = mcHist.GetVertErrorBand("Flux")
             nhists = band.GetNHists()
-            universes = np.array([np.array(band.GetHist(i))[1:-1] for i in range(nhists)])
+            universes = np.array(
+                [np.array(band.GetHist(i))[1:-1] for i in range(nhists)]
+            )
             cv_table = np.array([mc for i in range(len(universes))])
             A = universes - cv_table
         else:
@@ -182,12 +253,12 @@ def MarginalizeFlux(histogram,invCov=None,fluxSolution=None,useOsc=False,usePseu
     else:
         A = histogram.GetAMatrix()
 
-    sliceInds = GetSliceIndices("HIST_CONFIG.json",exclude,histogram.keys)
-    
-    data = slicer(data,sliceInds)
-    mc   = slicer(mc,sliceInds)
-    A    = slicer(A,sliceInds,axis=1)
-    V    = slicer(invCov,sliceInds)
+    sliceInds = GetSliceIndices("HIST_CONFIG.json", exclude, histogram.keys)
+
+    data = slicer(data, sliceInds)
+    mc = slicer(mc, sliceInds)
+    A = slicer(A, sliceInds, axis=1)
+    V = slicer(invCov, sliceInds)
 
     if fluxSolution is None:
         C = data - mc
@@ -195,7 +266,7 @@ def MarginalizeFlux(histogram,invCov=None,fluxSolution=None,useOsc=False,usePseu
 
         L = 2 * A @ V @ C
         Q = A @ V @ A.T + I * lam
-        solution = np.linalg.inv(Q) @ L/2
+        solution = np.linalg.inv(Q) @ L / 2
     else:
         solution = fluxSolution
 
@@ -205,47 +276,75 @@ def MarginalizeFlux(histogram,invCov=None,fluxSolution=None,useOsc=False,usePseu
     if remakeCov:
         ##### grab new invCovariance matrix to reflect reweighted MC values #####
         weights = mcHist.GetCVHistoWithStatError()
-        for i in range(1,weights.GetNbinsX()+1):
-            weight = weights.GetBinContent(i) / new_cv[i-1] if new_cv[i-1] != 0 else weights.GetBinContent(i)
-            weights.SetBinContent(i,weight)
-            weights.SetBinError(i,0)
+        for i in range(1, weights.GetNbinsX() + 1):
+            weight = (
+                weights.GetBinContent(i) / new_cv[i - 1]
+                if new_cv[i - 1] != 0
+                else weights.GetBinContent(i)
+            )
+            weights.SetBinContent(i, weight)
+            weights.SetBinError(i, 0)
 
-        #get the invCovariance matrix
+        # get the invCovariance matrix
         useOnlyShapeErrors = False
-        includeStatError   = True
-        errorAsFraction    = False
+        includeStatError = True
+        errorAsFraction = False
 
         dataHist.PopVertErrorBand("Flux")
         mcHist.PopVertErrorBand("Flux")
-     
-        new_mc = mcHist.Clone()
-        new_mc.DivideSingle(new_mc,weights)
-        dataHist.Add(new_mc,-1)
 
-        new_invCov = TMatrix_to_Numpy(dataHist.GetTotalErrorMatrix(includeStatError,errorAsFraction,useOnlyShapeErrors))[1:-1,1:-1]
-        new_invCov = new_invCov - TMatrix_to_Numpy(dataHist.GetSysErrorMatrix("Flux"))[1:-1,1:-1]
+        new_mc = mcHist.Clone()
+        new_mc.DivideSingle(new_mc, weights)
+        dataHist.Add(new_mc, -1)
+
+        new_invCov = TMatrix_to_Numpy(
+            dataHist.GetTotalErrorMatrix(
+                includeStatError, errorAsFraction, useOnlyShapeErrors
+            )
+        )[1:-1, 1:-1]
+        new_invCov = (
+            new_invCov
+            - TMatrix_to_Numpy(dataHist.GetSysErrorMatrix("Flux"))[1:-1, 1:-1]
+        )
         new_invCov = np.linalg.inv(new_invCov)
     else:
         new_invCov = invCov
 
     if setHists:
         weights = mcHist.GetCVHistoWithStatError()
-        for i in range(1,weights.GetNbinsX()+1):
-            weight = weights.GetBinContent(i) / new_cv[i-1] if new_cv[i-1] != 0 else weights.GetBinContent(i)
-            weights.SetBinContent(i,weight)
-            weights.SetBinError(i,0)
+        for i in range(1, weights.GetNbinsX() + 1):
+            weight = (
+                weights.GetBinContent(i) / new_cv[i - 1]
+                if new_cv[i - 1] != 0
+                else weights.GetBinContent(i)
+            )
+            weights.SetBinContent(i, weight)
+            weights.SetBinError(i, 0)
 
         new_mc = mcHist.Clone()
-        new_mc.DivideSingle(new_mc,weights)
+        new_mc.DivideSingle(new_mc, weights)
 
         if useOsc:
             histogram.SetOscHistogram(new_mc)
         else:
             histogram.SetMCHistogram(new_mc)
 
-    return(new_cv,new_invCov,penalty)
+    return (new_cv, new_invCov, penalty)
 
-def Chi2DataMC(histogram,marginalize=False,fluxSolution=None,useOsc=False,usePseudo=False,invCov=None,setHists=False,remakeCov=False,useNewUniverses=False,exclude="",lam=1):
+
+def Chi2DataMC(
+    histogram,
+    marginalize=False,
+    fluxSolution=None,
+    useOsc=False,
+    usePseudo=False,
+    invCov=None,
+    setHists=False,
+    remakeCov=False,
+    useNewUniverses=False,
+    exclude="",
+    lam=1,
+):
     ##### Get histograms to calculate chi2 between #####
     if useOsc:
         mcHist = histogram.GetOscillatedHistogram()
@@ -257,53 +356,77 @@ def Chi2DataMC(histogram,marginalize=False,fluxSolution=None,useOsc=False,usePse
     else:
         dataHist = histogram.GetDataHistogram()
 
-    #We get the number of bins and make sure it's compatible with the NxN matrix given
+    # We get the number of bins and make sure it's compatible with the NxN matrix given
     if dataHist.GetNbinsX() != mcHist.GetNbinsX():
         logging.error("breaking error in Chi2DataMC")
-        logging.error("The number of bins from Data ({}) and MC ({}) histograms differ. Returning -1.".format(dataHist.GetNbinsX(),mcHist.GetNbinsX()))
-        return(-1)
+        logging.error(
+            "The number of bins from Data ({}) and MC ({}) histograms differ. Returning -1.".format(
+                dataHist.GetNbinsX(), mcHist.GetNbinsX()
+            )
+        )
+        return -1
 
-    mc = np.array(mcHist)[1:-1] # store MC bin contents excluding over/underflow bins
-    data = np.array(dataHist)[1:-1] # store data bin contents excluding over/underflow bins 
-    
+    mc = np.array(mcHist)[1:-1]  # store MC bin contents excluding over/underflow bins
+    data = np.array(dataHist)[
+        1:-1
+    ]  # store data bin contents excluding over/underflow bins
+
     # Do we want to marginalize over the flux systematic before calculating chi2
     if marginalize:
-        mc,invCov,penalty = MarginalizeFlux(histogram,usePseudo=usePseudo,fluxSolution=fluxSolution,invCov=invCov,useOsc=useOsc,setHists=setHists,remakeCov=remakeCov,exclude=exclude,lam=lam)
+        mc, invCov, penalty = MarginalizeFlux(
+            histogram,
+            usePseudo=usePseudo,
+            fluxSolution=fluxSolution,
+            invCov=invCov,
+            useOsc=useOsc,
+            setHists=setHists,
+            remakeCov=remakeCov,
+            exclude=exclude,
+            lam=lam,
+        )
     else:
         penalty = 0
 
     # ----- Get invCovariance matrix for chi2 calculation ----- #
     if invCov is None:
         useOnlyShapeErrors = False
-        includeStatError   = True
-        errorAsFraction    = False
+        includeStatError = True
+        errorAsFraction = False
 
         h_test = dataHist.Clone()
-        h_test.Add(mcHist,-1)
-        toInvCov = TMatrix_to_Numpy(h_test.GetTotalErrorMatrix(includeStatError,errorAsFraction,useOnlyShapeErrors))[1:-1,1:-1]
+        h_test.Add(mcHist, -1)
+        toInvCov = TMatrix_to_Numpy(
+            h_test.GetTotalErrorMatrix(
+                includeStatError, errorAsFraction, useOnlyShapeErrors
+            )
+        )[1:-1, 1:-1]
         invCov = np.linalg.inv(toInvCov)
 
     # ----- Calculate chi2 value ----= #
     diff = data - mc
-    chi2 = diff.T @ invCov @ diff + penalty # @ is numpy efficient matrix multiplication
+    chi2 = (
+        diff.T @ invCov @ diff + penalty
+    )  # @ is numpy efficient matrix multiplication
 
     if abs(chi2) > 1e30:
         logging.error("chi2 has invalid value: {}".format(chi2))
         print("chi2 has invalid value: {}".format(chi2))
-        return(-1)
+        return -1
 
-    return(chi2,penalty)
+    return (chi2, penalty)
+
 
 def InvertID(hist):
-    for i in range(hist.GetNbinsX()+1):
+    for i in range(hist.GetNbinsX() + 1):
         if hist.GetBinContent(i) == 0:
-            hist.SetBinContent(i,1.0)
-            hist.SetBinError(i,0.0)
+            hist.SetBinContent(i, 1.0)
+            hist.SetBinError(i, 0.0)
         elif hist.GetBinContent(i) == 1:
-            hist.SetBinContent(i,0.0)
-            hist.SetBinError(i,0.0)
+            hist.SetBinContent(i, 0.0)
+            hist.SetBinError(i, 0.0)
 
-def OscillateSubHistogram(histogram,name,m,U_e4,U_mu4,U_tau4):
+
+def OscillateSubHistogram(histogram, name, m, U_e4, U_mu4, U_tau4):
     # elastic_id is 1 only for the nueel samples
     # ratio_id is 1 only for the ratio samples
     # if 0 is False, if 1 is True
@@ -323,51 +446,51 @@ def OscillateSubHistogram(histogram,name,m,U_e4,U_mu4,U_tau4):
     numunue_weights = hist.GetCVHistoWithStatError().Clone()
     numunutau_weights = hist.GetCVHistoWithStatError().Clone()
 
-    for i in range(0,hist.GetNbinsX() + 1):
-        nue_sin = sin_average(i,m,hist_nueTemp,False)
-        numu_sin = sin_average(i,m,hist_numuTemp,False)
-        swap_sin = sin_average(i,m,hist_swapTemp,False)
+    for i in range(0, hist.GetNbinsX() + 1):
+        nue_sin = sin_average(i, m, hist_nueTemp, False)
+        numu_sin = sin_average(i, m, hist_numuTemp, False)
+        swap_sin = sin_average(i, m, hist_swapTemp, False)
 
-        P_ee = float(1 - 4*U_e4*(1-U_e4)*nue_sin)
-        
-        if ('elastic' in name):
+        P_ee = float(1 - 4 * U_e4 * (1 - U_e4) * nue_sin)
+
+        if "elastic" in name:
             scale = 1
-            P_mue = float(4*(U_e4)*(U_mu4)*swap_sin) * scale
+            P_mue = float(4 * (U_e4) * (U_mu4) * swap_sin) * scale
         else:
-            P_mue = float(4*(U_e4)*(U_mu4)*swap_sin)
+            P_mue = float(4 * (U_e4) * (U_mu4) * swap_sin)
 
-        P_mumu = float(1 - 4*U_mu4*(1-U_mu4)*numu_sin)
+        P_mumu = float(1 - 4 * U_mu4 * (1 - U_mu4) * numu_sin)
 
-        P_mutau = float(4*U_tau4*U_mu4*numu_sin)
+        P_mutau = float(4 * U_tau4 * U_mu4 * numu_sin)
 
-        P_etau = float(4*U_e4*U_tau4*nue_sin)
+        P_etau = float(4 * U_e4 * U_tau4 * nue_sin)
 
-        nue_weights.SetBinContent(i,P_ee)
-        numu_weights.SetBinContent(i,P_mumu)
-        nuenutau_weights.SetBinContent(i,P_etau)
-        numunue_weights.SetBinContent(i,P_mue)
-        numunutau_weights.SetBinContent(i,P_mutau)
+        nue_weights.SetBinContent(i, P_ee)
+        numu_weights.SetBinContent(i, P_mumu)
+        nuenutau_weights.SetBinContent(i, P_etau)
+        numunue_weights.SetBinContent(i, P_mue)
+        numunutau_weights.SetBinContent(i, P_mutau)
 
-        nue_weights.SetBinError(i,0)
-        numu_weights.SetBinError(i,0)
-        nuenutau_weights.SetBinError(i,0)
-        numunue_weights.SetBinError(i,0)
-        numunutau_weights.SetBinError(i,0)
+        nue_weights.SetBinError(i, 0)
+        numu_weights.SetBinError(i, 0)
+        nuenutau_weights.SetBinError(i, 0)
+        numunue_weights.SetBinError(i, 0)
+        numunutau_weights.SetBinError(i, 0)
 
     numu = hist_numu_energy.Clone()
-    numu.MultiplySingle(numu,numu_weights)
+    numu.MultiplySingle(numu, numu_weights)
 
     nue = hist_nue_energy.Clone()
-    nue.MultiplySingle(nue,nue_weights)
+    nue.MultiplySingle(nue, nue_weights)
 
     numunue = hist_swap_energy.Clone()
-    numunue.MultiplySingle(numunue,numunue_weights)
+    numunue.MultiplySingle(numunue, numunue_weights)
 
     numunutau = hist_numu_energy.Clone()
-    numunutau.MultiplySingle(numunutau,numunutau_weights)
+    numunutau.MultiplySingle(numunutau, numunutau_weights)
 
-    nuenutau  = hist_nue_energy.Clone()
-    nuenutau.MultiplySingle(nuenutau,nuenutau_weights)
+    nuenutau = hist_nue_energy.Clone()
+    nuenutau.MultiplySingle(nuenutau, nuenutau_weights)
     nutau = numunutau.Clone()
     nutau.Add(nuenutau)
 
@@ -402,7 +525,7 @@ def OscillateSubHistogram(histogram,name,m,U_e4,U_mu4,U_tau4):
     nutau.SetTitle("#nu_{#mu}#rightarrow #nu_{#tau}")
     histogram.data_hists[name].SetTitle("Oscillated {}".format(name))
 
-    if 'elastic' in name:
+    if "elastic" in name:
         oscHists.append(nue)
         oscHists.append(numunue)
         oscHists.append(numu)
@@ -411,17 +534,17 @@ def OscillateSubHistogram(histogram,name,m,U_e4,U_mu4,U_tau4):
         total.Add(numunue)
         total.Add(nutau)
         total.Add(nue)
-    elif 'imd' in name or 'numu' in name:
+    elif "imd" in name or "numu" in name:
         oscHists.append(numu)
         total.Add(numu)
-    elif 'ratio' in name:
+    elif "ratio" in name:
         oscHists.append(nue)
         oscHists.append(numunue)
         oscHists.append(numu)
         total.Add(nue)
         total.Add(numunue)
         total.Add(numu)
-    elif 'nue' in name:
+    elif "nue" in name:
         oscHists.append(nue)
         oscHists.append(numunue)
         total.Add(nue)
@@ -429,9 +552,12 @@ def OscillateSubHistogram(histogram,name,m,U_e4,U_mu4,U_tau4):
     else:
         print("No histogram added for {}".format(name))
 
-    return(oscHists,total)
+    return (oscHists, total)
 
-def OscillateHistogram(histogram, m, U_e4, U_mu4, U_tau4,fitPseudodata=False,fitFluxUniverses=False):
+
+def OscillateHistogram(
+    histogram, m, U_e4, U_mu4, U_tau4, fitPseudodata=False, fitFluxUniverses=False
+):
     # elastic_id is 1 only for the nueel samples
     # ratio_id is 1 only for the ratio samples
     # if 0 is False, if 1 is True
@@ -460,60 +586,60 @@ def OscillateHistogram(histogram, m, U_e4, U_mu4, U_tau4,fitPseudodata=False,fit
     numunue_weights = hist.GetCVHistoWithStatError().Clone()
     numunutau_weights = hist.GetCVHistoWithStatError().Clone()
 
-    for i in range(0,hist.GetNbinsX() + 1):
-        nue_sin = sin_average(i,m,hist_nueTemp)
-        numu_sin = sin_average(i,m,hist_numuTemp)
-        swap_sin = sin_average(i,m,hist_swapTemp)
+    for i in range(0, hist.GetNbinsX() + 1):
+        nue_sin = sin_average(i, m, hist_nueTemp)
+        numu_sin = sin_average(i, m, hist_numuTemp)
+        swap_sin = sin_average(i, m, hist_swapTemp)
 
-        P_ee = float(1 - 4*U_e4*(1-U_e4)*nue_sin)
+        P_ee = float(1 - 4 * U_e4 * (1 - U_e4) * nue_sin)
 
-        P_mue = float(4*(U_e4)*(U_mu4)*swap_sin)
+        P_mue = float(4 * (U_e4) * (U_mu4) * swap_sin)
 
-        P_mumu = float(1 - 4*U_mu4*(1-U_mu4)*numu_sin)
+        P_mumu = float(1 - 4 * U_mu4 * (1 - U_mu4) * numu_sin)
 
-        P_mutau = float(4*U_tau4*U_mu4*numu_sin)
+        P_mutau = float(4 * U_tau4 * U_mu4 * numu_sin)
 
-        P_etau = float(4*U_e4*U_tau4*nue_sin)
+        P_etau = float(4 * U_e4 * U_tau4 * nue_sin)
 
-        nue_weights.SetBinContent(i,P_ee)
-        numu_weights.SetBinContent(i,P_mumu)
-        nuenutau_weights.SetBinContent(i,P_etau)
-        numunue_weights.SetBinContent(i,P_mue)
-        numunutau_weights.SetBinContent(i,P_mutau)
+        nue_weights.SetBinContent(i, P_ee)
+        numu_weights.SetBinContent(i, P_mumu)
+        nuenutau_weights.SetBinContent(i, P_etau)
+        numunue_weights.SetBinContent(i, P_mue)
+        numunutau_weights.SetBinContent(i, P_mutau)
 
-        nue_weights.SetBinError(i,0)
-        numu_weights.SetBinError(i,0)
-        nuenutau_weights.SetBinError(i,0)
-        numunue_weights.SetBinError(i,0)
-        numunutau_weights.SetBinError(i,0)
-        hist_ratio_id.SetBinError(i,0)
-        hist_nutau_id.SetBinError(i,0)
+        nue_weights.SetBinError(i, 0)
+        numu_weights.SetBinError(i, 0)
+        nuenutau_weights.SetBinError(i, 0)
+        numunue_weights.SetBinError(i, 0)
+        numunutau_weights.SetBinError(i, 0)
+        hist_ratio_id.SetBinError(i, 0)
+        hist_nutau_id.SetBinError(i, 0)
 
     numu = hist_numu_energy.Clone()
-    numu.MultiplySingle(numu,numu_weights)
+    numu.MultiplySingle(numu, numu_weights)
 
     nue = hist_nue_energy.Clone()
-    nue.MultiplySingle(nue,nue_weights)
+    nue.MultiplySingle(nue, nue_weights)
 
     numunue = hist_swap_energy.Clone()
-    numunue.MultiplySingle(numunue,numunue_weights)
+    numunue.MultiplySingle(numunue, numunue_weights)
     nue.Add(numunue)
 
     numunutau = hist_numu_energy.Clone()
-    numunutau.MultiplySingle(numunutau,numunutau_weights)
+    numunutau.MultiplySingle(numunutau, numunutau_weights)
 
-    nuenutau  = hist_nue_energy.Clone()
-    nuenutau.MultiplySingle(nuenutau,nuenutau_weights)
+    nuenutau = hist_nue_energy.Clone()
+    nuenutau.MultiplySingle(nuenutau, nuenutau_weights)
     nutau = numunutau.Clone()
     nutau.Add(nuenutau)
-    nutau.MultiplySingle(nutau,hist_nutau_id)
+    nutau.MultiplySingle(nutau, hist_nutau_id)
 
     ratio = numu.Clone()
-    ratio.Divide(ratio,nue)
-    ratio.MultiplySingle(ratio,hist_ratio_id)
+    ratio.Divide(ratio, nue)
+    ratio.MultiplySingle(ratio, hist_ratio_id)
 
-    nue.MultiplySingle(nue,hist_inv_ratio_id)
-    numu.MultiplySingle(numu,hist_inv_ratio_id)
+    nue.MultiplySingle(nue, hist_inv_ratio_id)
+    numu.MultiplySingle(numu, hist_inv_ratio_id)
 
     osc = numu.Clone()
     osc.Add(nue)
@@ -523,28 +649,29 @@ def OscillateHistogram(histogram, m, U_e4, U_mu4, U_tau4,fitPseudodata=False,fit
 
     histogram.SetOscHistogram(osc)
 
-def sin_average(q=0,dm2=0,template=None,yaxis=True):
+
+def sin_average(q=0, dm2=0, template=None, yaxis=True):
     avgsin = 0
     total_N = 0
 
     if yaxis:
-        length = template.GetNbinsY()+1
+        length = template.GetNbinsY() + 1
         axis = template.GetYaxis()
     else:
-        length = template.GetNbinsX()+1
+        length = template.GetNbinsX() + 1
         axis = template.GetXaxis()
 
     for b in range(length):
         lowEdge = axis.GetBinLowEdge(b)
         upEdge = axis.GetBinUpEdge(b)
-        bin_width = upEdge-lowEdge
-        bin_center = (upEdge+lowEdge)/2
-        N_bin = template.GetBinContent(q,b)
-        total_N+=N_bin
+        bin_width = upEdge - lowEdge
+        bin_center = (upEdge + lowEdge) / 2
+        N_bin = template.GetBinContent(q, b)
+        total_N += N_bin
         if N_bin == 0:
             continue
-        nue_sin = np.sin(1.27*dm2*bin_center)**2
+        nue_sin = np.sin(1.27 * dm2 * bin_center) ** 2
         avgsin += nue_sin * N_bin
     if total_N != 0:
         avgsin = avgsin / total_N
-    return(avgsin)
+    return avgsin

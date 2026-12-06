@@ -12,11 +12,23 @@ ROOT.gROOT.SetBatch(True)
 ROOT.TH1.AddDirectory(False)
 ROOT.gStyle.SetOptStat(0)
 
-LABELS = ["v4.3.0: FSI off", "Old v4.3.1: all-process FSI",
-          "Updated v4.3.1: QE-only FSI"]
+LABELS = [
+    "v4.3.0: FSI off",
+    "Old v4.3.1: all-process FSI",
+    "Updated v4.3.1: QE-only FSI",
+]
 COLORS = [ROOT.kBlack, ROOT.kRed + 1, ROOT.kBlue + 1]
-BASES = ["EN4", "Eel", "Eavail", "E_avail",
-         "Lepton_Pt", "Lepton_Ppar", "Lep_Angle", "Q3"]
+BASES = [
+    "EN4",
+    "Eel",
+    "Eavail",
+    "E_avail",
+    "Lepton_Pt",
+    "Lepton_Ppar",
+    "Lep_Angle",
+    "Q3",
+]
+
 
 def arguments():
     p = argparse.ArgumentParser(description=__doc__)
@@ -24,22 +36,40 @@ def arguments():
     p.add_argument("--fhc-dir", default="/exp/minerva/data/users/qvuong/nu_mu")
     p.add_argument("--rhc-dir", default="/exp/minerva/data/users/qvuong/antinu_mu")
     for beam in ["fhc", "rhc"]:
-        p.add_argument("--" + beam + "-files", nargs=3,
-                       metavar=("V430", "OLD_V431", "QEONLY_V431"))
-        p.add_argument("--" + beam + "-pots", nargs=3, type=float,
-                       help="Override MC POT, in the same order as files.")
-    p.add_argument("--same-pot", action="store_true",
-                   help="Explicitly assert identical exposure; do not read POT.")
-    p.add_argument("--hist", nargs="+",
-                   help="Exact ROOT histogram names; otherwise use common "
-                        "kinematic distributions and their category variants.")
-    p.add_argument("--list", action="store_true",
-                   help="List common 1D histogram names without plotting.")
+        p.add_argument(
+            "--" + beam + "-files", nargs=3, metavar=("V430", "OLD_V431", "QEONLY_V431")
+        )
+        p.add_argument(
+            "--" + beam + "-pots",
+            nargs=3,
+            type=float,
+            help="Override MC POT, in the same order as files.",
+        )
+    p.add_argument(
+        "--same-pot",
+        action="store_true",
+        help="Explicitly assert identical exposure; do not read POT.",
+    )
+    p.add_argument(
+        "--hist",
+        nargs="+",
+        help="Exact ROOT histogram names; otherwise use common "
+        "kinematic distributions and their category variants.",
+    )
+    p.add_argument(
+        "--list",
+        action="store_true",
+        help="List common 1D histogram names without plotting.",
+    )
     p.add_argument("--output", default="fsi_three_case_plots")
-    p.add_argument("--bin-width", action="store_true",
-                   help="Divide upper-panel contents by bin width.")
+    p.add_argument(
+        "--bin-width",
+        action="store_true",
+        help="Divide upper-panel contents by bin width.",
+    )
     p.add_argument("--ratio-range", nargs=2, type=float, default=[0.5, 1.7])
     return p.parse_args()
+
 
 def resolve_files(args, beam):
     explicit = getattr(args, beam.lower() + "_files")
@@ -55,17 +85,21 @@ def resolve_files(args, beam):
     paths = []
     for tag in tags:
         # Require merged files, rather than individual *_MAD_0.root jobs.
-        matches = sorted({
-            *directory.glob("kin_dist_mcme" + beam + "_" + tag + "_MAD.root"),
-            *directory.glob("kin_dist_mcme" + beam + "_p8_" + tag + "_MAD.root"),
-        })
+        matches = sorted(
+            {
+                *directory.glob("kin_dist_mcme" + beam + "_" + tag + "_MAD.root"),
+                *directory.glob("kin_dist_mcme" + beam + "_p8_" + tag + "_MAD.root"),
+            }
+        )
         if len(matches) != 1:
             raise RuntimeError(
                 f"{beam}: expected one merged file for {tag} in {directory}; "
                 f"found {len(matches)}: {[str(x) for x in matches]}. "
-                f"Use --{beam.lower()}-files to specify the three paths.")
+                f"Use --{beam.lower()}-files to specify the three paths."
+            )
         paths.append(str(matches[0]))
     return paths
+
 
 def open_file(path):
     f = ROOT.TFile.Open(path)
@@ -73,34 +107,45 @@ def open_file(path):
         raise RuntimeError("Cannot use missing, damaged, or recovered file: " + path)
     return f
 
+
 def names_1d(f):
     result = set()
     for key in f.GetListOfKeys():
         cls = ROOT.TClass.GetClass(key.GetClassName())
-        if cls and cls.InheritsFrom("TH1") and not cls.InheritsFrom("TH2") \
-                and not cls.InheritsFrom("TH3"):
+        if (
+            cls
+            and cls.InheritsFrom("TH1")
+            and not cls.InheritsFrom("TH2")
+            and not cls.InheritsFrom("TH3")
+        ):
             result.add(key.GetName())
     return result
+
 
 def read_pot(path):
     chain = ROOT.TChain("Meta")
     chain.Add(path)
     if chain.GetEntries() == 0:
-        raise RuntimeError(f"No Meta entries in {path}; supply explicit POT "
-                           "with --fhc-pots/--rhc-pots, or --same-pot "
-                           "after confirming identical input coverage.")
+        raise RuntimeError(
+            f"No Meta entries in {path}; supply explicit POT "
+            "with --fhc-pots/--rhc-pots, or --same-pot "
+            "after confirming identical input coverage."
+        )
     pot = float(ROOT.PlotUtils.POTCounter().getPOTfromTChain(chain))
     if not math.isfinite(pot) or pot <= 0:
         raise RuntimeError("Invalid POT in " + path)
     return pot
 
+
 def cv_hist(f, name, scale, index):
     obj = f.Get(name)
     if not obj or obj.GetDimension() != 1:
         raise RuntimeError("Missing/non-1D histogram: " + name)
-    h = (obj.GetCVHistoWithStatError() if
-         hasattr(obj, "GetCVHistoWithStatError") else obj).Clone(
-             f"comparison_{index}_{name}")
+    h = (
+        obj.GetCVHistoWithStatError()
+        if hasattr(obj, "GetCVHistoWithStatError")
+        else obj
+    ).Clone(f"comparison_{index}_{name}")
     h.SetDirectory(0)
     h.Scale(scale)
     for b in range(h.GetNbinsX() + 2):
@@ -108,9 +153,10 @@ def cv_hist(f, name, scale, index):
             raise RuntimeError(f"Nonfinite content: {name}, bin {b}")
     return h
 
+
 def edges(h):
-    return [h.GetXaxis().GetBinLowEdge(i)
-            for i in range(1, h.GetNbinsX() + 2)]
+    return [h.GetXaxis().GetBinLowEdge(i) for i in range(1, h.GetNbinsX() + 2)]
+
 
 def draw(hists, name, beam, args, outdir):
     c = ROOT.TCanvas("comparison", "", 1000, 850)
@@ -137,8 +183,10 @@ def draw(hists, name, beam, args, outdir):
         h.GetXaxis().SetLabelSize(0)
         h.GetXaxis().SetTitleSize(0)
         h.GetYaxis().SetTitle(
-            "Events / bin width (common POT)" if args.bin_width
-            else "Events (common POT)")
+            "Events / bin width (common POT)"
+            if args.bin_width
+            else "Events (common POT)"
+        )
         h.GetYaxis().SetTitleOffset(1.5)
         h.SetMaximum(maximum * 1.45 if maximum > 0 else 1)
         h.SetMinimum(min(0, minimum * 1.2))
@@ -176,8 +224,11 @@ def draw(hists, name, beam, args, outdir):
         for b in range(1, axis.GetNbinsX() + 1):
             denominator = hists[0].GetBinContent(b)
             if denominator != 0:
-                graph.SetPoint(graph.GetN(), axis.GetBinCenter(b),
-                               hists[i].GetBinContent(b) / denominator)
+                graph.SetPoint(
+                    graph.GetN(),
+                    axis.GetBinCenter(b),
+                    hists[i].GetBinContent(b) / denominator,
+                )
         graph.SetMarkerColor(COLORS[i])
         graph.SetLineColor(COLORS[i])
         graph.SetMarkerStyle(20 if i == 1 else 24)
@@ -190,6 +241,7 @@ def draw(hists, name, beam, args, outdir):
     for extension in ["png", "pdf"]:
         c.SaveAs(str(outdir / f"{beam}_{safe}.{extension}"))
     c.Close()
+
 
 def main():
     args = arguments()
@@ -210,8 +262,10 @@ def main():
                 print("\n".join(sorted(common)))
                 continue
             chosen = args.hist or sorted(
-                n for n in common
-                if any(n == base or n.startswith(base + "_") for base in BASES))
+                n
+                for n in common
+                if any(n == base or n.startswith(base + "_") for base in BASES)
+            )
             if not chosen:
                 raise RuntimeError(f"{beam}: no matching histograms; use --list")
             for name in sorted(set.union(*inventories) - common):
@@ -225,19 +279,30 @@ def main():
             for label, path, pot in zip(LABELS, paths, pots):
                 print(f"{beam}: {label}\n  {path}\n  POT={pot:g}")
             for name in chosen:
-                hs = [cv_hist(f, name, pots[0] / pots[i], i)
-                      for i, f in enumerate(files)]
+                hs = [
+                    cv_hist(f, name, pots[0] / pots[i], i) for i, f in enumerate(files)
+                ]
                 reference = edges(hs[0])
                 for h in hs[1:]:
                     other = edges(h)
                     if len(reference) != len(other) or any(
-                            not math.isclose(a, b, rel_tol=1e-10, abs_tol=1e-12)
-                            for a, b in zip(reference, other)):
+                        not math.isclose(a, b, rel_tol=1e-10, abs_tol=1e-12)
+                        for a, b in zip(reference, other)
+                    ):
                         raise RuntimeError("Binning mismatch: " + name)
                 yields = [h.Integral(1, h.GetNbinsX()) for h in hs]
                 for i, value in enumerate(yields):
-                    rows.append([beam, name, LABELS[i], paths[i], pots[i],
-                                 value, value / yields[0] if yields[0] else ""])
+                    rows.append(
+                        [
+                            beam,
+                            name,
+                            LABELS[i],
+                            paths[i],
+                            pots[i],
+                            value,
+                            value / yields[0] if yields[0] else "",
+                        ]
+                    )
                 print(f"{beam} {name}: common-POT yields = {yields}")
                 if args.bin_width:
                     for h in hs:
@@ -249,9 +314,19 @@ def main():
     if rows:
         with (outdir / "yields.csv").open("w", newline="") as stream:
             writer = csv.writer(stream)
-            writer.writerow(["beam", "histogram", "case", "file", "input_POT",
-                             "yield_at_v430_POT", "yield_ratio_to_v430"])
+            writer.writerow(
+                [
+                    "beam",
+                    "histogram",
+                    "case",
+                    "file",
+                    "input_POT",
+                    "yield_at_v430_POT",
+                    "yield_ratio_to_v430",
+                ]
+            )
             writer.writerows(rows)
+
 
 if __name__ == "__main__":
     main()

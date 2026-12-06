@@ -73,42 +73,38 @@ PAIRS = [
 # HISTOGRAMS
 # ============================================================
 
-HISTS_1D = OrderedDict([
-    ("true_n_piplus", "True #pi^{+} multiplicity"),
-    ("true_n_piminus", "True #pi^{-} multiplicity"),
-    ("true_n_pi0", "True #pi^{0} multiplicity"),
-    ("true_n_pions", "Total true pion multiplicity"),
-    ("true_n_beamsign_pion", "Beam-sign charged pion multiplicity"),
+HISTS_1D = OrderedDict(
+    [
+        ("true_n_piplus", "True #pi^{+} multiplicity"),
+        ("true_n_piminus", "True #pi^{-} multiplicity"),
+        ("true_n_pi0", "True #pi^{0} multiplicity"),
+        ("true_n_pions", "Total true pion multiplicity"),
+        ("true_n_beamsign_pion", "Beam-sign charged pion multiplicity"),
+        ("Q2", "True Q^{2} (GeV^{2})"),
+        ("mc_w_raw", "Raw true W (GeV)"),
+        ("trueW", "True W (GeV)"),
+        ("trueWExp", "True W exp (GeV)"),
+        ("mc_intType", "GENIE interaction type"),
+        ("MENU1PI_eligible", "MENU1PI eligibility"),
+        ("JOINT_eligible", "JOINT eligibility"),
+        ("MENU1PI_cv_weight", "MENU1PI CV weight"),
+        ("JOINT_cv_weight", "JOINT CV weight"),
+        ("Flux", "True neutrino energy (GeV)"),
+        ("E_avail", "Reconstructed available energy (GeV)"),
+        ("EN4", "Reconstructed neutrino energy estimator (GeV)"),
+    ]
+)
 
-    ("Q2", "True Q^{2} (GeV^{2})"),
-
-    ("mc_w_raw", "Raw true W (GeV)"),
-    ("trueW", "True W (GeV)"),
-    ("trueWExp", "True W exp (GeV)"),
-
-    ("mc_intType", "GENIE interaction type"),
-
-    ("MENU1PI_eligible", "MENU1PI eligibility"),
-    ("JOINT_eligible", "JOINT eligibility"),
-
-    ("MENU1PI_cv_weight", "MENU1PI CV weight"),
-    ("JOINT_cv_weight", "JOINT CV weight"),
-
-    ("Flux", "True neutrino energy (GeV)"),
-    ("E_avail", "Reconstructed available energy (GeV)"),
-    ("EN4", "Reconstructed neutrino energy estimator (GeV)"),
-])
-
-HISTS_2D = OrderedDict([
-    ("trueEnu_trueQ2", "True E_{#nu} vs Q^{2}"),
-    ("trueW_trueQ2", "True W vs Q^{2}"),
-
-    ("MENU1PIWeight_trueQ2", "MENU1PI weight vs Q^{2}"),
-    ("JOINTWeight_trueQ2", "JOINT weight vs Q^{2}"),
-
-    ("MENU1PIWeight_trueEnu", "MENU1PI weight vs E_{#nu}"),
-    ("JOINTWeight_trueEnu", "JOINT weight vs E_{#nu}"),
-])
+HISTS_2D = OrderedDict(
+    [
+        ("trueEnu_trueQ2", "True E_{#nu} vs Q^{2}"),
+        ("trueW_trueQ2", "True W vs Q^{2}"),
+        ("MENU1PIWeight_trueQ2", "MENU1PI weight vs Q^{2}"),
+        ("JOINTWeight_trueQ2", "JOINT weight vs Q^{2}"),
+        ("MENU1PIWeight_trueEnu", "MENU1PI weight vs E_{#nu}"),
+        ("JOINTWeight_trueEnu", "JOINT weight vs E_{#nu}"),
+    ]
+)
 
 
 # ============================================================
@@ -130,6 +126,7 @@ TUNE_COLORS = dict(zip(TAGS, COLORS))
 # ============================================================
 # INPUT FILES
 # ============================================================
+
 
 def get_input_path(mode, tag):
 
@@ -175,6 +172,7 @@ def open_files(mode):
 # POT NORMALIZATION
 # ============================================================
 
+
 def get_pot(f):
 
     meta = f.Get("Meta")
@@ -192,10 +190,7 @@ def get_pot(f):
 
 def get_scale_factors(files, pot_scale):
 
-    pots = {
-        tag: get_pot(f)
-        for tag, f in files.items()
-    }
+    pots = {tag: get_pot(f) for tag, f in files.items()}
 
     factors = {tag: 1.0 for tag in files}
 
@@ -219,6 +214,7 @@ def get_scale_factors(files, pot_scale):
 # ============================================================
 # HISTOGRAM ACCESS
 # ============================================================
+
 
 def get_histogram(f, name, dimension=1, scale=1.0):
 
@@ -254,10 +250,7 @@ def compatible(h1, h2):
         return False
 
     for i in range(1, h1.GetNbinsX() + 2):
-        if abs(
-            h1.GetXaxis().GetBinLowEdge(i)
-            - h2.GetXaxis().GetBinLowEdge(i)
-        ) > 1e-6:
+        if abs(h1.GetXaxis().GetBinLowEdge(i) - h2.GetXaxis().GetBinLowEdge(i)) > 1e-6:
             return False
 
     if h1.InheritsFrom("TH2") or h2.InheritsFrom("TH2"):
@@ -269,10 +262,10 @@ def compatible(h1, h2):
             return False
 
         for i in range(1, h1.GetNbinsY() + 2):
-            if abs(
-                h1.GetYaxis().GetBinLowEdge(i)
-                - h2.GetYaxis().GetBinLowEdge(i)
-            ) > 1e-6:
+            if (
+                abs(h1.GetYaxis().GetBinLowEdge(i) - h2.GetYaxis().GetBinLowEdge(i))
+                > 1e-6
+            ):
                 return False
 
     return True
@@ -281,6 +274,7 @@ def compatible(h1, h2):
 # ============================================================
 # DRAW 1D OVERLAY + RATIO
 # ============================================================
+
 
 def draw_overlay(name, title, hists, reference_tag, output, shape=False):
 
@@ -371,12 +365,7 @@ def draw_overlay(name, title, hists, reference_tag, output, shape=False):
 
     if name in ("mc_w_raw", "trueW", "trueWExp"):
 
-        w_line = ROOT.TLine(
-            1.4,
-            0,
-            1.4,
-            reference.GetMaximum()
-        )
+        w_line = ROOT.TLine(1.4, 0, 1.4, reference.GetMaximum())
 
         w_line.SetLineStyle(3)
         w_line.SetLineWidth(2)
@@ -434,10 +423,12 @@ def draw_overlay(name, title, hists, reference_tag, output, shape=False):
 
             numerator = h.GetBinContent(i)
 
-            points.append((
-                h.GetBinCenter(i),
-                numerator / denominator,
-            ))
+            points.append(
+                (
+                    h.GetBinCenter(i),
+                    numerator / denominator,
+                )
+            )
 
         if not points:
             continue
@@ -462,6 +453,7 @@ def draw_overlay(name, title, hists, reference_tag, output, shape=False):
 # ============================================================
 # DRAW 2D HISTOGRAMS
 # ============================================================
+
 
 def draw_2d(hist, title, output, reference=None):
 
@@ -509,6 +501,7 @@ def draw_2d(hist, title, output, reference=None):
 # COMPARE ONE BEAM MODE
 # ============================================================
 
+
 def process_mode(mode, args):
 
     output = Path(args.output) / mode
@@ -534,37 +527,39 @@ def process_mode(mode, args):
 
             writer = csv.writer(fp)
 
-            writer.writerow([
-                "tag",
-                "POT_Used",
-                "scale_factor",
-            ])
+            writer.writerow(
+                [
+                    "tag",
+                    "POT_Used",
+                    "scale_factor",
+                ]
+            )
 
             for tag in files:
-                writer.writerow([
-                    tag,
-                    pots[tag],
-                    factors[tag],
-                ])
+                writer.writerow(
+                    [
+                        tag,
+                        pots[tag],
+                        factors[tag],
+                    ]
+                )
 
         # ----------------------------------------------------
         # Histogram inventory
         # ----------------------------------------------------
 
-        with open(
-            output / "histogram_inventory.csv",
-            "w",
-            newline=""
-        ) as fp:
+        with open(output / "histogram_inventory.csv", "w", newline="") as fp:
 
             writer = csv.writer(fp)
 
-            writer.writerow([
-                "tag",
-                "histogram",
-                "dimension",
-                "found",
-            ])
+            writer.writerow(
+                [
+                    "tag",
+                    "histogram",
+                    "dimension",
+                    "found",
+                ]
+            )
 
             for tag, f in files.items():
 
@@ -575,31 +570,31 @@ def process_mode(mode, args):
 
                     for name in histograms:
 
-                        writer.writerow([
-                            tag,
-                            name,
-                            dimension,
-                            bool(f.Get(name)),
-                        ])
+                        writer.writerow(
+                            [
+                                tag,
+                                name,
+                                dimension,
+                                bool(f.Get(name)),
+                            ]
+                        )
 
         # ----------------------------------------------------
         # 1D histograms
         # ----------------------------------------------------
 
-        with open(
-            output / "hist_yields.csv",
-            "w",
-            newline=""
-        ) as fp:
+        with open(output / "hist_yields.csv", "w", newline="") as fp:
 
             writer = csv.writer(fp)
 
-            writer.writerow([
-                "histogram",
-                "tag",
-                "visible_yield",
-                "yield_including_flow",
-            ])
+            writer.writerow(
+                [
+                    "histogram",
+                    "tag",
+                    "visible_yield",
+                    "yield_including_flow",
+                ]
+            )
 
             for name, title in HISTS_1D.items():
 
@@ -623,12 +618,14 @@ def process_mode(mode, args):
 
                 for tag, h in hists.items():
 
-                    writer.writerow([
-                        name,
-                        tag,
-                        h.Integral(),
-                        h.Integral(0, h.GetNbinsX() + 1),
-                    ])
+                    writer.writerow(
+                        [
+                            name,
+                            tag,
+                            h.Integral(),
+                            h.Integral(0, h.GetNbinsX() + 1),
+                        ]
+                    )
 
                 # All six tune comparisons
                 draw_overlay(
@@ -648,20 +645,19 @@ def process_mode(mode, args):
                         if first not in hists or second not in hists:
                             continue
 
-                        pair_hists = OrderedDict([
-                            (first, hists[first]),
-                            (second, hists[second]),
-                        ])
+                        pair_hists = OrderedDict(
+                            [
+                                (first, hists[first]),
+                                (second, hists[second]),
+                            ]
+                        )
 
                         draw_overlay(
                             name,
                             title,
                             pair_hists,
                             first,
-                            output
-                            / "pairs"
-                            / f"{second}_over_{first}"
-                            / f"{name}.png",
+                            output / "pairs" / f"{second}_over_{first}" / f"{name}.png",
                             shape=args.shape,
                         )
 
@@ -736,6 +732,7 @@ def process_mode(mode, args):
 # MAIN
 # ============================================================
 
+
 def main():
 
     parser = argparse.ArgumentParser()
@@ -774,11 +771,7 @@ def main():
 
     args = parser.parse_args()
 
-    modes = (
-        ["FHC", "RHC"]
-        if args.mode == "all"
-        else [args.mode]
-    )
+    modes = ["FHC", "RHC"] if args.mode == "all" else [args.mode]
 
     for mode in modes:
         process_mode(mode, args)

@@ -1,57 +1,54 @@
-
 """
-  SystematicsConfig.py:
-   Centralization of common systematics configurations.
-  
-   Original author: J. Wolcott (jwolcott@fnal.gov)
-                    May 2014
-"""
+SystematicsConfig.py:
+ Centralization of common systematics configurations.
 
+ Original author: J. Wolcott (jwolcott@fnal.gov)
+                  May 2014
+"""
 
 import itertools
 import math
 
 ############################ Config Error Bands  ########################
-#number of random shifted universes
+# number of random shifted universes
 NUM_UNIVERSE = 100
-#number of flux uniberses
+# number of flux uniberses
 USE_NUE_CONSTRAINT = False
-AnaNuPDG=14
-USE_SWAPPED=False
+AnaNuPDG = 14
+USE_SWAPPED = False
 NUM_FLUX_UNIVERSE = 1000
 # detector mass uncertainty
 MASS_UNCERTAINTY = 0.014  # = 1.4% (it's fractional).  Laura (Doc7615) says she got this from Ron (Doc6016).
 
 # data EM scale shift in ECAL:
-EM_ENERGY_SCALE_SHIFT_ECAL = -0.058 # downward 5.8%
+EM_ENERGY_SCALE_SHIFT_ECAL = -0.058  # downward 5.8%
 
 # EM scale uncertainty in ECAL,HCAL, quoted from nu+e paper
-EM_ENERGY_SCALE_UNCERTAINTY = {
-    "ECAL": 0.015,
-    "HCAL": 0.05
-}
+EM_ENERGY_SCALE_UNCERTAINTY = {"ECAL": 0.015, "HCAL": 0.05}
 
 BEAM_ANGLE = math.radians(-3.3)
-BEAM_XANGLE_UNCERTAINTY = 1*1e-3 #radians
-BEAM_YANGLE_UNCERTAINTY = 0.9*1e-3
+BEAM_XANGLE_UNCERTAINTY = 1 * 1e-3  # radians
+BEAM_YANGLE_UNCERTAINTY = 0.9 * 1e-3
 
-LEAKAGE_CORRECTION = lambda E: 0.008*E
-#LEAKAGE_CORRECTION = lambda E: 0
+LEAKAGE_CORRECTION = lambda E: 0.008 * E
+# LEAKAGE_CORRECTION = lambda E: 0
 AVAILABLE_E_CORRECTION = 1.17
 
-LEAKAGE_SYSTEMATICS = 2 # MeV
-LEAKAGE_BIAS = 5#MeV
+LEAKAGE_SYSTEMATICS = 2  # MeV
+LEAKAGE_BIAS = 5  # MeV
 
 # electron angle uncertainty
-ELECTRON_ANGLE_UNCERTAINTY = 1e-3 # this is muon angular resolution. I am worry about this.
+ELECTRON_ANGLE_UNCERTAINTY = (
+    1e-3  # this is muon angular resolution. I am worry about this.
+)
 
-#DEDX_ENERGY_SCALE_UNCERTAINTY = 0.015 # = 1.5% (still fractional).  Based on eyeballing the dE/dx distribution for this analysis in the extra energy sideband.
+# DEDX_ENERGY_SCALE_UNCERTAINTY = 0.015 # = 1.5% (still fractional).  Based on eyeballing the dE/dx distribution for this analysis in the extra energy sideband.
 
-#COHERENT_UNCERTAINTY = 0.2  # = 20% (fractional).  Covers the measurement errors and residual difference between GENIE COH and MINERvA's measurement after the reweighting done in tools/Corrections.py
-#COHERENT_EB_NAME = "CoherentModel"
+# COHERENT_UNCERTAINTY = 0.2  # = 20% (fractional).  Covers the measurement errors and residual difference between GENIE COH and MINERvA's measurement after the reweighting done in tools/Corrections.py
+# COHERENT_EB_NAME = "CoherentModel"
 
-#MYSTERY_ALT_EB_NAME = "MysteryProcessModel"
-#SIDEBAND_MODEL_EB_NAME = "SidebandModel"  # systematic addressing data-MC disagreement in EE sideband at low energy.  used in BackgroundFitting.py
+# MYSTERY_ALT_EB_NAME = "MysteryProcessModel"
+# SIDEBAND_MODEL_EB_NAME = "SidebandModel"  # systematic addressing data-MC disagreement in EE sideband at low energy.  used in BackgroundFitting.py
 
 # Genie knobs
 GENIE_UNIVERSES = [
@@ -69,46 +66,43 @@ GENIE_UNIVERSES = [
     "FrElas_N",
     "FrElas_pi",
     "FrInel_N",
-    #"FrInel_pi",
+    # "FrInel_pi",
     "FrPiProd_N",
     "FrPiProd_pi",
     "MFP_N",
     "MFP_pi",
     "FrInel_pi",
-    #"MaCCQE",
-    #"MaCCQEshape",
-    #"NormCCQE",  these three are taken care by seperate class
+    # "MaCCQE",
+    # "MaCCQEshape",
+    # "NormCCQE",  these three are taken care by seperate class
     "MaNCEL",
-    #"MaRES",
-    #"MvRES",
-    #"NormCCRES", these three are taken care of by seperate class for deuterium and EP updates
+    # "MaRES",
+    # "MvRES",
+    # "NormCCRES", these three are taken care of by seperate class for deuterium and EP updates
     "NormDISCC",
     "NormCCQE",
     "NormNCRES",
     "RDecBR1gamma",
-    #"Rvn1pi",
-    #"Rvp1pi",  these two are taken care by seperate class
+    # "Rvn1pi",
+    # "Rvp1pi",  these two are taken care by seperate class
     "Rvn2pi",
     "Rvp2pi",
     "Theta_Delta2Npi",
-    "VecFFCCQEshape"
+    "VecFFCCQEshape",
 ]
 
 
 # Two non-standard genie knobs? should revisit in the future
-  #"efnucr_flat", "EFNUCR",
+# "efnucr_flat", "EFNUCR",
 
 # minerva tune errorbands
-UNIVERSES_2P2H = [1,2,3] #2p2h universe variations
-RPA_UNIVERSES = {
-    "HighQ2":[1,2],
-    "LowQ2" :[3,4]
-}
+UNIVERSES_2P2H = [1, 2, 3]  # 2p2h universe variations
+RPA_UNIVERSES = {"HighQ2": [1, 2], "LowQ2": [3, 4]}
 
-NonResPi=True
+NonResPi = True
 LowQ2PiWeightChannel = "MENU1PI"
 LowQ2PiWeightSysChannel = [None]
-NumZExpansionUniverses = 100 #Means Don't use Zexpansion. 100 is default Z expansion
+NumZExpansionUniverses = 100  # Means Don't use Zexpansion. 100 is default Z expansion
 
 RESPONSE_BRANCHES = [
     "p",
@@ -128,23 +122,17 @@ OTHER_RESPONSE_BRANCHES = [
 NEUTRON_RESPONSE = False
 
 if NEUTRON_RESPONSE:
-    RESPONSE_BRANCHES.extend([
-        "low_neutron",
-        "mid_neutron",
-        "high_neutron"
-    ])
+    RESPONSE_BRANCHES.extend(["low_neutron", "mid_neutron", "high_neutron"])
 
-GEANT_PARTICLES = [
-    2212,2112,211
-]
+GEANT_PARTICLES = [2212, 2112, 211]
 # not all the variations are relevant for the PC excess samples
-#PC_EXCESS_VARIATIONS = VARIATIONS[:]
-#PC_EXCESS_VARIATIONS.remove("BirksUp")
-#PC_EXCESS_VARIATIONS.remove("BirksDown")
-#PC_EXCESS_VARIATIONS.remove("MichelEScaleUp")
-#PC_EXCESS_VARIATIONS.remove("MichelEScaleDown")
-#PC_EXCESS_VARIATIONS.remove("GENIE_EFNUCR-1Sigma")
-#PC_EXCESS_VARIATIONS.remove("GENIE_EFNUCR+1Sigma")
+# PC_EXCESS_VARIATIONS = VARIATIONS[:]
+# PC_EXCESS_VARIATIONS.remove("BirksUp")
+# PC_EXCESS_VARIATIONS.remove("BirksDown")
+# PC_EXCESS_VARIATIONS.remove("MichelEScaleUp")
+# PC_EXCESS_VARIATIONS.remove("MichelEScaleDown")
+# PC_EXCESS_VARIATIONS.remove("GENIE_EFNUCR-1Sigma")
+# PC_EXCESS_VARIATIONS.remove("GENIE_EFNUCR+1Sigma")
 
 
 # EXTERNAL_ERROR_BANDS = {
@@ -162,9 +150,9 @@ GEANT_PARTICLES = [
 # 	# these are constraint err bands, not spectators
 # 	if "flux" in err_name.lower():
 # 		continue
-		
-	# for err_name in err_group:
-	# 	ERROR_CONSTRAINT_STRATEGIES[err_name] = PlotUtils.MnvHistoConstrainer.PRESERVE_FRACTIONAL_ERR
+
+# for err_name in err_group:
+# 	ERROR_CONSTRAINT_STRATEGIES[err_name] = PlotUtils.MnvHistoConstrainer.PRESERVE_FRACTIONAL_ERR
 
 # if USE_GENIE_INDIV_KNOBS:
 # 	BKND_UNIV_SYSTEMATICS["GENIE"] += [
@@ -219,7 +207,7 @@ GEANT_PARTICLES = [
 
 # OTHER_INTERACTION_ERROR_GROUPS = {
 # 	"Sideband model": ["BackgroundFit", "SidebandModel" ],
-# 	"Coherent": ["CoherentModel",], 
+# 	"Coherent": ["CoherentModel",],
 # 	"Excess process model": ["MysteryProcessModel",],
 # }
 
@@ -242,90 +230,130 @@ GEANT_PARTICLES = [
 ################################# Error summary plot config ############################
 
 DETECTOR_RESPONSE_ERROR_GROUPS = {
-    "Angular resolution": ["eltheta","Proton_Angle"],
-    "Beam Angle": ["beam_angle","BeamAngleX","BeamAngleY"],
-    "EM energy scale": ["elE_ECAL","elE_HCAL"],
-    "Birk's Constant" : ["birks","Birks_Response_Proton","Bethe_Bloch"],
-    "Particle Response":["response_"+i for i in RESPONSE_BRANCHES],
-    "Leakage Estimation" : ["Leakage_Uncertainty"],
-    "Target Mass" : ["Target_Mass_CH","Target_Mass","DetectorMass"],
-    "Particle Responses":[i+"_Response" for i in OTHER_RESPONSE_BRANCHES],
-    "Michel" : ["Michel_Efficiency"],
-    "Track" : ["Proton_TrackEff","ElectronEff"]
+    "Angular resolution": ["eltheta", "Proton_Angle"],
+    "Beam Angle": ["beam_angle", "BeamAngleX", "BeamAngleY"],
+    "EM energy scale": ["elE_ECAL", "elE_HCAL"],
+    "Birk's Constant": ["birks", "Birks_Response_Proton", "Bethe_Bloch"],
+    "Particle Response": ["response_" + i for i in RESPONSE_BRANCHES],
+    "Leakage Estimation": ["Leakage_Uncertainty"],
+    "Target Mass": ["Target_Mass_CH", "Target_Mass", "DetectorMass"],
+    "Particle Responses": [i + "_Response" for i in OTHER_RESPONSE_BRANCHES],
+    "Michel": ["Michel_Efficiency"],
+    "Track": ["Proton_TrackEff", "ElectronEff"],
 }
 
 MINERVA_TUNNING_ERROR_GROUPS = {
-    "RPA" : ["RPA_"+i for i in RPA_UNIVERSES],
-    "Low Recoil 2p2h Tune" : ["Low_Recoil_2p2h_Tune"],
+    "RPA": ["RPA_" + i for i in RPA_UNIVERSES],
+    "Low Recoil 2p2h Tune": ["Low_Recoil_2p2h_Tune"],
     "Low Q2 Pion": ["LowQ2Pi"],
-    "FSI bugfix" : ["fsi_weight"],
-    "SuSA 2p2h" : ["SuSA_Valencia_Weight"],
-    "MK model" : ["MK_model"],
+    "FSI bugfix": ["fsi_weight"],
+    "SuSA 2p2h": ["SuSA_Valencia_Weight"],
+    "MK model": ["MK_model"],
 }
 
 MINERVA_TUNNING_ERROR_GROUPS2 = {
-    "MK model" : ["MK_model"],
-    "FSI bugfix" : ["fsi_weight"],
-    "SuSA 2p2h" : ["SuSA_Valencia_Weight"],
+    "MK model": ["MK_model"],
+    "FSI bugfix": ["fsi_weight"],
+    "SuSA 2p2h": ["SuSA_Valencia_Weight"],
 }
 
 
 GENIE_ERROR_GROUPS = {
-    "GENIE" : ["GENIE_"+ i for i in (GENIE_UNIVERSES+["ZExpansion","MvRES","EP_MvRES","MaRES","NormCCRES","D2_MaRES","D2_NormCCRES","MaZExpCCQE","MaCCQE", "Rvn1pi", "Rvp1pi"] ) if not (i.startswith("Fr") or i.startswith("MFP")) ]
+    "GENIE": [
+        "GENIE_" + i
+        for i in (
+            GENIE_UNIVERSES
+            + [
+                "ZExpansion",
+                "MvRES",
+                "EP_MvRES",
+                "MaRES",
+                "NormCCRES",
+                "D2_MaRES",
+                "D2_NormCCRES",
+                "MaZExpCCQE",
+                "MaCCQE",
+                "Rvn1pi",
+                "Rvp1pi",
+            ]
+        )
+        if not (i.startswith("Fr") or i.startswith("MFP"))
+    ]
 }
 
 FSI_ERROR_GROUPS = {
-    "GENIE-FSI" : ["GENIE_"+ i for i in GENIE_UNIVERSES  if (i.startswith("Fr") or i.startswith("MFP")) ]
+    "GENIE-FSI": [
+        "GENIE_" + i
+        for i in GENIE_UNIVERSES
+        if (i.startswith("Fr") or i.startswith("MFP"))
+    ]
 }
 
-GEANT_ERROR_GROUPS = {
-    "GEANT" : ["GEANT_" +i for i in ("Neutron","Pion","Proton")]
-}
+GEANT_ERROR_GROUPS = {"GEANT": ["GEANT_" + i for i in ("Neutron", "Pion", "Proton")]}
 
-BKG_TUNNING_ERROR_GROUPS = {
-    "BKG_TUNNING" : ["bkg_tune"]
-}
+BKG_TUNNING_ERROR_GROUPS = {"BKG_TUNNING": ["bkg_tune"]}
 
 SCATTERING_SYS = {
-    "Reweights" : [
-            "Reweight_Neutron",
-            "Numu NC Scale",
-            "Numu CC Scale",
-            "Reweight_Pion",
-            "2p2h",
-            "ZExpansion",
-            "numucoh1",
-            "numucoh2",
-            "numucoh3",
-            "numucoh4",
-            "numucoh5",
-            "numucoh6",
-            "Mass_Model_Proton",
-            "MEU_Proton",
-            "DFRNC",
-            "RadCorr",
-            "Reweight_Proton",
-            "CCQE Scale"
+    "Reweights": [
+        "Reweight_Neutron",
+        "Numu NC Scale",
+        "Numu CC Scale",
+        "Reweight_Pion",
+        "2p2h",
+        "ZExpansion",
+        "numucoh1",
+        "numucoh2",
+        "numucoh3",
+        "numucoh4",
+        "numucoh5",
+        "numucoh6",
+        "Mass_Model_Proton",
+        "MEU_Proton",
+        "DFRNC",
+        "RadCorr",
+        "Reweight_Proton",
+        "CCQE Scale",
     ]
 }
 CONSOLIDATED_ERROR_GROUPS_CONFIG = {
-    "Detector model": [DETECTOR_RESPONSE_ERROR_GROUPS,GEANT_ERROR_GROUPS],
-    "Interaction model": [GENIE_ERROR_GROUPS,FSI_ERROR_GROUPS,SCATTERING_SYS],
-    "MnvTunes" :[MINERVA_TUNNING_ERROR_GROUPS],
-    "Muon Reconstruction" :[{"Muon Energy":["h_Muon_Energy_MINOS","h_Muon_Energy_MINERvA","v_Muon_Energy_Resolution","v_Muon_Energy_MINOS","v_Muon_Energy_MINERvA","MuonAngleXResolution","MINOS_Reconstruction_Efficiency","Muon_Energy_Resolution","MuonAngleYResolution","Muon_Energy_MINERvA","Muon_Energy_MINOS"]}],
-    "Alternative Tunning methods" : [BKG_TUNNING_ERROR_GROUPS],
-    "Electron Energy Scale" : [{"ElectronScale":["ElectronScale"]}]
-   # "Others":[DETECTOR_RESPONSE_ERROR_GROUPS,GEANT_ERROR_GROUPS,GENIE_ERROR_GROUPS,FSI_ERROR_GROUPS,MINERVA_TUNNING_ERROR_GROUPS],
+    "Detector model": [DETECTOR_RESPONSE_ERROR_GROUPS, GEANT_ERROR_GROUPS],
+    "Interaction model": [GENIE_ERROR_GROUPS, FSI_ERROR_GROUPS, SCATTERING_SYS],
+    "MnvTunes": [MINERVA_TUNNING_ERROR_GROUPS],
+    "Muon Reconstruction": [
+        {
+            "Muon Energy": [
+                "h_Muon_Energy_MINOS",
+                "h_Muon_Energy_MINERvA",
+                "v_Muon_Energy_Resolution",
+                "v_Muon_Energy_MINOS",
+                "v_Muon_Energy_MINERvA",
+                "MuonAngleXResolution",
+                "MINOS_Reconstruction_Efficiency",
+                "Muon_Energy_Resolution",
+                "MuonAngleYResolution",
+                "Muon_Energy_MINERvA",
+                "Muon_Energy_MINOS",
+            ]
+        }
+    ],
+    "Alternative Tunning methods": [BKG_TUNNING_ERROR_GROUPS],
+    "Electron Energy Scale": [{"ElectronScale": ["ElectronScale"]}],
+    # "Others":[DETECTOR_RESPONSE_ERROR_GROUPS,GEANT_ERROR_GROUPS,GENIE_ERROR_GROUPS,FSI_ERROR_GROUPS,MINERVA_TUNNING_ERROR_GROUPS],
 }
 
 ERROR_GROUPS_CONFIG = {
-    "GENIE":GENIE_ERROR_GROUPS,
-    "GEANT":GEANT_ERROR_GROUPS,
-    "FSI":FSI_ERROR_GROUPS
+    "GENIE": GENIE_ERROR_GROUPS,
+    "GEANT": GEANT_ERROR_GROUPS,
+    "FSI": FSI_ERROR_GROUPS,
 }
 
 CONSOLIDATED_ERROR_GROUPS = {
-    key:[e for group in CONSOLIDATED_ERROR_GROUPS_CONFIG[key] for e in itertools.chain.from_iterable(iter(group.values()))] for key in CONSOLIDATED_ERROR_GROUPS_CONFIG
+    key: [
+        e
+        for group in CONSOLIDATED_ERROR_GROUPS_CONFIG[key]
+        for e in itertools.chain.from_iterable(iter(group.values()))
+    ]
+    for key in CONSOLIDATED_ERROR_GROUPS_CONFIG
 }
 
 
@@ -333,7 +361,7 @@ DETAILED_ERROR_GROUPS = DETECTOR_RESPONSE_ERROR_GROUPS.copy()
 DETAILED_ERROR_GROUPS.update(GENIE_ERROR_GROUPS)
 DETAILED_ERROR_GROUPS.update(FSI_ERROR_GROUPS)
 DETAILED_ERROR_GROUPS.update(GEANT_ERROR_GROUPS)
-#DETAILED_ERROR_GROUPS["MnvTunes"]=CONSOLIDATED_ERROR_GROUPS["MnvTunes"]
+# DETAILED_ERROR_GROUPS["MnvTunes"]=CONSOLIDATED_ERROR_GROUPS["MnvTunes"]
 
 
 # ERROR_SUBGROUPS = {
@@ -362,7 +390,7 @@ DETAILED_ERROR_GROUPS.update(GEANT_ERROR_GROUPS)
 
 # def GroupErrors(plotter, grouping=CONSOLIDATED_ERROR_GROUPS):
 # 	Vector_string_type = getattr(ROOT, "vector<string>")
-	
+
 # 	# so.......... I can't seem to get genreflex
 # 	# to create the proper dictionaries to allow me
 # 	# to interrogate the error_summary_group_map for its list of keys.
@@ -395,4 +423,3 @@ DETAILED_ERROR_GROUPS.update(GEANT_ERROR_GROUPS)
 # constrainer.LoadConstraint("nu+e", os.path.expandvars("$MPARAMFILESROOT/data/FluxConstraints/nu+e.txt"))
 # for err_name, strategy in ERROR_CONSTRAINT_STRATEGIES.iteritems():
 # 	constrainer.SetSpectatorCorrectionStrategy(err_name, strategy)
-

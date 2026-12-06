@@ -5,6 +5,7 @@ import argparse
 import numpy as np
 
 import matplotlib
+
 matplotlib.use("Agg")
 import matplotlib.pyplot as plt
 from matplotlib.colors import LogNorm
@@ -110,9 +111,9 @@ def safe_range(x):
 
 def load_mode(input_dir, mode):
     f_dchi2 = os.path.join(input_dir, f"asimov_deltachi2s_{mode}.npy")
-    f_dm2   = os.path.join(input_dir, f"asimov_best_dm2s_{mode}.npy")
-    f_ue4   = os.path.join(input_dir, f"asimov_best_ue4s_{mode}.npy")
-    f_umu4  = os.path.join(input_dir, f"asimov_best_umu4s_{mode}.npy")
+    f_dm2 = os.path.join(input_dir, f"asimov_best_dm2s_{mode}.npy")
+    f_ue4 = os.path.join(input_dir, f"asimov_best_ue4s_{mode}.npy")
+    f_umu4 = os.path.join(input_dir, f"asimov_best_umu4s_{mode}.npy")
     f_utau4 = os.path.join(input_dir, f"asimov_best_utau4s_{mode}.npy")
 
     needed = [f_dchi2, f_dm2, f_ue4, f_umu4, f_utau4]
@@ -121,9 +122,9 @@ def load_mode(input_dir, mode):
             raise IOError(f"Missing file: {f}")
 
     dchi2 = np.asarray(np.load(f_dchi2)).ravel()
-    dm2   = np.asarray(np.load(f_dm2)).ravel()
-    ue4   = np.asarray(np.load(f_ue4)).ravel()
-    umu4  = np.asarray(np.load(f_umu4)).ravel()
+    dm2 = np.asarray(np.load(f_dm2)).ravel()
+    ue4 = np.asarray(np.load(f_ue4)).ravel()
+    umu4 = np.asarray(np.load(f_umu4)).ravel()
     utau4 = np.asarray(np.load(f_utau4)).ravel()
 
     n = len(dchi2)
@@ -149,9 +150,9 @@ def load_mode(input_dir, mode):
 
 def summarize(mode, label, arrs):
     dchi2 = arrs["dchi2"]
-    dm2   = arrs["dm2"]
-    ue4   = arrs["ue4"]
-    umu4  = arrs["umu4"]
+    dm2 = arrs["dm2"]
+    ue4 = arrs["ue4"]
+    umu4 = arrs["umu4"]
     utau4 = arrs["utau4"]
 
     print(f"\n===== {label} =====")
@@ -168,9 +169,9 @@ def summarize(mode, label, arrs):
 
 def make_one_plot(mode, label, arrs, args):
     dchi2 = arrs["dchi2"]
-    dm2   = arrs["dm2"]
-    ue4   = arrs["ue4"]
-    umu4  = arrs["umu4"]
+    dm2 = arrs["dm2"]
+    ue4 = arrs["ue4"]
+    umu4 = arrs["umu4"]
     utau4 = arrs["utau4"]
 
     if args.ymax is not None:
@@ -182,18 +183,18 @@ def make_one_plot(mode, label, arrs, args):
     ymask = (dchi2 >= ymin) & (dchi2 <= ymax)
 
     dchi2_p = dchi2[ymask]
-    dm2_p   = dm2[ymask]
-    ue4_p   = ue4[ymask]
-    umu4_p  = umu4[ymask]
+    dm2_p = dm2[ymask]
+    ue4_p = ue4[ymask]
+    umu4_p = umu4[ymask]
     utau4_p = utau4[ymask]
 
     fig, axes = plt.subplots(2, 2, figsize=(12, 9))
     axes = axes.flatten()
 
     panels = [
-        (dm2_p,   r"Best-fit $\Delta m^2$ (eV$^2$)", "dm2"),
-        (ue4_p,   r"Best-fit $|U_{e4}|^2$", "ue4"),
-        (umu4_p,  r"Best-fit $|U_{\mu4}|^2$", "umu4"),
+        (dm2_p, r"Best-fit $\Delta m^2$ (eV$^2$)", "dm2"),
+        (ue4_p, r"Best-fit $|U_{e4}|^2$", "ue4"),
+        (umu4_p, r"Best-fit $|U_{\mu4}|^2$", "umu4"),
         (utau4_p, r"Best-fit $|U_{\tau4}|^2$", "utau4"),
     ]
 

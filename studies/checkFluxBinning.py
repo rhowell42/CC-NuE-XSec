@@ -95,7 +95,8 @@ def compare_axes(label_a, h_a, label_b, h_b, tol=1e-10):
 
 def main():
     if len(sys.argv) < 3:
-        print("""
+        print(
+            """
 Usage:
   python checkFluxBinning.py standard1.root produced1.root [standard2.root produced2.root ...]
 
@@ -103,7 +104,8 @@ Example:
   python checkFluxBinning.py \\
     $PLOTUTILSROOT/data/flux/flux-gen2thin-pdg12-minerva1.root custom_plotutils/data/flux/flux-gen2thin-pdg12-minerva1.root \\
     $PLOTUTILSROOT/data/flux/flux-gen2thin-pdg14-minerva1.root custom_plotutils/data/flux/flux-gen2thin-pdg14-minerva1.root
-""")
+"""
+        )
         sys.exit(1)
 
     hname = "flux_E_cvweighted"

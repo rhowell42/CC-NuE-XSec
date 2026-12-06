@@ -7,6 +7,7 @@ import numpy as np
 import shutil
 import argparse
 
+
 def parse_fitdata_args():
     parser = argparse.ArgumentParser(add_help=False)
     parser.add_argument("--hist-config-tag", default=None)
@@ -21,6 +22,7 @@ def parse_fitdata_args():
     sys.argv = [sys.argv[0]] + remaining
     return args
 
+
 fit_args = parse_fitdata_args()
 
 np.set_printoptions(precision=4)
@@ -31,9 +33,11 @@ from scipy import optimize, integrate
 from config.AnalysisConfig import AnalysisConfig
 import shutil
 import argparse
-ccnueroot = os.environ.get('CCNUEROOT')
+
+ccnueroot = os.environ.get("CCNUEROOT")
 
 import math
+
 # import psutil
 import time
 from array import array
@@ -46,7 +50,7 @@ from tools.Fitters import *
 logging.basicConfig(stream=sys.stderr, level=logging.INFO)
 
 MNVPLOTTER = PlotUtils.MnvPlotter()
-MNVPLOTTER.draw_normalized_to_bin_width=False
+MNVPLOTTER.draw_normalized_to_bin_width = False
 MNVPLOTTER.legend_text_size = 0.04
 MNVPLOTTER.mc_bkgd_color = 46
 MNVPLOTTER.mc_bkgd_line_color = 46
@@ -56,9 +60,9 @@ MNVPLOTTER.data_bkgd_style = 24  # circle
 MNVPLOTTER.axis_maximum = 500
 
 MNVPLOTTER.height_nspaces_per_hist = 1.2
-MNVPLOTTER.width_xspace_per_letter = .4
-MNVPLOTTER.legend_text_size        = .03
-MNVPLOTTER.legend_offset_x         = .15
+MNVPLOTTER.width_xspace_per_letter = 0.4
+MNVPLOTTER.legend_text_size = 0.03
+MNVPLOTTER.legend_offset_x = 0.15
 
 ROOT.TH1.AddDirectory(False)
 ROOT.SetMemoryPolicy(ROOT.kMemoryStrict)
@@ -119,7 +123,6 @@ if __name__ == "__main__":
     print("profile_only =", profile_only)
     print("profile_n_universes =", profile_n_universes)
 
-
     sample_histogram = StitchedHistogram("sample")
     sample_histogram.SetHistConfig(hist_config)
     sample_histogram.Load(file_path)
@@ -173,7 +176,6 @@ if __name__ == "__main__":
     # # Reload fresh histogram so the real fit starts from a clean nominal state.
     # sample_histogram = StitchedHistogram("sample")
     # sample_histogram.Load(file_path)
-
 
     # mc = np.array(sample_histogram.GetMCHistogram())[1:-1]
 
@@ -287,7 +289,6 @@ if __name__ == "__main__":
     # print("residual=", best_scan_point[2])
     # print("penalty =", best_scan_point[3])
 
-
     # print("Loaded sample_mc nbins =", sample_histogram.GetMCHistogram().GetNbinsX())
     # print("Loaded sample_data nbins =", sample_histogram.GetDataHistogram().GetNbinsX())
     # print("Loaded sample_mc integral =", sample_histogram.GetMCHistogram().Integral())
@@ -338,7 +339,6 @@ if __name__ == "__main__":
     #         )
     #     )
 
-
     mask_spec = None
     # mask_spec = {
     #     "fhc_ratio": [1, 9, 10],
@@ -356,7 +356,6 @@ if __name__ == "__main__":
         hist_config=hist_config,
     )
 
-
     chi2_null, penalty = stat.Chi2DataMC(marginalize=profileFlux)
     print("null chi2: {:.3f}  penalty: {:.3f}".format(chi2_null, penalty))
 
@@ -371,12 +370,13 @@ if __name__ == "__main__":
         hist_config=hist_config,
     )
 
-
     chi2_fit, res = fitter.DoFit()
 
-    print("Data fit: delta chi2 = {:.3f} = {:.3f} - {:.3f}".format(
-        chi2_null - chi2_fit, chi2_null, chi2_fit
-    ))
+    print(
+        "Data fit: delta chi2 = {:.3f} = {:.3f} - {:.3f}".format(
+            chi2_null - chi2_fit, chi2_null, chi2_fit
+        )
+    )
     print("Best fit params:")
     print("   delta m^2 = {:.3f} eV^2 +- {:.4f}".format(res["m"], 0))
     print("   U_e4^2    = {:.3f}      +- {:.4f}".format(res["ue4"], 0))
@@ -402,5 +402,5 @@ if __name__ == "__main__":
         AnalysisConfig.ntuple_tag,
         useMarg=profileFlux,
         plotSamples=False,
-        plot_tag=plot_tag
+        plot_tag=plot_tag,
     )

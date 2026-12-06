@@ -66,9 +66,7 @@ def print_sample_bin_diagnostics(
 
     if sample_name not in ranges:
         raise RuntimeError(
-            "Sample '{}' not found in stitched histogram ranges".format(
-                sample_name
-            )
+            "Sample '{}' not found in stitched histogram ranges".format(sample_name)
         )
 
     inds = ranges[sample_name]
@@ -172,9 +170,7 @@ def run_point(
     print("profile_n_universes =", profile_n_universes)
     print("lambda              =", lam)
 
-    os.environ["USE_RELATIVE_FLUX_A"] = (
-        "1" if use_relative_a else "0"
-    )
+    os.environ["USE_RELATIVE_FLUX_A"] = "1" if use_relative_a else "0"
 
     histogram = StitchedHistogram("sample")
     histogram.Load(file_path)
@@ -295,14 +291,10 @@ def main():
     hist_config = "HIST_CONFIG_{}.json".format(plot_tag)
 
     if not os.path.exists(file_path):
-        raise RuntimeError(
-            "Missing stitched ROOT file: {}".format(file_path)
-        )
+        raise RuntimeError("Missing stitched ROOT file: {}".format(file_path))
 
     if not os.path.exists(hist_config):
-        raise RuntimeError(
-            "Missing histogram config: {}".format(hist_config)
-        )
+        raise RuntimeError("Missing histogram config: {}".format(hist_config))
 
     shutil.copyfile(hist_config, "HIST_CONFIG.json")
 
@@ -346,13 +338,11 @@ def main():
         run_point(
             label="direct_globalBF",
             file_path=file_path,
-
             # REPLACE WITH DIRECT RELATIVE-A GLOBAL BF
             dm2=40.628,
             ue4=0.238,
             umu4=0.01568,
             utau4=0.711,
-
             exclude=exclude,
             profile_only=args.profile_only,
             profile_n_universes=args.profile_n_universes,
@@ -372,13 +362,11 @@ def main():
         run_point(
             label="direct_lowerBF",
             file_path=file_path,
-
             # REPLACE WITH DIRECT RELATIVE-A LOWER-MASS BF
             dm2=19.1066,
             ue4=0.238,
             umu4=0.01568,
             utau4=0.711,
-
             exclude=exclude,
             profile_only=args.profile_only,
             profile_n_universes=args.profile_n_universes,
@@ -480,9 +468,7 @@ def main():
         b = result_b["sample_bins"][sample_name]
 
         if len(a["q"]) != len(b["q"]):
-            raise RuntimeError(
-                "{} bin counts do not match".format(sample_name)
-            )
+            raise RuntimeError("{} bin counts do not match".format(sample_name))
 
         if not np.allclose(
             a["data"],
@@ -547,7 +533,6 @@ def main():
             a["chi2"] - b["chi2"],
         )
 
-
     print("")
     print("============================================================")
     print("GLOBAL SUMMARY")
@@ -565,10 +550,7 @@ def main():
             )
         )
 
-    result_map = {
-        result["label"]: result
-        for result in results
-    }
+    result_map = {result["label"]: result for result in results}
 
     samples_to_compare = [
         "fhc_nue_selection",

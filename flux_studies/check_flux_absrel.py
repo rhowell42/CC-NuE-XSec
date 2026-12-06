@@ -60,15 +60,17 @@ def get_bin_table(cv_hist, univ_hist, emin, emax, label=""):
 
         ratio = univ / cv if cv != 0 else float("nan")
 
-        rows.append({
-            "bin": i,
-            "lo": lo,
-            "hi": hi,
-            "width": width,
-            "cv": cv,
-            "univ": univ,
-            "ratio": ratio,
-        })
+        rows.append(
+            {
+                "bin": i,
+                "lo": lo,
+                "hi": hi,
+                "width": width,
+                "cv": cv,
+                "univ": univ,
+                "ratio": ratio,
+            }
+        )
 
     return rows
 
@@ -78,7 +80,7 @@ def median(vals):
     if not vals:
         return None
     vals.sort()
-    return vals[len(vals)//2]
+    return vals[len(vals) // 2]
 
 
 def summarize_absrel(rows, label):
@@ -102,13 +104,19 @@ def summarize_absrel(rows, label):
     # Heuristic only. The bin table is the real evidence.
     if 0.2 <= univ_med <= 5.0 and not (0.2 <= cv_med <= 5.0):
         print("  classification    = universe looks RELATIVE-ish, CV not O(1)")
-        print("  warning           = if you divide this universe by CV, you may create nonsense")
+        print(
+            "  warning           = if you divide this universe by CV, you may create nonsense"
+        )
     elif cv_med > 0 and 0.05 <= (univ_med / cv_med) <= 20.0:
         print("  classification    = universe looks ABSOLUTE-ish, same scale as CV")
-        print("  expected handling = relative universe should be universe / matching CV")
+        print(
+            "  expected handling = relative universe should be universe / matching CV"
+        )
     else:
         print("  classification    = AMBIGUOUS")
-        print("  note              = inspect bin table and compare to units / expected flux scale")
+        print(
+            "  note              = inspect bin table and compare to units / expected flux scale"
+        )
 
 
 def print_rows(rows, label):
@@ -213,8 +221,14 @@ def compare_two_mnv_files(args):
         )
 
     if args.band:
-        if not h_old.HasVertErrorBand(args.band) or not h_new.HasVertErrorBand(args.band):
-            print("[WARN] one file does not have band {}; skipping universe compare".format(args.band))
+        if not h_old.HasVertErrorBand(args.band) or not h_new.HasVertErrorBand(
+            args.band
+        ):
+            print(
+                "[WARN] one file does not have band {}; skipping universe compare".format(
+                    args.band
+                )
+            )
             return
 
         b_old = h_old.GetVertErrorBand(args.band)
@@ -260,11 +274,20 @@ def main():
     parser.add_argument("--list", action="store_true", help="List ROOT keys and exit")
 
     parser.add_argument("--cv-hist", help="CV histogram name for separate-hist mode")
-    parser.add_argument("--univ-hist", nargs="*", default=[], help="Universe histogram names for separate-hist mode")
+    parser.add_argument(
+        "--univ-hist",
+        nargs="*",
+        default=[],
+        help="Universe histogram names for separate-hist mode",
+    )
 
     parser.add_argument("--hist", help="MnvH1D histogram name for band mode")
-    parser.add_argument("--band", default="Flux", help="Vertical error band name, default Flux")
-    parser.add_argument("--nuniv", type=int, default=3, help="Number of universes to print")
+    parser.add_argument(
+        "--band", default="Flux", help="Vertical error band name, default Flux"
+    )
+    parser.add_argument(
+        "--nuniv", type=int, default=3, help="Number of universes to print"
+    )
 
     parser.add_argument("--old-file", help="Old/reference produced ROOT file")
     parser.add_argument("--new-file", help="New/P8 produced ROOT file")

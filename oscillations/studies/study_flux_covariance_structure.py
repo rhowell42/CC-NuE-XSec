@@ -50,25 +50,22 @@ def get_hist(root_file, name):
     hist = root_file.Get(name)
 
     if not hist:
-        raise RuntimeError(
-            "Could not find histogram '{}'".format(name)
-        )
+        raise RuntimeError("Could not find histogram '{}'".format(name))
 
     return hist
 
 
 def get_cv_values(hist):
-    return np.array([
-        hist.GetBinContent(i)
-        for i in range(1, hist.GetNbinsX() + 1)
-    ], dtype=float)
+    return np.array(
+        [hist.GetBinContent(i) for i in range(1, hist.GetNbinsX() + 1)], dtype=float
+    )
 
 
 def get_bin_centers(hist):
-    return np.array([
-        hist.GetXaxis().GetBinCenter(i)
-        for i in range(1, hist.GetNbinsX() + 1)
-    ], dtype=float)
+    return np.array(
+        [hist.GetXaxis().GetBinCenter(i) for i in range(1, hist.GetNbinsX() + 1)],
+        dtype=float,
+    )
 
 
 def get_universe_values(hist, band_name):
@@ -113,9 +110,7 @@ def fractional_shifts(universe_values, cv):
 
     good = cv != 0.0
 
-    delta[:, good] = (
-        universe_values[:, good] - cv[good]
-    ) / cv[good]
+    delta[:, good] = (universe_values[:, good] - cv[good]) / cv[good]
 
     return delta
 
@@ -215,9 +210,7 @@ def analyze_hist(root_file, hist_name, band_name):
 
     corr = correlation_matrix(cov)
 
-    eigvals, eigvecs, frac, cumulative = eigensystem(
-        cov
-    )
+    eigvals, eigvecs, frac, cumulative = eigensystem(cov)
 
     sigma = np.sqrt(np.diag(cov))
 
@@ -298,9 +291,7 @@ def plot_matrix(
     vmin=None,
     vmax=None,
 ):
-    fig, ax = plt.subplots(
-        figsize=(7, 6)
-    )
+    fig, ax = plt.subplots(figsize=(7, 6))
 
     im = ax.imshow(
         matrix,
@@ -315,28 +306,18 @@ def plot_matrix(
         ax=ax,
     )
 
-    cbar.set_label(
-        cbar_label
-    )
+    cbar.set_label(cbar_label)
 
     nbins = matrix.shape[0]
 
     ax.set_xlabel("Bin")
     ax.set_ylabel("Bin")
 
-    ax.set_xticks(
-        np.arange(nbins)
-    )
-    ax.set_yticks(
-        np.arange(nbins)
-    )
+    ax.set_xticks(np.arange(nbins))
+    ax.set_yticks(np.arange(nbins))
 
-    ax.set_xticklabels(
-        np.arange(1, nbins + 1)
-    )
-    ax.set_yticklabels(
-        np.arange(1, nbins + 1)
-    )
+    ax.set_xticklabels(np.arange(1, nbins + 1))
+    ax.set_yticklabels(np.arange(1, nbins + 1))
 
     ax.set_title(title)
 
@@ -346,9 +327,7 @@ def plot_matrix(
 
 
 def plot_sigma_comparison(results, outname):
-    fig, ax = plt.subplots(
-        figsize=(8, 6)
-    )
+    fig, ax = plt.subplots(figsize=(8, 6))
 
     for label, result in results.items():
         ax.plot(
@@ -362,9 +341,7 @@ def plot_sigma_comparison(results, outname):
         )
 
     ax.set_xlabel("Bin")
-    ax.set_ylabel(
-        "Fractional flux uncertainty"
-    )
+    ax.set_ylabel("Fractional flux uncertainty")
 
     ax.grid(
         True,
@@ -379,9 +356,7 @@ def plot_sigma_comparison(results, outname):
 
 
 def plot_eigenvalue_fraction(results, outname):
-    fig, ax = plt.subplots(
-        figsize=(8, 6)
-    )
+    fig, ax = plt.subplots(figsize=(8, 6))
 
     for label, result in results.items():
         x = np.arange(
@@ -396,13 +371,9 @@ def plot_eigenvalue_fraction(results, outname):
             label=label,
         )
 
-    ax.set_xlabel(
-        "Flux covariance eigenmode"
-    )
+    ax.set_xlabel("Flux covariance eigenmode")
 
-    ax.set_ylabel(
-        "Fraction of total variance"
-    )
+    ax.set_ylabel("Fraction of total variance")
 
     ax.set_yscale("log")
 
@@ -419,9 +390,7 @@ def plot_eigenvalue_fraction(results, outname):
 
 
 def plot_cumulative_variance(results, outname):
-    fig, ax = plt.subplots(
-        figsize=(8, 6)
-    )
+    fig, ax = plt.subplots(figsize=(8, 6))
 
     for label, result in results.items():
         x = np.arange(
@@ -454,13 +423,9 @@ def plot_cumulative_variance(results, outname):
         linewidth=1,
     )
 
-    ax.set_xlabel(
-        "Number of eigenmodes"
-    )
+    ax.set_xlabel("Number of eigenmodes")
 
-    ax.set_ylabel(
-        "Cumulative fraction of flux variance"
-    )
+    ax.set_ylabel("Cumulative fraction of flux variance")
 
     ax.set_ylim(
         0.0,
@@ -488,11 +453,7 @@ def main():
     )
 
     if not f_ratio or f_ratio.IsZombie():
-        raise RuntimeError(
-            "Could not open ratio file {}".format(
-                args.ratio_file
-            )
-        )
+        raise RuntimeError("Could not open ratio file {}".format(args.ratio_file))
 
     f_direct = ROOT.TFile.Open(
         args.direct_file,
@@ -500,11 +461,7 @@ def main():
     )
 
     if not f_direct or f_direct.IsZombie():
-        raise RuntimeError(
-            "Could not open direct file {}".format(
-                args.direct_file
-            )
-        )
+        raise RuntimeError("Could not open direct file {}".format(args.direct_file))
 
     configs = {
         "FHC CC ratio": (
@@ -556,11 +513,7 @@ def main():
     # --------------------------------------------------
 
     for label, result in results.items():
-        safe_label = (
-            label.lower()
-            .replace(" ", "_")
-            .replace("/", "_")
-        )
+        safe_label = label.lower().replace(" ", "_").replace("/", "_")
 
         plot_matrix(
             result["cov"],
@@ -608,11 +561,7 @@ def main():
     # --------------------------------------------------
 
     for label, result in results.items():
-        safe_label = (
-            label.lower()
-            .replace(" ", "_")
-            .replace("/", "_")
-        )
+        safe_label = label.lower().replace(" ", "_").replace("/", "_")
 
         np.savetxt(
             "{}_{}_covariance.csv".format(
@@ -632,15 +581,17 @@ def main():
             delimiter=",",
         )
 
-        eig_table = np.column_stack([
-            np.arange(
-                1,
-                len(result["eigvals"]) + 1,
-            ),
-            result["eigvals"],
-            result["eigfrac"],
-            result["cumulative"],
-        ])
+        eig_table = np.column_stack(
+            [
+                np.arange(
+                    1,
+                    len(result["eigvals"]) + 1,
+                ),
+                result["eigvals"],
+                result["eigfrac"],
+                result["cumulative"],
+            ]
+        )
 
         np.savetxt(
             "{}_{}_eigenvalues.csv".format(
@@ -649,10 +600,7 @@ def main():
             ),
             eig_table,
             delimiter=",",
-            header=(
-                "mode,eigenvalue,"
-                "fraction,total_cumulative"
-            ),
+            header=("mode,eigenvalue," "fraction,total_cumulative"),
             comments="",
         )
 

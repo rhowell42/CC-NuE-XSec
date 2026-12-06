@@ -15,12 +15,14 @@ PATTERN = re.compile(
     re.DOTALL,
 )
 
+
 def parse_args():
     ap = argparse.ArgumentParser()
     ap.add_argument("--log-dir", required=True)
     ap.add_argument("--mode", required=True)
     ap.add_argument("--outdir", default="/exp/minerva/data/users/qvuong/surfaces/npys")
     return ap.parse_args()
+
 
 def main():
     args = parse_args()
@@ -89,6 +91,7 @@ def main():
     print("ue4 median   =", np.median(rows[:, 2]))
     print("umu4 median  =", np.median(rows[:, 3]))
     print("utau4 median =", np.median(rows[:, 4]))
+
 
 if __name__ == "__main__":
     main()

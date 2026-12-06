@@ -1,6 +1,7 @@
 #!/usr/bin/env python3
 
 import ROOT
+
 ROOT.gROOT.SetBatch(True)
 
 HIST = "EN4"
@@ -10,32 +11,29 @@ base = "/exp/minerva/data/users/qvuong/nu_mu/"
 paths = {
     "FV": {
         "data": base + "kin_dist_datale1_Debug_CCnumu_allCuts_FV_MAD.root",
-        "mc":   base + "kin_dist_mcle1_Debug_CCnumu_allCuts_FV_MAD.root",
+        "mc": base + "kin_dist_mcle1_Debug_CCnumu_allCuts_FV_MAD.root",
     },
-
     "InverseHasNoBackExitingTracks": {
-        "data": base + "kin_dist_datale1_Debug_CCnumu_allCuts_FV_InverseHasNoBackExitingTracks_MAD.root",
-        "mc":   base + "kin_dist_mcle1_Debug_CCnumu_allCuts_FV_InverseHasNoBackExitingTracks_MAD.root",
+        "data": base
+        + "kin_dist_datale1_Debug_CCnumu_allCuts_FV_InverseHasNoBackExitingTracks_MAD.root",
+        "mc": base
+        + "kin_dist_mcle1_Debug_CCnumu_allCuts_FV_InverseHasNoBackExitingTracks_MAD.root",
     },
-
     "Eavail": {
         "data": base + "kin_dist_datale1_Debug_CCnumu_FV_Eavail_MAD.root",
-        "mc":   base + "kin_dist_mcle1_Debug_CCnumu_FV_Eavail_MAD.root",
+        "mc": base + "kin_dist_mcle1_Debug_CCnumu_FV_Eavail_MAD.root",
     },
-
     "Pt": {
         "data": base + "kin_dist_datale1_Debug_CCnumu_FV_Pt_MAD.root",
-        "mc":   base + "kin_dist_mcle1_Debug_CCnumu_FV_Pt_MAD.root",
+        "mc": base + "kin_dist_mcle1_Debug_CCnumu_FV_Pt_MAD.root",
     },
-
     "Etheta": {
         "data": base + "kin_dist_datale1_Debug_CCnumu_FV_Etheta_MAD.root",
-        "mc":   base + "kin_dist_mcle1_Debug_CCnumu_FV_Etheta_MAD.root",
+        "mc": base + "kin_dist_mcle1_Debug_CCnumu_FV_Etheta_MAD.root",
     },
-
     "LeptonAngle": {
         "data": base + "kin_dist_datale1_Debug_CCnumu_FV_LeptonAngle_MAD.root",
-        "mc":   base + "kin_dist_mcle1_Debug_CCnumu_FV_LeptonAngle_MAD.root",
+        "mc": base + "kin_dist_mcle1_Debug_CCnumu_FV_LeptonAngle_MAD.root",
     },
 }
 

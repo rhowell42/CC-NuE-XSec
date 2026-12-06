@@ -74,25 +74,22 @@ def get_hist(root_file, name):
     hist = root_file.Get(name)
 
     if not hist:
-        raise RuntimeError(
-            "Could not find histogram '{}'".format(name)
-        )
+        raise RuntimeError("Could not find histogram '{}'".format(name))
 
     return hist
 
 
 def get_cv_values(hist):
-    return np.array([
-        hist.GetBinContent(i)
-        for i in range(1, hist.GetNbinsX() + 1)
-    ], dtype=float)
+    return np.array(
+        [hist.GetBinContent(i) for i in range(1, hist.GetNbinsX() + 1)], dtype=float
+    )
 
 
 def get_bin_centers(hist):
-    return np.array([
-        hist.GetXaxis().GetBinCenter(i)
-        for i in range(1, hist.GetNbinsX() + 1)
-    ], dtype=float)
+    return np.array(
+        [hist.GetXaxis().GetBinCenter(i) for i in range(1, hist.GetNbinsX() + 1)],
+        dtype=float,
+    )
 
 
 def get_universe_values(hist, band_name):
@@ -133,9 +130,7 @@ def fractional_shift(universe_values, cv):
 
     good = cv != 0.0
 
-    shift[:, good] = (
-        universe_values[:, good] - cv[good]
-    ) / cv[good]
+    shift[:, good] = (universe_values[:, good] - cv[good]) / cv[good]
 
     return shift
 
@@ -154,10 +149,7 @@ def correlation_per_bin(delta_mu, delta_e):
         if np.count_nonzero(good) < 2:
             continue
 
-        if (
-            np.std(x[good]) == 0.0
-            or np.std(y[good]) == 0.0
-        ):
+        if np.std(x[good]) == 0.0 or np.std(y[good]) == 0.0:
             continue
 
         rho[i] = np.corrcoef(
@@ -174,17 +166,13 @@ def main():
     f = ROOT.TFile.Open(args.input, "READ")
 
     if not f or f.IsZombie():
-        raise RuntimeError(
-            "Could not open {}".format(args.input)
-        )
+        raise RuntimeError("Could not open {}".format(args.input))
 
     h_mu = get_hist(f, args.mu_hist)
     h_e = get_hist(f, args.e_hist)
 
     if h_mu.GetNbinsX() != h_e.GetNbinsX():
-        raise RuntimeError(
-            "Muon and electron histograms have different bin counts."
-        )
+        raise RuntimeError("Muon and electron histograms have different bin counts.")
 
     print("\nInput:")
     print("  file       =", args.input)
@@ -245,9 +233,7 @@ def main():
     ratio_univ = np.full_like(mu_univ, np.nan)
 
     good = e_univ != 0.0
-    ratio_univ[good] = (
-        mu_univ[good] / e_univ[good]
-    )
+    ratio_univ[good] = mu_univ[good] / e_univ[good]
 
     delta_ratio_exact = fractional_shift(
         ratio_univ,
@@ -310,9 +296,7 @@ def main():
         delta_e,
     )
 
-    uncorr_expectation = np.sqrt(
-        sigma_mu**2 + sigma_e**2
-    )
+    uncorr_expectation = np.sqrt(sigma_mu**2 + sigma_e**2)
 
     cancellation_factor = np.divide(
         sigma_ratio,
@@ -422,16 +406,18 @@ def main():
     # Save summary table
     # --------------------------------------------------
 
-    summary = np.column_stack([
-        np.arange(1, nbins + 1),
-        centers,
-        sigma_mu,
-        sigma_e,
-        rho,
-        sigma_ratio,
-        cancellation_factor,
-        relative_to_larger,
-    ])
+    summary = np.column_stack(
+        [
+            np.arange(1, nbins + 1),
+            centers,
+            sigma_mu,
+            sigma_e,
+            rho,
+            sigma_ratio,
+            cancellation_factor,
+            relative_to_larger,
+        ]
+    )
 
     np.savetxt(
         args.out_prefix + "_summary.csv",
@@ -478,9 +464,7 @@ def main():
     ax.grid(True, alpha=0.25)
 
     fig.tight_layout()
-    fig.savefig(
-        args.out_prefix + "_fractional_uncertainties.png"
-    )
+    fig.savefig(args.out_prefix + "_fractional_uncertainties.png")
     plt.close(fig)
 
     # --------------------------------------------------
@@ -499,15 +483,11 @@ def main():
 
     ax.set_ylim(-1.05, 1.05)
     ax.set_xlabel("Bin center")
-    ax.set_ylabel(
-        r"$\rho(\delta_\mu,\delta_e)$"
-    )
+    ax.set_ylabel(r"$\rho(\delta_\mu,\delta_e)$")
     ax.grid(True, alpha=0.25)
 
     fig.tight_layout()
-    fig.savefig(
-        args.out_prefix + "_mu_e_correlation.png"
-    )
+    fig.savefig(args.out_prefix + "_mu_e_correlation.png")
     plt.close(fig)
 
     # --------------------------------------------------
@@ -529,16 +509,11 @@ def main():
     )
 
     ax.set_xlabel("Bin center")
-    ax.set_ylabel(
-        r"$\sigma_{\mu/e}/"
-        r"\sqrt{\sigma_\mu^2+\sigma_e^2}$"
-    )
+    ax.set_ylabel(r"$\sigma_{\mu/e}/" r"\sqrt{\sigma_\mu^2+\sigma_e^2}$")
     ax.grid(True, alpha=0.25)
 
     fig.tight_layout()
-    fig.savefig(
-        args.out_prefix + "_cancellation_factor.png"
-    )
+    fig.savefig(args.out_prefix + "_cancellation_factor.png")
     plt.close(fig)
 
     # --------------------------------------------------
@@ -546,10 +521,7 @@ def main():
     # --------------------------------------------------
 
     if delta_ratio_stored is not None:
-        diff = (
-            delta_ratio_stored
-            - delta_ratio_exact
-        )
+        diff = delta_ratio_stored - delta_ratio_exact
 
         print("\nStored ratio closure:")
         print(

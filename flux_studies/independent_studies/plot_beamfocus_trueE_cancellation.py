@@ -27,13 +27,7 @@ def make_hist(name, title, values, nbins=80, xmin=None, xmax=None):
         xmin = vmin - 0.10 * width
         xmax = vmax + 0.10 * width
 
-    h = ROOT.TH1D(
-        name,
-        title,
-        nbins,
-        xmin,
-        xmax
-    )
+    h = ROOT.TH1D(name, title, nbins, xmin, xmax)
 
     h.SetDirectory(0)
 
@@ -53,37 +47,31 @@ def main():
         )
     )
 
-    parser.add_argument(
-        "--input",
-        required=True,
-        help="Input NPZ file"
-    )
+    parser.add_argument("--input", required=True, help="Input NPZ file")
 
     parser.add_argument(
-        "--output_dir",
-        default="beamfocus_trueE_plots",
-        help="Directory for plots"
+        "--output_dir", default="beamfocus_trueE_plots", help="Directory for plots"
     )
 
     parser.add_argument(
         "--nbins",
         type=int,
         default=80,
-        help="Number of histogram bins for universe distributions"
+        help="Number of histogram bins for universe distributions",
     )
 
     parser.add_argument(
         "--emin",
         type=float,
         default=None,
-        help="Only plot true-E bins starting at or above this value"
+        help="Only plot true-E bins starting at or above this value",
     )
 
     parser.add_argument(
         "--emax",
         type=float,
         default=None,
-        help="Only plot true-E bins ending at or below this value"
+        help="Only plot true-E bins ending at or below this value",
     )
 
     args = parser.parse_args()
@@ -114,15 +102,9 @@ def main():
     # Output ROOT file containing the distributions too
     # ------------------------------------------------------------
 
-    root_output = os.path.join(
-        args.output_dir,
-        "beamfocus_trueE_distributions.root"
-    )
+    root_output = os.path.join(args.output_dir, "beamfocus_trueE_distributions.root")
 
-    fout = ROOT.TFile.Open(
-        root_output,
-        "RECREATE"
-    )
+    fout = ROOT.TFile.Open(root_output, "RECREATE")
 
     # ------------------------------------------------------------
     # Loop over true-E bins
@@ -142,22 +124,13 @@ def main():
         mu = weights_numu[ibin, :]
         e = weights_nue[ibin, :]
 
-        valid = (
-            np.isfinite(mu)
-            & np.isfinite(e)
-            & (np.abs(e) > 1.0e-12)
-        )
+        valid = np.isfinite(mu) & np.isfinite(e) & (np.abs(e) > 1.0e-12)
 
         mu = mu[valid]
         e = e[valid]
 
         if len(mu) == 0:
-            print(
-                "Skipping {:.1f}-{:.1f} GeV: no valid universes".format(
-                    elo,
-                    ehi
-                )
-            )
+            print("Skipping {:.1f}-{:.1f} GeV: no valid universes".format(elo, ehi))
             continue
 
         # --------------------------------------------------------
@@ -172,22 +145,13 @@ def main():
         ratio = mu / e
         dratio = ratio - 1.0
 
-        sigma_mu = np.sqrt(
-            np.mean(dmu ** 2)
-        )
+        sigma_mu = np.sqrt(np.mean(dmu**2))
 
-        sigma_e = np.sqrt(
-            np.mean(de ** 2)
-        )
+        sigma_e = np.sqrt(np.mean(de**2))
 
-        sigma_ratio = np.sqrt(
-            np.mean(dratio ** 2)
-        )
+        sigma_ratio = np.sqrt(np.mean(dratio**2))
 
-        correlation = np.corrcoef(
-            dmu,
-            de
-        )[0, 1]
+        correlation = np.corrcoef(dmu, de)[0, 1]
 
         print(
             "{:.1f}-{:.1f} GeV : "
@@ -200,7 +164,7 @@ def main():
                 100.0 * sigma_mu,
                 100.0 * sigma_e,
                 correlation,
-                100.0 * sigma_ratio
+                100.0 * sigma_ratio,
             )
         )
 
@@ -213,12 +177,7 @@ def main():
         dratio_percent = 100.0 * dratio
 
         # Common range for numu/nue comparison.
-        all_species = np.concatenate(
-            [
-                dmu_percent,
-                de_percent
-            ]
-        )
+        all_species = np.concatenate([dmu_percent, de_percent])
 
         xmin_species = np.min(all_species)
         xmax_species = np.max(all_species)
@@ -245,7 +204,7 @@ def main():
             dmu_percent,
             args.nbins,
             xmin_species,
-            xmax_species
+            xmax_species,
         )
 
         # --------------------------------------------------------
@@ -262,7 +221,7 @@ def main():
             de_percent,
             args.nbins,
             xmin_species,
-            xmax_species
+            xmax_species,
         )
 
         # --------------------------------------------------------
@@ -278,7 +237,7 @@ def main():
                 "Universes"
             ).format(elo, ehi),
             dratio_percent,
-            args.nbins
+            args.nbins,
         )
 
         # --------------------------------------------------------
@@ -286,12 +245,7 @@ def main():
         # numu and nue universe distributions overlaid
         # --------------------------------------------------------
 
-        c1 = ROOT.TCanvas(
-            "c_species_{}".format(ibin),
-            "",
-            900,
-            700
-        )
+        c1 = ROOT.TCanvas("c_species_{}".format(ibin), "", 900, 700)
 
         h_mu.SetLineColor(ROOT.kBlue + 1)
         h_mu.SetLineWidth(3)
@@ -299,10 +253,7 @@ def main():
         h_e.SetLineColor(ROOT.kRed + 1)
         h_e.SetLineWidth(3)
 
-        ymax = max(
-            h_mu.GetMaximum(),
-            h_e.GetMaximum()
-        )
+        ymax = max(h_mu.GetMaximum(), h_e.GetMaximum())
 
         h_mu.SetMaximum(1.20 * ymax)
 
@@ -317,37 +268,19 @@ def main():
         h_mu.Draw("hist")
         h_e.Draw("hist same")
 
-        line = ROOT.TLine(
-            0.0,
-            0.0,
-            0.0,
-            1.20 * ymax
-        )
+        line = ROOT.TLine(0.0, 0.0, 0.0, 1.20 * ymax)
 
         line.SetLineStyle(2)
         line.Draw()
 
-        legend = ROOT.TLegend(
-            0.60,
-            0.72,
-            0.88,
-            0.88
-        )
+        legend = ROOT.TLegend(0.60, 0.72, 0.88, 0.88)
 
         legend.SetBorderSize(0)
         legend.SetFillStyle(0)
 
-        legend.AddEntry(
-            h_mu,
-            "#nu_{#mu}",
-            "l"
-        )
+        legend.AddEntry(h_mu, "#nu_{#mu}", "l")
 
-        legend.AddEntry(
-            h_e,
-            "#nu_{e}",
-            "l"
-        )
+        legend.AddEntry(h_e, "#nu_{e}", "l")
 
         legend.Draw()
 
@@ -355,36 +288,14 @@ def main():
         latex.SetNDC()
         latex.SetTextSize(0.035)
 
-        latex.DrawLatex(
-            0.17,
-            0.84,
-            "#sigma_{#mu} = %.2f%%" % (
-                100.0 * sigma_mu
-            )
-        )
+        latex.DrawLatex(0.17, 0.84, "#sigma_{#mu} = %.2f%%" % (100.0 * sigma_mu))
 
-        latex.DrawLatex(
-            0.17,
-            0.79,
-            "#sigma_{e} = %.2f%%" % (
-                100.0 * sigma_e
-            )
-        )
+        latex.DrawLatex(0.17, 0.79, "#sigma_{e} = %.2f%%" % (100.0 * sigma_e))
 
-        latex.DrawLatex(
-            0.17,
-            0.74,
-            "#rho(#nu_{#mu},#nu_{e}) = %.3f" % (
-                correlation
-            )
-        )
+        latex.DrawLatex(0.17, 0.74, "#rho(#nu_{#mu},#nu_{e}) = %.3f" % (correlation))
 
         species_png = os.path.join(
-            args.output_dir,
-            "beamfocus_species_E_{:.1f}_{:.1f}.png".format(
-                elo,
-                ehi
-            )
+            args.output_dir, "beamfocus_species_E_{:.1f}_{:.1f}.png".format(elo, ehi)
         )
 
         c1.SaveAs(species_png)
@@ -394,12 +305,7 @@ def main():
         # cancellation in numu / nue
         # --------------------------------------------------------
 
-        c2 = ROOT.TCanvas(
-            "c_ratio_{}".format(ibin),
-            "",
-            900,
-            700
-        )
+        c2 = ROOT.TCanvas("c_ratio_{}".format(ibin), "", 900, 700)
 
         h_ratio.SetLineColor(ROOT.kBlack)
         h_ratio.SetLineWidth(3)
@@ -408,12 +314,7 @@ def main():
 
         ratio_ymax = h_ratio.GetMaximum()
 
-        line_ratio = ROOT.TLine(
-            0.0,
-            0.0,
-            0.0,
-            1.10 * ratio_ymax
-        )
+        line_ratio = ROOT.TLine(0.0, 0.0, 0.0, 1.10 * ratio_ymax)
 
         line_ratio.SetLineStyle(2)
         line_ratio.Draw()
@@ -423,19 +324,12 @@ def main():
         latex_ratio.SetTextSize(0.04)
 
         latex_ratio.DrawLatex(
-            0.18,
-            0.84,
-            "#sigma(#nu_{#mu}/#nu_{e}) = %.2f%%" % (
-                100.0 * sigma_ratio
-            )
+            0.18, 0.84, "#sigma(#nu_{#mu}/#nu_{e}) = %.2f%%" % (100.0 * sigma_ratio)
         )
 
         ratio_png = os.path.join(
             args.output_dir,
-            "beamfocus_numu_over_nue_E_{:.1f}_{:.1f}.png".format(
-                elo,
-                ehi
-            )
+            "beamfocus_numu_over_nue_E_{:.1f}_{:.1f}.png".format(elo, ehi),
         )
 
         c2.SaveAs(ratio_png)

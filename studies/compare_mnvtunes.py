@@ -56,30 +56,23 @@ REF_TAG = "DebugCuts_CCnumu_oldFV_MnvTunesV1LECOH"
 
 
 def data_path(tag):
-    return os.path.join(
-        BASE_DIR,
-        "kin_dist_dataleFHC_{}_MAD.root".format(tag)
-    )
+    return os.path.join(BASE_DIR, "kin_dist_dataleFHC_{}_MAD.root".format(tag))
 
 
 def mc_path(tag):
-    return os.path.join(
-        BASE_DIR,
-        "kin_dist_mcleFHC_{}_MAD.root".format(tag)
-    )
+    return os.path.join(BASE_DIR, "kin_dist_mcleFHC_{}_MAD.root".format(tag))
 
 
 # ============================================================
 # HELPERS
 # ============================================================
 
+
 def get_pot(root_file):
     meta = root_file.Get("Meta")
 
     if not meta:
-        raise RuntimeError(
-            "Could not find Meta tree in {}".format(root_file.GetName())
-        )
+        raise RuntimeError("Could not find Meta tree in {}".format(root_file.GetName()))
 
     pot = 0.0
 
@@ -94,9 +87,7 @@ def get_hist(root_file, name):
 
     if not h_mnv:
         raise RuntimeError(
-            "Could not find histogram {} in {}".format(
-                name, root_file.GetName()
-            )
+            "Could not find histogram {} in {}".format(name, root_file.GetName())
         )
 
     # CV-only comparison: convert MnvH1D -> ordinary TH1D.
@@ -104,8 +95,7 @@ def get_hist(root_file, name):
 
     h.SetName(
         "{}_cv_{}".format(
-            name,
-            os.path.basename(root_file.GetName()).replace(".root", "")
+            name, os.path.basename(root_file.GetName()).replace(".root", "")
         )
     )
 
@@ -123,13 +113,7 @@ def make_ratio(num, den, name):
     ratio = num.Clone(name)
     ratio.SetDirectory(0)
 
-    ratio.Divide(
-        num,
-        den,
-        1.0,
-        1.0,
-        ""
-    )
+    ratio.Divide(num, den, 1.0, 1.0, "")
 
     return ratio
 
@@ -219,10 +203,7 @@ for cfg in CONFIGS:
 
     data_mc = data_yield / mc_yield if mc_yield else 0.0
 
-    shift_vs_ref = (
-        (mc_yield / ref_mc_yield - 1.0) * 100.0
-        if ref_mc_yield else 0.0
-    )
+    shift_vs_ref = (mc_yield / ref_mc_yield - 1.0) * 100.0 if ref_mc_yield else 0.0
 
     print(
         "{:<46s} {:>14.3f} {:>14.3f} {:>12.6f} {:>18.3f}".format(
@@ -248,11 +229,7 @@ old_mc = results[old_tag]["mc_yield"]
 print("")
 print("===== TUNE EFFECTS RELATIVE TO V1 + LE COH =====")
 
-print(
-    "JOINT effect = {:+.3f}%".format(
-        (joint_mc / ref_mc_yield - 1.0) * 100.0
-    )
-)
+print("JOINT effect = {:+.3f}%".format((joint_mc / ref_mc_yield - 1.0) * 100.0))
 
 print(
     "D2 + DiffCOH, no LowQ2 effect = {:+.3f}%".format(
@@ -261,9 +238,7 @@ print(
 )
 
 print(
-    "JOINT vs old no-LowQ2 config = {:+.3f}%".format(
-        (joint_mc / old_mc - 1.0) * 100.0
-    )
+    "JOINT vs old no-LowQ2 config = {:+.3f}%".format((joint_mc / old_mc - 1.0) * 100.0)
 )
 
 
@@ -289,19 +264,11 @@ for cfg in CONFIGS:
 
     for i in range(0, h.GetNbinsX() + 2):
 
-        diff = abs(
-            h.GetBinContent(i) -
-            ref_data.GetBinContent(i)
-        )
+        diff = abs(h.GetBinContent(i) - ref_data.GetBinContent(i))
 
         max_diff = max(max_diff, diff)
 
-    print(
-        "{:<44s} max bin difference = {}".format(
-            cfg["label"],
-            max_diff
-        )
-    )
+    print("{:<44s} max bin difference = {}".format(cfg["label"], max_diff))
 
 
 # ============================================================
@@ -348,8 +315,8 @@ h_data_plot.GetXaxis().SetLabelSize(0.0)
 h_data_plot.GetXaxis().SetTitleSize(0.0)
 
 max_y = max(
-    [h_data_plot.GetMaximum()] +
-    [results[cfg["tag"]]["mc"].GetMaximum() for cfg in CONFIGS]
+    [h_data_plot.GetMaximum()]
+    + [results[cfg["tag"]]["mc"].GetMaximum() for cfg in CONFIGS]
 )
 
 h_data_plot.SetMaximum(1.30 * max_y)
@@ -382,11 +349,7 @@ legend.SetTextSize(0.034)
 legend.AddEntry(h_data_plot, "Data", "lep")
 
 for cfg in CONFIGS:
-    legend.AddEntry(
-        results[cfg["tag"]]["mc"],
-        cfg["label"],
-        "l"
-    )
+    legend.AddEntry(results[cfg["tag"]]["mc"], cfg["label"], "l")
 
 legend.Draw()
 
@@ -395,11 +358,7 @@ latex = ROOT.TLatex()
 latex.SetNDC()
 latex.SetTextSize(0.045)
 
-latex.DrawLatex(
-    0.15,
-    0.92,
-    "LE FHC CC#nu_{#mu}"
-)
+latex.DrawLatex(0.15, 0.92, "LE FHC CC#nu_{#mu}")
 
 
 # ============================================================
@@ -414,11 +373,7 @@ for i, cfg in enumerate(CONFIGS):
 
     tag = cfg["tag"]
 
-    ratio = make_ratio(
-        ref_data,
-        results[tag]["mc"],
-        "ratio_{}".format(tag)
-    )
+    ratio = make_ratio(ref_data, results[tag]["mc"], "ratio_{}".format(tag))
 
     ratio.SetLineColor(cfg["color"])
     ratio.SetLineStyle(cfg["style"])
@@ -450,10 +405,7 @@ for i, cfg in enumerate(CONFIGS):
 
 
 line = ROOT.TLine(
-    ref_data.GetXaxis().GetXmin(),
-    1.0,
-    ref_data.GetXaxis().GetXmax(),
-    1.0
+    ref_data.GetXaxis().GetXmin(), 1.0, ref_data.GetXaxis().GetXmax(), 1.0
 )
 
 line.SetLineStyle(2)
@@ -484,9 +436,7 @@ for i, cfg in enumerate(CONFIGS):
 
     tag = cfg["tag"]
 
-    h = results[tag]["mc"].Clone(
-        "shape_{}".format(tag)
-    )
+    h = results[tag]["mc"].Clone("shape_{}".format(tag))
     h.SetDirectory(0)
 
     h_int = integral(h)
@@ -494,9 +444,7 @@ for i, cfg in enumerate(CONFIGS):
     if h_int:
         h.Scale(1.0 / h_int)
 
-    ratio = h.Clone(
-        "shape_ratio_{}".format(tag)
-    )
+    ratio = h.Clone("shape_ratio_{}".format(tag))
 
     ratio.Divide(ref_shape)
 
@@ -505,12 +453,8 @@ for i, cfg in enumerate(CONFIGS):
     ratio.SetLineWidth(cfg["width"])
     ratio.SetMarkerSize(0)
 
-    ratio.GetYaxis().SetTitle(
-        "Normalized MC / V1+LECOH"
-    )
-    ratio.GetXaxis().SetTitle(
-        "Energy (GeV)"
-    )
+    ratio.GetYaxis().SetTitle("Normalized MC / V1+LECOH")
+    ratio.GetXaxis().SetTitle("Energy (GeV)")
 
     ratio.GetYaxis().SetTitleSize(0.050)
     ratio.GetYaxis().SetLabelSize(0.045)
@@ -531,10 +475,7 @@ for i, cfg in enumerate(CONFIGS):
 
 
 line_shape = ROOT.TLine(
-    ref_shape.GetXaxis().GetXmin(),
-    1.0,
-    ref_shape.GetXaxis().GetXmax(),
-    1.0
+    ref_shape.GetXaxis().GetXmin(), 1.0, ref_shape.GetXaxis().GetXmax(), 1.0
 )
 
 line_shape.SetLineStyle(2)
@@ -549,11 +490,7 @@ leg_shape.SetFillStyle(0)
 leg_shape.SetTextSize(0.032)
 
 for i, cfg in enumerate(CONFIGS):
-    leg_shape.AddEntry(
-        shape_ratios[i],
-        cfg["label"],
-        "l"
-    )
+    leg_shape.AddEntry(shape_ratios[i], cfg["label"], "l")
 
 leg_shape.Draw()
 
@@ -562,28 +499,23 @@ latex_shape = ROOT.TLatex()
 latex_shape.SetNDC()
 latex_shape.SetTextSize(0.040)
 
-latex_shape.DrawLatex(
-    0.15,
-    0.92,
-    "LE FHC CC#nu_{#mu}: shape only"
-)
+latex_shape.DrawLatex(0.15, 0.92, "LE FHC CC#nu_{#mu}: shape only")
 
 
-shape_outname = (
-    "/exp/minerva/data/users/qvuong/studies/CCnumu_EN4_MnvTune_shape_only_comparison.png"
-)
+shape_outname = "/exp/minerva/data/users/qvuong/studies/CCnumu_EN4_MnvTune_shape_only_comparison.png"
 
 cshape.Print(shape_outname)
 
 print("Saved:", shape_outname)
 
 
-
 # ============================================================
 # SAVE
 # ============================================================
 
-outname = "/exp/minerva/data/users/qvuong/studies/CCnumu_EN4_V1LECOH_JOINT_comparison.png"
+outname = (
+    "/exp/minerva/data/users/qvuong/studies/CCnumu_EN4_V1LECOH_JOINT_comparison.png"
+)
 
 canvas.Print(outname)
 

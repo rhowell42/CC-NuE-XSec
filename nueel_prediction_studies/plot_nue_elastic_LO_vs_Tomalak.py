@@ -11,16 +11,12 @@ def get_cv_hist(filename, histname, name):
     f = ROOT.TFile.Open(filename)
 
     if not f or f.IsZombie():
-        raise RuntimeError(
-            f"Could not open {filename}"
-        )
+        raise RuntimeError(f"Could not open {filename}")
 
     h = f.Get(histname)
 
     if not h:
-        raise RuntimeError(
-            f"Could not find {histname} in {filename}"
-        )
+        raise RuntimeError(f"Could not find {histname} in {filename}")
 
     # Works for both TH1D and MnvH1D.
     if hasattr(h, "GetCVHistoWithStatError"):
@@ -64,51 +60,26 @@ def main():
     )
 
     if h_lo.GetNbinsX() != h_ho.GetNbinsX():
-        raise RuntimeError(
-            "LO and HO histograms have different bin counts"
-        )
+        raise RuntimeError("LO and HO histograms have different bin counts")
 
     for i in range(1, h_lo.GetNbinsX() + 1):
         if (
-            abs(
-                h_lo.GetBinLowEdge(i)
-                - h_ho.GetBinLowEdge(i)
-            )
-            > 1.0e-9
-            or abs(
-                h_lo.GetBinWidth(i)
-                - h_ho.GetBinWidth(i)
-            )
-            > 1.0e-9
+            abs(h_lo.GetBinLowEdge(i) - h_ho.GetBinLowEdge(i)) > 1.0e-9
+            or abs(h_lo.GetBinWidth(i) - h_ho.GetBinWidth(i)) > 1.0e-9
         ):
-            raise RuntimeError(
-                f"Bin mismatch at bin {i}"
-            )
+            raise RuntimeError(f"Bin mismatch at bin {i}")
 
     print()
-    print(
-        f"LO total      = {h_lo.Integral():.8f}"
-    )
-    print(
-        f"Nominal total = {h_ho.Integral():.8f}"
-    )
+    print(f"LO total      = {h_lo.Integral():.8f}")
+    print(f"Nominal total = {h_ho.Integral():.8f}")
 
     if h_lo.Integral() != 0:
-        diff = (
-            h_ho.Integral()
-            / h_lo.Integral()
-            - 1.0
-        ) * 100.0
+        diff = (h_ho.Integral() / h_lo.Integral() - 1.0) * 100.0
 
-        print(
-            f"Total change  = {diff:+.4f}%"
-        )
+        print(f"Total change  = {diff:+.4f}%")
 
     print()
-    print(
-        "bin   range [GeV]       LO"
-        "          nominal       nominal/LO"
-    )
+    print("bin   range [GeV]       LO" "          nominal       nominal/LO")
 
     for i in range(1, h_lo.GetNbinsX() + 1):
         low = h_lo.GetBinLowEdge(i)
@@ -184,9 +155,7 @@ def main():
     h_lo.SetMaximum(1.30 * ymax)
     h_lo.SetMinimum(0.0)
 
-    h_lo.GetYaxis().SetTitle(
-        "Predicted #nu+e events"
-    )
+    h_lo.GetYaxis().SetTitle("Predicted #nu+e events")
 
     h_lo.GetXaxis().SetLabelSize(0)
     h_lo.GetXaxis().SetTitleSize(0)
@@ -224,9 +193,7 @@ def main():
 
     pad2.cd()
 
-    h_frac = h_ho.Clone(
-        "h_frac"
-    )
+    h_frac = h_ho.Clone("h_frac")
 
     h_frac.Reset()
 
@@ -238,9 +205,7 @@ def main():
         ho = h_ho.GetBinContent(i)
 
         if lo != 0.0:
-            frac = (
-                ho - lo
-            ) / lo
+            frac = (ho - lo) / lo
         else:
             frac = 0.0
 
@@ -249,47 +214,27 @@ def main():
             frac,
         )
 
-    h_frac.SetLineColor(
-        ROOT.kBlack
-    )
+    h_frac.SetLineColor(ROOT.kBlack)
 
     h_frac.SetLineWidth(2)
 
-    h_frac.GetYaxis().SetTitle(
-        "(Nominal-LO)/LO"
-    )
+    h_frac.GetYaxis().SetTitle("(Nominal-LO)/LO")
 
-    h_frac.GetXaxis().SetTitle(
-        "True electron energy [GeV]"
-    )
+    h_frac.GetXaxis().SetTitle("True electron energy [GeV]")
 
-    h_frac.GetYaxis().SetNdivisions(
-        505
-    )
+    h_frac.GetYaxis().SetNdivisions(505)
 
-    h_frac.GetYaxis().SetTitleSize(
-        0.10
-    )
+    h_frac.GetYaxis().SetTitleSize(0.10)
 
-    h_frac.GetYaxis().SetLabelSize(
-        0.08
-    )
+    h_frac.GetYaxis().SetLabelSize(0.08)
 
-    h_frac.GetYaxis().SetTitleOffset(
-        0.45
-    )
+    h_frac.GetYaxis().SetTitleOffset(0.45)
 
-    h_frac.GetXaxis().SetTitleSize(
-        0.12
-    )
+    h_frac.GetXaxis().SetTitleSize(0.12)
 
-    h_frac.GetXaxis().SetLabelSize(
-        0.09
-    )
+    h_frac.GetXaxis().SetLabelSize(0.09)
 
-    h_frac.GetXaxis().SetTitleOffset(
-        1.05
-    )
+    h_frac.GetXaxis().SetTitleOffset(1.05)
 
     max_abs = 0.0
 
@@ -299,9 +244,7 @@ def main():
     ):
         max_abs = max(
             max_abs,
-            abs(
-                h_frac.GetBinContent(i)
-            ),
+            abs(h_frac.GetBinContent(i)),
         )
 
     yrange = max(
@@ -309,13 +252,9 @@ def main():
         1.25 * max_abs,
     )
 
-    h_frac.SetMinimum(
-        -yrange
-    )
+    h_frac.SetMinimum(-yrange)
 
-    h_frac.SetMaximum(
-        yrange
-    )
+    h_frac.SetMaximum(yrange)
 
     h_frac.Draw("HIST")
 
@@ -329,14 +268,10 @@ def main():
     line.SetLineStyle(2)
     line.Draw()
 
-    canvas.SaveAs(
-        args.output
-    )
+    canvas.SaveAs(args.output)
 
     print()
-    print(
-        f"Wrote {args.output}"
-    )
+    print(f"Wrote {args.output}")
 
 
 if __name__ == "__main__":

@@ -247,11 +247,7 @@ def print_swap_ratio_check(
         start_bin, end_bin = sample_range
 
         print("")
-        print(
-            "===== {} DIRECT Nswap / Ne CHECK =====".format(
-                sample
-            )
-        )
+        print("===== {} DIRECT Nswap / Ne CHECK =====".format(sample))
 
         print(
             "{:>6s} {:>14s} {:>14s} {:>14s} {:>18s}".format(
@@ -275,15 +271,10 @@ def print_swap_ratio_check(
             else:
                 swap_over_nue = nswap / ne
 
-                denominator = (
-                    pee
-                    + pmue * swap_over_nue
-                )
+                denominator = pee + pmue * swap_over_nue
 
                 expected = (
-                    pmumu / denominator
-                    if abs(denominator) > 1e-12
-                    else float("nan")
+                    pmumu / denominator if abs(denominator) > 1e-12 else float("nan")
                 )
 
             print(
@@ -417,9 +408,7 @@ def main():
 
         osc_hists.append(osc_hist)
         ratio_hists.append(ratio_hist)
-        ratio_arrays.append(
-            np.asarray(ratio_hist, dtype=float)[1:-1]
-        )
+        ratio_arrays.append(np.asarray(ratio_hist, dtype=float)[1:-1])
 
     colors = [
         ROOT.kOrange + 7,
@@ -494,9 +483,7 @@ def main():
 
     frame = ratio_hists[0].Clone("frame_full")
     frame.Reset()
-    frame.SetTitle(
-        "Raw oscillated / raw null;Stitched bin number;Oscillated / null"
-    )
+    frame.SetTitle("Raw oscillated / raw null;Stitched bin number;Oscillated / null")
     frame.SetMinimum(0.0)
     frame.SetMaximum(1.6)
     frame.Draw("AXIS")

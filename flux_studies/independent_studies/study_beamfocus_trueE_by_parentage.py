@@ -43,27 +43,178 @@ PARENT_BRANCH_CANDIDATES = [
 
 # LE flux binning
 LE_FLUX_BINNING = [
-    0.0, 0.5, 1.0, 1.5, 2.0, 2.5, 3.0, 3.5, 4.0, 4.5,
-    5.0, 5.5, 6.0, 6.5, 7.0, 7.5, 8.0, 8.5, 9.0, 9.5,
-    10.0, 11.0, 12.0, 13.0, 14.0, 15.0, 16.0, 17.0, 18.0, 19.0,
-    20.0, 30.0, 40.0, 50.0, 60.0, 70.0, 80.0, 90.0, 100.0,
+    0.0,
+    0.5,
+    1.0,
+    1.5,
+    2.0,
+    2.5,
+    3.0,
+    3.5,
+    4.0,
+    4.5,
+    5.0,
+    5.5,
+    6.0,
+    6.5,
+    7.0,
+    7.5,
+    8.0,
+    8.5,
+    9.0,
+    9.5,
+    10.0,
+    11.0,
+    12.0,
+    13.0,
+    14.0,
+    15.0,
+    16.0,
+    17.0,
+    18.0,
+    19.0,
+    20.0,
+    30.0,
+    40.0,
+    50.0,
+    60.0,
+    70.0,
+    80.0,
+    90.0,
+    100.0,
 ]
 
 # ME flux binning
 ME_FLUX_BINNING = [
-    0.0, 0.5, 1.0, 1.5, 1.6, 1.7, 1.8, 1.9, 2.0, 2.1,
-    2.2, 2.3, 2.4, 2.5, 2.6, 2.7, 2.8, 2.9, 3.0, 3.1,
-    3.2, 3.3, 3.4, 3.5, 3.6, 3.7, 3.8, 3.9, 4.0, 4.1,
-    4.2, 4.3, 4.4, 4.5, 4.6, 4.7, 4.8, 4.9, 5.0, 5.1,
-    5.2, 5.3, 5.4, 5.5, 5.6, 5.7, 5.8, 5.9, 6.0, 6.1,
-    6.2, 6.3, 6.4, 6.5, 6.6, 6.7, 6.8, 6.9, 7.0, 7.1,
-    7.2, 7.3, 7.4, 7.5, 7.6, 7.7, 7.8, 7.9, 8.0, 8.1,
-    8.2, 8.3, 8.4, 8.5, 8.6, 8.7, 8.8, 8.9, 9.0, 9.1,
-    9.2, 9.3, 9.4, 9.5, 9.6, 9.7, 9.8, 9.9, 10.0, 10.5,
-    11.0, 11.5, 12.0, 12.5, 13.0, 13.5, 14.0, 14.5, 15.0, 15.5,
-    16.0, 16.5, 17.0, 17.5, 18.0, 18.5, 19.0, 19.5, 20.0, 21.0,
-    22.0, 23.0, 24.0, 25.0, 26.0, 27.0, 28.0, 29.0, 30.0, 35.0,
-    40.0, 45.0, 50.0, 55.0, 60.0, 70.0, 80.0, 90.0, 100.0,
+    0.0,
+    0.5,
+    1.0,
+    1.5,
+    1.6,
+    1.7,
+    1.8,
+    1.9,
+    2.0,
+    2.1,
+    2.2,
+    2.3,
+    2.4,
+    2.5,
+    2.6,
+    2.7,
+    2.8,
+    2.9,
+    3.0,
+    3.1,
+    3.2,
+    3.3,
+    3.4,
+    3.5,
+    3.6,
+    3.7,
+    3.8,
+    3.9,
+    4.0,
+    4.1,
+    4.2,
+    4.3,
+    4.4,
+    4.5,
+    4.6,
+    4.7,
+    4.8,
+    4.9,
+    5.0,
+    5.1,
+    5.2,
+    5.3,
+    5.4,
+    5.5,
+    5.6,
+    5.7,
+    5.8,
+    5.9,
+    6.0,
+    6.1,
+    6.2,
+    6.3,
+    6.4,
+    6.5,
+    6.6,
+    6.7,
+    6.8,
+    6.9,
+    7.0,
+    7.1,
+    7.2,
+    7.3,
+    7.4,
+    7.5,
+    7.6,
+    7.7,
+    7.8,
+    7.9,
+    8.0,
+    8.1,
+    8.2,
+    8.3,
+    8.4,
+    8.5,
+    8.6,
+    8.7,
+    8.8,
+    8.9,
+    9.0,
+    9.1,
+    9.2,
+    9.3,
+    9.4,
+    9.5,
+    9.6,
+    9.7,
+    9.8,
+    9.9,
+    10.0,
+    10.5,
+    11.0,
+    11.5,
+    12.0,
+    12.5,
+    13.0,
+    13.5,
+    14.0,
+    14.5,
+    15.0,
+    15.5,
+    16.0,
+    16.5,
+    17.0,
+    17.5,
+    18.0,
+    18.5,
+    19.0,
+    19.5,
+    20.0,
+    21.0,
+    22.0,
+    23.0,
+    24.0,
+    25.0,
+    26.0,
+    27.0,
+    28.0,
+    29.0,
+    30.0,
+    35.0,
+    40.0,
+    45.0,
+    50.0,
+    55.0,
+    60.0,
+    70.0,
+    80.0,
+    90.0,
+    100.0,
 ]
 
 
@@ -95,11 +246,7 @@ def passes_compute_flux_fv(vtx):
 
     sqrt3 = math.sqrt(3.0)
 
-    return (
-        ay < 850.0 / sqrt3
-        or
-        ay < 850.0 * 2.0 / sqrt3 - ax / sqrt3
-    )
+    return ay < 850.0 / sqrt3 or ay < 850.0 * 2.0 / sqrt3 - ax / sqrt3
 
 
 def classify_parent(parent_pdg):
@@ -150,10 +297,7 @@ def find_parent_branch(chain, requested=None):
             )
         return requested
 
-    found = [
-        name for name in PARENT_BRANCH_CANDIDATES
-        if chain.GetBranch(name)
-    ]
+    found = [name for name in PARENT_BRANCH_CANDIDATES if chain.GetBranch(name)]
 
     if len(found) == 1:
         return found[0]
@@ -361,17 +505,11 @@ def main():
     resolved_parent_branch = None
 
     # Raw immediate-parent PDG bookkeeping, after the full truth selection.
-    parent_pdg_counts = {
-        name: Counter()
-        for name, _, _ in SPECIES
-    }
+    parent_pdg_counts = {name: Counter() for name, _, _ in SPECIES}
 
     for ifilelist, filelist in enumerate(args.filelist, start=1):
 
-        if (
-            args.max_events >= 0
-            and total_entries_processed >= args.max_events
-        ):
+        if args.max_events >= 0 and total_entries_processed >= args.max_events:
             break
 
         chain = ROOT.TChain(args.tree)
@@ -549,7 +687,8 @@ def main():
                         edges,
                         enu_gev,
                         side="right",
-                    ) - 1
+                    )
+                    - 1
                 )
 
                 if ibin < 0 or ibin >= len(edges) - 1:
@@ -567,9 +706,7 @@ def main():
                         continue
 
                     a["cv_sums"][ispecies, ip, ibin] += cv
-                    a["universe_sums"][ispecies, ip, ibin, :] += (
-                        cv * beam_relative
-                    )
+                    a["universe_sums"][ispecies, ip, ibin, :] += cv * beam_relative
 
         total_entries_processed += playlist_n_entries
 
@@ -579,9 +716,7 @@ def main():
         print("Playlist FV passing:", playlist_fv_pass)
         print("Cumulative entries processed:", total_entries_processed)
 
-        playlist_completed_fully = (
-            playlist_n_entries == playlist_entries_available
-        )
+        playlist_completed_fully = playlist_n_entries == playlist_entries_available
 
         if playlist_completed_fully:
             completed_filelists.append(filelist)
@@ -687,8 +822,7 @@ def main():
                         continue
 
                     weights[ispecies, iparent, ibin, :] = (
-                        a["universe_sums"][ispecies, iparent, ibin, :]
-                        / cvsum
+                        a["universe_sums"][ispecies, iparent, ibin, :] / cvsum
                     )
 
                     w = weights[ispecies, iparent, ibin, :]
@@ -701,9 +835,7 @@ def main():
                     d = w - 1.0
 
                     mean_shift[ispecies, iparent, ibin] = np.mean(d)
-                    sigma_cv[ispecies, iparent, ibin] = np.sqrt(
-                        np.mean(d * d)
-                    )
+                    sigma_cv[ispecies, iparent, ibin] = np.sqrt(np.mean(d * d))
 
                     if len(w) > 1:
                         sigma_centered[ispecies, iparent, ibin] = np.std(
@@ -727,9 +859,7 @@ def main():
     fout = ROOT.TFile.Open(args.output, "RECREATE")
 
     if not fout or fout.IsZombie():
-        raise RuntimeError(
-            "Could not create output ROOT file: {}".format(args.output)
-        )
+        raise RuntimeError("Could not create output ROOT file: {}".format(args.output))
 
     for tag, edges in binnings.items():
         r = results[tag]
@@ -770,25 +900,19 @@ def main():
                 for ibin in range(len(edges) - 1):
                     rb = ibin + 1
 
-                    if np.isfinite(
-                        r["sigma_cv"][ispecies, iparent, ibin]
-                    ):
+                    if np.isfinite(r["sigma_cv"][ispecies, iparent, ibin]):
                         h_sigma_cv.SetBinContent(
                             rb,
                             r["sigma_cv"][ispecies, iparent, ibin],
                         )
 
-                    if np.isfinite(
-                        r["sigma_centered"][ispecies, iparent, ibin]
-                    ):
+                    if np.isfinite(r["sigma_centered"][ispecies, iparent, ibin]):
                         h_sigma_centered.SetBinContent(
                             rb,
                             r["sigma_centered"][ispecies, iparent, ibin],
                         )
 
-                    if np.isfinite(
-                        r["mean_shift"][ispecies, iparent, ibin]
-                    ):
+                    if np.isfinite(r["mean_shift"][ispecies, iparent, ibin]):
                         h_mean_shift.SetBinContent(
                             rb,
                             r["mean_shift"][ispecies, iparent, ibin],
@@ -853,63 +977,67 @@ def main():
             with open(csv_path, "w") as csvfile:
                 writer = csv.writer(csvfile)
 
-                writer.writerow([
-                    "E_low",
-                    "E_high",
-                    "species",
-                    "parent",
-                    "N",
-                    "N_skipped",
-                    "mean_shift",
-                    "sigma_cv",
-                    "sigma_centered",
-                ])
+                writer.writerow(
+                    [
+                        "E_low",
+                        "E_high",
+                        "species",
+                        "parent",
+                        "N",
+                        "N_skipped",
+                        "mean_shift",
+                        "sigma_cv",
+                        "sigma_centered",
+                    ]
+                )
 
                 for ispecies, (species_name, _, _) in enumerate(SPECIES):
                     for iparent, parent_name in enumerate(PARENT_CATEGORIES):
                         for ibin in range(len(edges) - 1):
 
-                            writer.writerow([
-                                "{:.6f}".format(edges[ibin]),
-                                "{:.6f}".format(edges[ibin + 1]),
-                                species_name,
-                                parent_name,
-                                int(
-                                    r["event_counts"][
-                                        ispecies,
-                                        iparent,
-                                        ibin,
-                                    ]
-                                ),
-                                int(
-                                    r["skipped_counts"][
-                                        ispecies,
-                                        iparent,
-                                        ibin,
-                                    ]
-                                ),
-                                "{:.10e}".format(
-                                    r["mean_shift"][
-                                        ispecies,
-                                        iparent,
-                                        ibin,
-                                    ]
-                                ),
-                                "{:.10e}".format(
-                                    r["sigma_cv"][
-                                        ispecies,
-                                        iparent,
-                                        ibin,
-                                    ]
-                                ),
-                                "{:.10e}".format(
-                                    r["sigma_centered"][
-                                        ispecies,
-                                        iparent,
-                                        ibin,
-                                    ]
-                                ),
-                            ])
+                            writer.writerow(
+                                [
+                                    "{:.6f}".format(edges[ibin]),
+                                    "{:.6f}".format(edges[ibin + 1]),
+                                    species_name,
+                                    parent_name,
+                                    int(
+                                        r["event_counts"][
+                                            ispecies,
+                                            iparent,
+                                            ibin,
+                                        ]
+                                    ),
+                                    int(
+                                        r["skipped_counts"][
+                                            ispecies,
+                                            iparent,
+                                            ibin,
+                                        ]
+                                    ),
+                                    "{:.10e}".format(
+                                        r["mean_shift"][
+                                            ispecies,
+                                            iparent,
+                                            ibin,
+                                        ]
+                                    ),
+                                    "{:.10e}".format(
+                                        r["sigma_cv"][
+                                            ispecies,
+                                            iparent,
+                                            ibin,
+                                        ]
+                                    ),
+                                    "{:.10e}".format(
+                                        r["sigma_centered"][
+                                            ispecies,
+                                            iparent,
+                                            ibin,
+                                        ]
+                                    ),
+                                ]
+                            )
 
             print("Wrote CSV output:", csv_path)
 
@@ -931,11 +1059,7 @@ def main():
 
             for iparent, parent_name in enumerate(PARENT_CATEGORIES):
 
-                total_n = int(
-                    np.sum(
-                        r["event_counts"][ispecies, iparent, :]
-                    )
-                )
+                total_n = int(np.sum(r["event_counts"][ispecies, iparent, :]))
 
                 if total_n == 0:
                     continue

@@ -112,10 +112,7 @@ def get_hist(f, name):
 
 def get_cv(hist):
     return np.array(
-        [
-            hist.GetBinContent(i)
-            for i in range(1, hist.GetNbinsX() + 1)
-        ],
+        [hist.GetBinContent(i) for i in range(1, hist.GetNbinsX() + 1)],
         dtype=float,
     )
 
@@ -155,9 +152,7 @@ def fractional_shifts(hist, band_name):
 
     good = cv != 0.0
 
-    delta[:, good] = (
-        universes[:, good] - cv[good]
-    ) / cv[good]
+    delta[:, good] = (universes[:, good] - cv[good]) / cv[good]
 
     return cv, delta
 
@@ -225,11 +220,7 @@ def analyze_response_case(
         dm = d_direct[:, idx_mu0 + ibin]
         dr = d_ratio[:, idx_ratio0 + ibin]
 
-        good = (
-            np.isfinite(de)
-            & np.isfinite(dm)
-            & np.isfinite(dr)
-        )
+        good = np.isfinite(de) & np.isfinite(dm) & np.isfinite(dr)
 
         de = de[good]
         dm = dm[good]
@@ -258,6 +249,7 @@ def analyze_response_case(
         "sigma_diff": np.asarray(sigma_diff),
         "rho": np.asarray(rho),
     }
+
 
 def print_table(label, result):
     print()
@@ -440,9 +432,7 @@ def plot_change(
 ):
     x = np.arange(1, len(new["sigma_ratio"]) + 1)
 
-    diff = 100.0 * (
-        new["sigma_ratio"] - old["sigma_ratio"]
-    )
+    diff = 100.0 * (new["sigma_ratio"] - old["sigma_ratio"])
 
     fig, ax = plt.subplots(figsize=(8, 5))
 
@@ -455,15 +445,9 @@ def plot_change(
     )
 
     ax.set_xlabel("CC reconstructed-energy bin")
-    ax.set_ylabel(
-        r"New $-$ old $\sigma_{\mu/e}$ [percentage points]"
-    )
+    ax.set_ylabel(r"New $-$ old $\sigma_{\mu/e}$ [percentage points]")
 
-    ax.set_title(
-        "{} change in residual flux uncertainty".format(
-            beam_label
-        )
-    )
+    ax.set_title("{} change in residual flux uncertainty".format(beam_label))
 
     ax.grid(True, alpha=0.25)
 

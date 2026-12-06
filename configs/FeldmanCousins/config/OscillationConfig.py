@@ -1,7 +1,6 @@
-
 """
-  PlotConfig.py:
-   Centralization of common plotting configurations.
+PlotConfig.py:
+ Centralization of common plotting configurations.
 """
 
 SELECTION_TEMPLATE = "Reco Energy vs L/E"

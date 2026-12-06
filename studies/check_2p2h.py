@@ -1,4 +1,3 @@
-
 import os
 import ROOT
 
@@ -60,7 +59,6 @@ for name in ["E_avail_CCNuMu2p2h", "Lepton_Pt_CCNuMu2p2h"]:
     print(f"  Difference:            {combined - expected:.8e}")
 
 
-
 f = ROOT.TFile.Open(files["combined"])
 
 print("\n=== CCNuMu composition ===")
@@ -76,10 +74,7 @@ for key in f.GetListOfKeys():
     if not h.InheritsFrom("TH1"):
         continue
 
-    integral = sum(
-        h.GetBinContent(i)
-        for i in range(h.GetNcells())
-    )
+    integral = sum(h.GetBinContent(i) for i in range(h.GetNcells()))
 
     print(f"{name:45s} {integral:15.3f}")
 

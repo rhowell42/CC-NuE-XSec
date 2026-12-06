@@ -44,8 +44,7 @@ def get_hist(path, name):
         edges.append(h_mnv.GetBinLowEdge(i))
 
     edges.append(
-        h_mnv.GetBinLowEdge(h_mnv.GetNbinsX())
-        + h_mnv.GetBinWidth(h_mnv.GetNbinsX())
+        h_mnv.GetBinLowEdge(h_mnv.GetNbinsX()) + h_mnv.GetBinWidth(h_mnv.GetNbinsX())
     )
 
     from array import array
@@ -89,8 +88,7 @@ def main():
 
         if abs(x_old - x_new) > 1e-12:
             raise RuntimeError(
-                f"Bin-edge mismatch at edge {i}: "
-                f"old={x_old}, new={x_new}"
+                f"Bin-edge mismatch at edge {i}: " f"old={x_old}, new={x_new}"
             )
 
     print()
@@ -139,10 +137,7 @@ def main():
     print(f"Old total     = {old_total:.8f}")
     print(f"Tomalak total = {new_total:.8f}")
     print(f"Difference    = {new_total - old_total:+.8f}")
-    print(
-        f"Fractional    = "
-        f"{100.0 * (new_total - old_total) / old_total:+.6f}%"
-    )
+    print(f"Fractional    = " f"{100.0 * (new_total - old_total) / old_total:+.6f}%")
     print()
 
     # ----------------------------------------------------------
@@ -285,13 +280,9 @@ def main():
 
     h_ratio.SetTitle("")
 
-    h_ratio.GetXaxis().SetTitle(
-        "True lepton energy E_{l}^{true} [GeV]"
-    )
+    h_ratio.GetXaxis().SetTitle("True lepton energy E_{l}^{true} [GeV]")
 
-    h_ratio.GetYaxis().SetTitle(
-        "Tomalak / Valencia"
-    )
+    h_ratio.GetYaxis().SetTitle("Tomalak / Valencia")
 
     h_ratio.GetXaxis().SetTitleSize(0.12)
     h_ratio.GetXaxis().SetLabelSize(0.10)

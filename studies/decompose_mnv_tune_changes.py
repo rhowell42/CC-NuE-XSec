@@ -106,6 +106,7 @@ INT_TYPES = {
 # ROOT UTILITIES
 # ============================================================
 
+
 def file_path(mode, tag):
     c = SAMPLES[mode]
 
@@ -130,9 +131,7 @@ def get_hist(f, name):
     obj = f.Get(name)
 
     if not obj:
-        raise RuntimeError(
-            f"Missing '{name}' in {f.GetName()}"
-        )
+        raise RuntimeError(f"Missing '{name}' in {f.GetName()}")
 
     if hasattr(obj, "GetCVHistoWithStatError"):
         h = obj.GetCVHistoWithStatError()
@@ -215,6 +214,7 @@ def load_pair(fbase, ftune, name, scale):
 # ============================================================
 # INTEGRALS
 # ============================================================
+
 
 def integral_1d(h, low=-float("inf"), high=float("inf")):
     total = 0.0
@@ -304,9 +304,8 @@ def check_closure(label, components, total):
 # ONE-DIMENSIONAL DECOMPOSITION
 # ============================================================
 
-def audit_regions(
-    fbase, ftune, hist_name, regions, scale, reference_delta
-):
+
+def audit_regions(fbase, ftune, hist_name, regions, scale, reference_delta):
     a, b = load_pair(fbase, ftune, hist_name, scale)
 
     print("\n" + "=" * 110)
@@ -321,16 +320,12 @@ def audit_regions(
         va = integral_1d(a, low, high)
         vb = integral_1d(b, low, high)
 
-        changes.append(
-            describe_change(name, va, vb, reference_delta)
-        )
+        changes.append(describe_change(name, va, vb, reference_delta))
 
     check_closure(hist_name, changes, reference_delta)
 
 
-def audit_interaction_types(
-    fbase, ftune, scale, reference_delta
-):
+def audit_interaction_types(fbase, ftune, scale, reference_delta):
     a, b = load_pair(fbase, ftune, "mc_intType", scale)
 
     print("\n" + "=" * 110)
@@ -350,23 +345,12 @@ def audit_interaction_types(
         va = a.GetBinContent(i)
         vb = b.GetBinContent(i)
 
-        changes.append(
-            describe_change(
-                f"{name} ({code})",
-                va, vb, reference_delta
-            )
-        )
+        changes.append(describe_change(f"{name} ({code})", va, vb, reference_delta))
 
-    check_closure(
-        "interaction types",
-        changes,
-        reference_delta
-    )
+    check_closure("interaction types", changes, reference_delta)
 
 
-def audit_pion_counts(
-    fbase, ftune, scale, reference_delta
-):
+def audit_pion_counts(fbase, ftune, scale, reference_delta):
     for name in [
         "true_n_beamsign_pion",
         "true_n_piplus",
@@ -380,15 +364,10 @@ def audit_pion_counts(
             ("2+ pions", 1.5, float("inf")),
         ]
 
-        audit_regions(
-            fbase, ftune, name, regions,
-            scale, reference_delta
-        )
+        audit_regions(fbase, ftune, name, regions, scale, reference_delta)
 
 
-def audit_eligibility(
-    fbase, ftune, name, scale, reference_delta
-):
+def audit_eligibility(fbase, ftune, name, scale, reference_delta):
     a, b = load_pair(fbase, ftune, name, scale)
 
     print("\n" + "=" * 110)
@@ -403,20 +382,14 @@ def audit_eligibility(
     n1a = integral_1d(a, 0.5, 1.5)
     n1b = integral_1d(b, 0.5, 1.5)
 
-    d0 = describe_change(
-        "Ineligible", n0a, n0b, reference_delta
-    )
-    d1 = describe_change(
-        "Eligible", n1a, n1b, reference_delta
-    )
+    d0 = describe_change("Ineligible", n0a, n0b, reference_delta)
+    d1 = describe_change("Eligible", n1a, n1b, reference_delta)
 
     total_base = n0a + n1a
     eligible_fraction = n1a / total_base if total_base else 0.0
     mean_weight = n1b / n1a if n1a else float("nan")
 
-    predicted_fractional_change = (
-        eligible_fraction * (mean_weight - 1.0)
-    )
+    predicted_fractional_change = eligible_fraction * (mean_weight - 1.0)
 
     print("\nELIGIBILITY EXPLANATION")
     print(f"  Baseline total:             {total_base:.3f}")
@@ -424,32 +397,20 @@ def audit_eligibility(
     print(f"  Baseline ineligible:        {n0a:.3f}")
     print(f"  Eligible fraction:         {100 * eligible_fraction:.4f}%")
     print(f"  Mean eligible correction:  {mean_weight:.6f}")
-    print(
-        f"  Change from eligibility:   "
-        f"{100 * predicted_fractional_change:.4f}%"
-    )
-    print(
-        f"  Observed eligible delta:   {d1:.3f}"
-    )
-    print(
-        f"  Observed ineligible delta: {d0:.3f}"
-    )
+    print(f"  Change from eligibility:   " f"{100 * predicted_fractional_change:.4f}%")
+    print(f"  Observed eligible delta:   {d1:.3f}")
+    print(f"  Observed ineligible delta: {d0:.3f}")
 
-    check_closure(
-        "eligibility",
-        [d0, d1],
-        reference_delta
-    )
+    check_closure("eligibility", [d0, d1], reference_delta)
 
 
 # ============================================================
 # TWO-DIMENSIONAL DECOMPOSITION
 # ============================================================
 
+
 def audit_w_q2(fbase, ftune, scale, reference_delta):
-    a, b = load_pair(
-        fbase, ftune, "trueW_trueQ2", scale
-    )
+    a, b = load_pair(fbase, ftune, "trueW_trueQ2", scale)
 
     print("\n" + "=" * 110)
     print("JOINT W-Q2 DISTRIBUTION")
@@ -462,24 +423,14 @@ def audit_w_q2(fbase, ftune, scale, reference_delta):
 
     for wlow, whigh in W_BINS:
 
-        print(
-            f"\nW = {wlow:.2f} to "
-            f"{whigh if math.isfinite(whigh) else 'inf'} GeV"
-        )
+        print(f"\nW = {wlow:.2f} to " f"{whigh if math.isfinite(whigh) else 'inf'} GeV")
 
         for qlow, qhigh in Q2_BINS:
 
-            va = integral_2d(
-                a, wlow, whigh, qlow, qhigh
-            )
-            vb = integral_2d(
-                b, wlow, whigh, qlow, qhigh
-            )
+            va = integral_2d(a, wlow, whigh, qlow, qhigh)
+            vb = integral_2d(b, wlow, whigh, qlow, qhigh)
 
-            label = (
-                f"Q2 {qlow:.2f}-"
-                f"{qhigh if math.isfinite(qhigh) else 'inf'}"
-            )
+            label = f"Q2 {qlow:.2f}-" f"{qhigh if math.isfinite(qhigh) else 'inf'}"
 
             delta = vb - va
             all_changes.append(delta)
@@ -488,23 +439,13 @@ def audit_w_q2(fbase, ftune, scale, reference_delta):
             if abs(delta) < 0.01:
                 continue
 
-            describe_change(
-                label, va, vb, reference_delta
-            )
+            describe_change(label, va, vb, reference_delta)
 
-    check_closure(
-        "W-Q2 grid",
-        all_changes,
-        reference_delta
-    )
+    check_closure("W-Q2 grid", all_changes, reference_delta)
 
 
-def audit_energy_q2(
-    fbase, ftune, scale, reference_delta
-):
-    a, b = load_pair(
-        fbase, ftune, "trueEnu_trueQ2", scale
-    )
+def audit_energy_q2(fbase, ftune, scale, reference_delta):
+    a, b = load_pair(fbase, ftune, "trueEnu_trueQ2", scale)
 
     print("\n" + "=" * 110)
     print("TRUE ENERGY VS TRUE Q2")
@@ -515,12 +456,8 @@ def audit_energy_q2(
 
     for ename, elow, ehigh in ENERGY_REGIONS:
 
-        base_energy = integral_2d(
-            a, elow, ehigh
-        )
-        tuned_energy = integral_2d(
-            b, elow, ehigh
-        )
+        base_energy = integral_2d(a, elow, ehigh)
+        tuned_energy = integral_2d(b, elow, ehigh)
 
         energy_delta = tuned_energy - base_energy
 
@@ -537,36 +474,20 @@ def audit_energy_q2(
         changes = []
 
         for qlow, qhigh in Q2_BINS:
-            va = integral_2d(
-                a, elow, ehigh, qlow, qhigh
-            )
-            vb = integral_2d(
-                b, elow, ehigh, qlow, qhigh
-            )
+            va = integral_2d(a, elow, ehigh, qlow, qhigh)
+            vb = integral_2d(b, elow, ehigh, qlow, qhigh)
 
-            label = (
-                f"Q2 {qlow:.2f}-"
-                f"{qhigh if math.isfinite(qhigh) else 'inf'}"
-            )
+            label = f"Q2 {qlow:.2f}-" f"{qhigh if math.isfinite(qhigh) else 'inf'}"
 
-            changes.append(
-                describe_change(
-                    label,
-                    va, vb,
-                    energy_delta
-                )
-            )
+            changes.append(describe_change(label, va, vb, energy_delta))
 
-        check_closure(
-            f"{ename} / Q2",
-            changes,
-            energy_delta
-        )
+        check_closure(f"{ename} / Q2", changes, energy_delta)
 
 
 # ============================================================
 # MAIN
 # ============================================================
+
 
 def run(mode, test_name, test):
     fbase = open_file(mode, BASELINE)
@@ -579,9 +500,7 @@ def run(mode, test_name, test):
 
         # Use the interaction-type histogram as the
         # common full-population normalization reference.
-        hbase, htune = load_pair(
-            fbase, ftune, "mc_intType", scale
-        )
+        hbase, htune = load_pair(fbase, ftune, "mc_intType", scale)
 
         base_total = integral_1d(hbase)
         tuned_total = integral_1d(htune)
@@ -602,58 +521,45 @@ def run(mode, test_name, test):
         print(f"\nBaseline selected yield: {base_total:.3f}")
         print(f"Tuned selected yield:    {tuned_total:.3f}")
         print(f"Absolute difference:     {total_delta:+.3f}")
-        print(
-            f"Relative difference:     "
-            f"{pct(total_delta, base_total):+.4f}%"
-        )
+        print(f"Relative difference:     " f"{pct(total_delta, base_total):+.4f}%")
 
-        audit_interaction_types(
-            fbase, ftune, scale, total_delta
-        )
+        audit_interaction_types(fbase, ftune, scale, total_delta)
 
-        audit_eligibility(
-            fbase, ftune,
-            test["eligibility"],
-            scale, total_delta
-        )
+        audit_eligibility(fbase, ftune, test["eligibility"], scale, total_delta)
 
-        audit_pion_counts(
-            fbase, ftune, scale, total_delta
-        )
+        audit_pion_counts(fbase, ftune, scale, total_delta)
 
         audit_regions(
-            fbase, ftune, "mc_w_raw",
+            fbase,
+            ftune,
+            "mc_w_raw",
             [
-                (
-                    f"W {low:.2f}-"
-                    f"{high if math.isfinite(high) else 'inf'}",
-                    low, high
-                )
+                (f"W {low:.2f}-" f"{high if math.isfinite(high) else 'inf'}", low, high)
                 for low, high in W_BINS
             ],
-            scale, total_delta
+            scale,
+            total_delta,
         )
 
         audit_regions(
-            fbase, ftune, "Q2",
+            fbase,
+            ftune,
+            "Q2",
             [
                 (
-                    f"Q2 {low:.2f}-"
-                    f"{high if math.isfinite(high) else 'inf'}",
-                    low, high
+                    f"Q2 {low:.2f}-" f"{high if math.isfinite(high) else 'inf'}",
+                    low,
+                    high,
                 )
                 for low, high in Q2_BINS
             ],
-            scale, total_delta
+            scale,
+            total_delta,
         )
 
-        audit_w_q2(
-            fbase, ftune, scale, total_delta
-        )
+        audit_w_q2(fbase, ftune, scale, total_delta)
 
-        audit_energy_q2(
-            fbase, ftune, scale, total_delta
-        )
+        audit_energy_q2(fbase, ftune, scale, total_delta)
 
     finally:
         fbase.Close()
@@ -671,11 +577,7 @@ def main():
 
     args = parser.parse_args()
 
-    modes = (
-        ["FHC", "RHC"]
-        if args.mode == "all"
-        else [args.mode]
-    )
+    modes = ["FHC", "RHC"] if args.mode == "all" else [args.mode]
 
     for mode in modes:
         for name, test in TESTS.items():

@@ -25,7 +25,7 @@ t.Scan(
     "MasterAnaDev_minos_trk_vtx_z",
     "MasterAnaDev_minos_trk_vtx_z > -900000",
     "",
-    30
+    30,
 )
 
 
@@ -33,11 +33,7 @@ from collections import Counter
 
 branch = "MasterAnaDev_minos_trk_vtx_z"
 
-n = t.Draw(
-    branch,
-    branch + " > 0",
-    "goff"
-)
+n = t.Draw(branch, branch + " > 0", "goff")
 
 values = [t.GetV1()[i] for i in range(n)]
 

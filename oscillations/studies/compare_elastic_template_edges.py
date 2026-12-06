@@ -24,10 +24,7 @@ hist_names = [
 
 
 def get_edges(axis):
-    edges = [
-        axis.GetBinLowEdge(i)
-        for i in range(1, axis.GetNbins() + 1)
-    ]
+    edges = [axis.GetBinLowEdge(i) for i in range(1, axis.GetNbins() + 1)]
     edges.append(axis.GetBinUpEdge(axis.GetNbins()))
     return edges
 

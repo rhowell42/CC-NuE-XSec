@@ -65,18 +65,13 @@ def get_mnv_hist(root_file, hist_name):
     f = ROOT.TFile.Open(root_file)
 
     if not f or f.IsZombie():
-        raise RuntimeError(
-            f"Could not open file: {root_file}"
-        )
+        raise RuntimeError(f"Could not open file: {root_file}")
 
     h = f.Get(hist_name)
 
     if not h:
         f.Close()
-        raise RuntimeError(
-            f"Could not find histogram {hist_name} "
-            f"in {root_file}"
-        )
+        raise RuntimeError(f"Could not find histogram {hist_name} " f"in {root_file}")
 
     # Do NOT Clone(), SetDirectory(0), or close the file here.
     ROOT.SetOwnership(h, False)
@@ -119,13 +114,9 @@ def make_output_mnvh1d(
             n_universes,
         )
 
-    h.GetXaxis().SetTitle(
-        "True lepton energy E_{l}^{true} [GeV]"
-    )
+    h.GetXaxis().SetTitle("True lepton energy E_{l}^{true} [GeV]")
 
-    h.GetYaxis().SetTitle(
-        "Predicted #nu-e events"
-    )
+    h.GetYaxis().SetTitle("Predicted #nu-e events")
 
     return h
 
@@ -135,9 +126,7 @@ def copy_plain_to_hist(
     h_dest,
 ):
     if h_plain.GetNbinsX() != h_dest.GetNbinsX():
-        raise RuntimeError(
-            "Histogram bin-count mismatch"
-        )
+        raise RuntimeError("Histogram bin-count mismatch")
 
     for i in range(
         0,
@@ -169,18 +158,12 @@ def _read_two_column_csv(path):
             if not line or line.startswith("#"):
                 continue
 
-            fields = [
-                x.strip()
-                for x in line.split(",")
-            ]
+            fields = [x.strip() for x in line.split(",")]
 
             if len(fields) < 2:
                 continue
 
-            if (
-                fields[0] == ""
-                or fields[1] == ""
-            ):
+            if fields[0] == "" or fields[1] == "":
                 continue
 
             try:
@@ -194,8 +177,7 @@ def _read_two_column_csv(path):
 
     if len(xs) < 7:
         raise RuntimeError(
-            f"Need at least 7 points for a pol6 fit; "
-            f"got {len(xs)} from {path}"
+            f"Need at least 7 points for a pol6 fit; " f"got {len(xs)} from {path}"
         )
 
     return xs, ys
@@ -234,14 +216,10 @@ def _fit_pol6_csv(path, name):
 
     if int(status) != 0:
         raise RuntimeError(
-            f"pol6 fit failed for {path} "
-            f"with ROOT fit status {int(status)}"
+            f"pol6 fit failed for {path} " f"with ROOT fit status {int(status)}"
         )
 
-    return [
-        func.GetParameter(i)
-        for i in range(7)
-    ]
+    return [func.GetParameter(i) for i in range(7)]
 
 
 class RadCorrTomalak:
@@ -267,34 +245,23 @@ class RadCorrTomalak:
             f"tomalak_pol6_{label}_f10",
         )
 
-        print(
-            f"Tomalak pol6 coefficients for {label}:"
-        )
+        print(f"Tomalak pol6 coefficients for {label}:")
 
         print(
             "  E_nu = 1 GeV :",
-            " ".join(
-                f"{x:.12e}"
-                for x in self.a
-            ),
+            " ".join(f"{x:.12e}" for x in self.a),
         )
 
         print(
             "  E_nu = 10 GeV:",
-            " ".join(
-                f"{x:.12e}"
-                for x in self.b
-            ),
+            " ".join(f"{x:.12e}" for x in self.b),
         )
 
     def get(self, Enu, y):
         if Enu <= 0.0:
             return 0.0
 
-        log_interp = (
-            math.log(Enu)
-            / math.log(10.0)
-        )
+        log_interp = math.log(Enu) / math.log(10.0)
 
         rad_percent = 0.0
         y_power = 1.0
@@ -303,14 +270,9 @@ class RadCorrTomalak:
             self.a,
             self.b,
         ):
-            coeff = (
-                ak
-                + (bk - ak) * log_interp
-            )
+            coeff = ak + (bk - ak) * log_interp
 
-            rad_percent += (
-                coeff * y_power
-            )
+            rad_percent += coeff * y_power
 
             y_power *= y
 
@@ -331,18 +293,13 @@ def get_tomalak_couplings(flavor):
         cLL = CLL_TOMALAK_NUMU
 
     else:
-        raise ValueError(
-            f"Unknown flavor: {flavor}"
-        )
+        raise ValueError(f"Unknown flavor: {flavor}")
 
     return cLL, CLR_TOMALAK
 
 
 def te_max(Enu):
-    return (
-        2.0 * Enu * Enu
-        / (ME + 2.0 * Enu)
-    )
+    return 2.0 * Enu * Enu / (ME + 2.0 * Enu)
 
 
 def dsigma_dTe_tomalak(
@@ -359,10 +316,7 @@ def dsigma_dTe_tomalak(
     if Enu <= 0.0:
         return 0.0
 
-    if (
-        Te <= 0.0
-        or Te > te_max(Enu)
-    ):
+    if Te <= 0.0 or Te > te_max(Enu):
         return 0.0
 
     y = Te / Enu
@@ -370,30 +324,16 @@ def dsigma_dTe_tomalak(
     if not (0.0 < y < 1.0):
         return 0.0
 
-    cLL, cLR = get_tomalak_couplings(
-        flavor
-    )
+    cLL, cLR = get_tomalak_couplings(flavor)
 
-    factor = (
-        ME
-        * Enu
-        / (4.0 * math.pi)
-    )
+    factor = ME * Enu / (4.0 * math.pi)
 
     if flavor in (
         "nue",
         "numu",
     ):
         bracket = (
-            cLL * cLL
-            + cLR * cLR
-            * (1.0 - y)
-            * (1.0 - y)
-            - cLL
-            * cLR
-            * ME
-            * y
-            / Enu
+            cLL * cLL + cLR * cLR * (1.0 - y) * (1.0 - y) - cLL * cLR * ME * y / Enu
         )
 
     elif flavor in (
@@ -401,30 +341,17 @@ def dsigma_dTe_tomalak(
         "numubar",
     ):
         bracket = (
-            cLR * cLR
-            + cLL * cLL
-            * (1.0 - y)
-            * (1.0 - y)
-            - cLR
-            * cLL
-            * ME
-            * y
-            / Enu
+            cLR * cLR + cLL * cLL * (1.0 - y) * (1.0 - y) - cLR * cLL * ME * y / Enu
         )
 
     else:
-        raise ValueError(
-            f"Unknown flavor: {flavor}"
-        )
+        raise ValueError(f"Unknown flavor: {flavor}")
 
     # ----------------------------------------------------------
     # Base Tomalak differential cross section
     # ----------------------------------------------------------
 
-    dsigma_dy = (
-        factor
-        * bracket
-    )
+    dsigma_dy = factor * bracket
 
     # ----------------------------------------------------------
     # Tomalak radiative correction
@@ -435,9 +362,7 @@ def dsigma_dTe_tomalak(
         y,
     )
 
-    dsigma_dy *= (
-        1.0 + delta
-    )
+    dsigma_dy *= 1.0 + delta
 
     # ----------------------------------------------------------
     # Temporary total-cross-section normalization correction
@@ -447,21 +372,13 @@ def dsigma_dTe_tomalak(
     # electron flavors unchanged
     # ----------------------------------------------------------
 
-    xsec_scale = (
-        TOMALAK_TOTAL_XSEC_SCALE[
-            flavor
-        ]
-    )
+    xsec_scale = TOMALAK_TOTAL_XSEC_SCALE[flavor]
 
     dsigma_dy *= xsec_scale
 
     # Convert d sigma / d y -> d sigma / d T_e
     # and GeV^-2 -> cm^2.
-    return (
-        dsigma_dy
-        / Enu
-        * GEV2_TO_CM2
-    )
+    return dsigma_dy / Enu * GEV2_TO_CM2
 
 
 def fold_one_flux(
@@ -481,9 +398,7 @@ def fold_one_flux(
         area_factor = 1.0
 
     else:
-        raise ValueError(
-            "flux_area_unit must be 'm2' or 'cm2'"
-        )
+        raise ValueError("flux_area_unit must be 'm2' or 'cm2'")
 
     total = 0.0
 
@@ -496,18 +411,10 @@ def fold_one_flux(
         Enu = Enu_low + 0.5 * dEnu
         flux = h_flux.GetBinContent(j)
 
-        if (
-            Enu <= 0.0
-            or dEnu <= 0.0
-            or flux == 0.0
-        ):
+        if Enu <= 0.0 or dEnu <= 0.0 or flux == 0.0:
             continue
 
-        flux_bin = (
-            flux
-            if flux_bin_integrated
-            else flux * dEnu
-        )
+        flux_bin = flux if flux_bin_integrated else flux * dEnu
 
         flux_bin *= pot
         flux_bin *= area_factor
@@ -518,37 +425,23 @@ def fold_one_flux(
         ):
             El_low = h_out.GetBinLowEdge(i)
 
-            El_high = (
-                El_low
-                + h_out.GetBinWidth(i)
-            )
+            El_high = El_low + h_out.GetBinWidth(i)
 
             n_sub = max(
                 20,
-                int(
-                    (El_high - El_low)
-                    / 0.05
-                ),
+                int((El_high - El_low) / 0.05),
             )
 
-            dEl = (
-                El_high - El_low
-            ) / n_sub
+            dEl = (El_high - El_low) / n_sub
 
             dN_bin = 0.0
 
             for k in range(n_sub):
-                El = (
-                    El_low
-                    + (k + 0.5) * dEl
-                )
+                El = El_low + (k + 0.5) * dEl
 
                 Te = El - ME
 
-                if (
-                    Te <= 0.0
-                    or Te > te_max(Enu)
-                ):
+                if Te <= 0.0 or Te > te_max(Enu):
                     continue
 
                 dsig = dsigma_dTe_tomalak(
@@ -558,17 +451,11 @@ def fold_one_flux(
                     rad_corr=rad_corr,
                 )
 
-                dN_bin += (
-                    flux_bin
-                    * dsig
-                    * dEl
-                    * target_electrons
-                )
+                dN_bin += flux_bin * dsig * dEl * target_electrons
 
             h_out.SetBinContent(
                 i,
-                h_out.GetBinContent(i)
-                + dN_bin,
+                h_out.GetBinContent(i) + dN_bin,
             )
 
             total += dN_bin
@@ -586,13 +473,8 @@ def fold_cv_and_flux_universes(
     flux_band_name,
     rad_corr,
 ):
-    if not h_flux_mnv.HasVertErrorBand(
-        flux_band_name
-    ):
-        available = [
-            str(x)
-            for x in h_flux_mnv.GetVertErrorBandNames()
-        ]
+    if not h_flux_mnv.HasVertErrorBand(flux_band_name):
+        available = [str(x) for x in h_flux_mnv.GetVertErrorBandNames()]
 
         raise RuntimeError(
             f"Input flux histogram has no vertical "
@@ -600,9 +482,7 @@ def fold_cv_and_flux_universes(
             f"Available bands: {available}"
         )
 
-    band = h_flux_mnv.GetVertErrorBand(
-        flux_band_name
-    )
+    band = h_flux_mnv.GetVertErrorBand(flux_band_name)
 
     n_universes = band.GetNHists()
 
@@ -645,9 +525,7 @@ def fold_cv_and_flux_universes(
             rad_corr=rad_corr,
         )
 
-        universe_hists.append(
-            h_u
-        )
+        universe_hists.append(h_u)
 
     return (
         h_cv,
@@ -699,10 +577,7 @@ def main():
 
     parser.add_argument(
         "--output",
-        default=(
-            "nue_elastic_prediction_"
-            "TomalakXS_fixedTotalNorm_mnv.root"
-        ),
+        default=("nue_elastic_prediction_" "TomalakXS_fixedTotalNorm_mnv.root"),
     )
 
     parser.add_argument(
@@ -712,10 +587,7 @@ def main():
             "nueel_prediction_studies/"
             "tomalak_inputs"
         ),
-        help=(
-            "Directory containing the frozen "
-            "Tomalak correction CSV files."
-        ),
+        help=("Directory containing the frozen " "Tomalak correction CSV files."),
     )
 
     parser.add_argument(
@@ -750,9 +622,7 @@ def main():
 
     args = parser.parse_args()
 
-    tomalak_dir = (
-        args.tomalak_dir.rstrip("/")
-    )
+    tomalak_dir = args.tomalak_dir.rstrip("/")
 
     rad_corr = {
         "numu": RadCorrTomalak(
@@ -760,19 +630,16 @@ def main():
             f"{tomalak_dir}/f10_muonNeutrinos.csv",
             "numu",
         ),
-
         "numubar": RadCorrTomalak(
             f"{tomalak_dir}/f1_muonAntineutrinos.csv",
             f"{tomalak_dir}/f10_muonAntineutrinos.csv",
             "numubar",
         ),
-
         "nue": RadCorrTomalak(
             f"{tomalak_dir}/f1_electronNeutrinos.csv",
             f"{tomalak_dir}/f10_electronNeutrinos.csv",
             "nue",
         ),
-
         "nuebar": RadCorrTomalak(
             f"{tomalak_dir}/f1_electronAntineutrinos.csv",
             f"{tomalak_dir}/f10_electronAntineutrinos.csv",
@@ -788,16 +655,11 @@ def main():
     }
 
     active_flavors = [
-        flavor
-        for flavor, filename
-        in input_files.items()
-        if filename is not None
+        flavor for flavor, filename in input_files.items() if filename is not None
     ]
 
     if not active_flavors:
-        raise RuntimeError(
-            "No input flux files were supplied"
-        )
+        raise RuntimeError("No input flux files were supplied")
 
     flavor_cv = {}
     flavor_universes = {}
@@ -805,9 +667,7 @@ def main():
     n_universes = None
 
     print()
-    print(
-        "Temporary total-xsec normalization scales:"
-    )
+    print("Temporary total-xsec normalization scales:")
 
     for flavor in [
         "nue",
@@ -815,33 +675,22 @@ def main():
         "numu",
         "numubar",
     ]:
-        print(
-            f"  {flavor:7s}: "
-            f"{TOMALAK_TOTAL_XSEC_SCALE[flavor]:.6f}"
-        )
+        print(f"  {flavor:7s}: " f"{TOMALAK_TOTAL_XSEC_SCALE[flavor]:.6f}")
 
     print()
 
     for flavor in active_flavors:
         filename = input_files[flavor]
 
-        print(
-            f"Reading {flavor} flux from "
-            f"{filename}"
-        )
+        print(f"Reading {flavor} flux from " f"{filename}")
 
         f_flux, h_flux = get_mnv_hist(
             filename,
             args.hist_name,
         )
 
-        if not h_flux.HasVertErrorBand(
-            args.flux_band_name
-        ):
-            available = [
-                str(x)
-                for x in h_flux.GetVertErrorBandNames()
-            ]
+        if not h_flux.HasVertErrorBand(args.flux_band_name):
+            available = [str(x) for x in h_flux.GetVertErrorBandNames()]
 
             raise RuntimeError(
                 f"{filename}: histogram "
@@ -851,28 +700,14 @@ def main():
                 f"Available bands: {available}"
             )
 
-        this_n_universes = (
-            h_flux
-            .GetVertErrorBand(
-                args.flux_band_name
-            )
-            .GetNHists()
-        )
+        this_n_universes = h_flux.GetVertErrorBand(args.flux_band_name).GetNHists()
 
         if n_universes is None:
-            n_universes = (
-                this_n_universes
-            )
+            n_universes = this_n_universes
 
-            print(
-                f"Using {n_universes} universes "
-                f"from '{args.flux_band_name}'"
-            )
+            print(f"Using {n_universes} universes " f"from '{args.flux_band_name}'")
 
-        elif (
-            this_n_universes
-            != n_universes
-        ):
+        elif this_n_universes != n_universes:
             raise RuntimeError(
                 "Flux universe count mismatch: "
                 f"{flavor} has "
@@ -880,40 +715,22 @@ def main():
                 f"expected {n_universes}"
             )
 
-        h_cv, h_univs = (
-            fold_cv_and_flux_universes(
-                h_flux_mnv=h_flux,
-                flavor=flavor,
-                target_electrons=(
-                    args.target_electrons
-                ),
-                pot=args.pot,
-                flux_bin_integrated=(
-                    args.flux_bin_integrated
-                ),
-                flux_area_unit=(
-                    args.flux_area_unit
-                ),
-                flux_band_name=(
-                    args.flux_band_name
-                ),
-                rad_corr=(
-                    rad_corr[flavor]
-                ),
-            )
+        h_cv, h_univs = fold_cv_and_flux_universes(
+            h_flux_mnv=h_flux,
+            flavor=flavor,
+            target_electrons=(args.target_electrons),
+            pot=args.pot,
+            flux_bin_integrated=(args.flux_bin_integrated),
+            flux_area_unit=(args.flux_area_unit),
+            flux_band_name=(args.flux_band_name),
+            rad_corr=(rad_corr[flavor]),
         )
 
         flavor_cv[flavor] = h_cv
 
-        flavor_universes[
-            flavor
-        ] = h_univs
+        flavor_universes[flavor] = h_univs
 
-        print(
-            f"  {flavor:7s} "
-            f"CV total = "
-            f"{h_cv.Integral():.8e}"
-        )
+        print(f"  {flavor:7s} " f"CV total = " f"{h_cv.Integral():.8e}")
 
         f_flux.Close()
 
@@ -938,32 +755,19 @@ def main():
             h_out,
         )
 
-        out_band = (
-            h_out.GetVertErrorBand(
-                args.flux_band_name
-            )
-        )
+        out_band = h_out.GetVertErrorBand(args.flux_band_name)
 
-        for u in range(
-            n_universes
-        ):
+        for u in range(n_universes):
             copy_plain_to_hist(
-                flavor_universes[
-                    flavor
-                ][u],
+                flavor_universes[flavor][u],
                 out_band.GetHist(u),
             )
 
-        h_by_flavor[
-            flavor
-        ] = h_out
+        h_by_flavor[flavor] = h_out
 
     h_total = make_output_mnvh1d(
         "h_nue_elastic_total",
-        (
-            "Predicted #nu-e elastic distribution;"
-            "E_{l}^{true} [GeV];Events"
-        ),
+        ("Predicted #nu-e elastic distribution;" "E_{l}^{true} [GeV];Events"),
         PAPER_LEPTON_ENERGY_EDGES,
         args.flux_band_name,
         n_universes,
@@ -976,31 +780,16 @@ def main():
         ):
             h_total.SetBinContent(
                 i,
-                h_total.GetBinContent(i)
-                + flavor_cv[
-                    flavor
-                ].GetBinContent(i),
+                h_total.GetBinContent(i) + flavor_cv[flavor].GetBinContent(i),
             )
 
-    total_band = (
-        h_total.GetVertErrorBand(
-            args.flux_band_name
-        )
-    )
+    total_band = h_total.GetVertErrorBand(args.flux_band_name)
 
-    for u in range(
-        n_universes
-    ):
-        h_total_u = (
-            total_band.GetHist(u)
-        )
+    for u in range(n_universes):
+        h_total_u = total_band.GetHist(u)
 
         for flavor in active_flavors:
-            h_flavor_u = (
-                flavor_universes[
-                    flavor
-                ][u]
-            )
+            h_flavor_u = flavor_universes[flavor][u]
 
             for i in range(
                 0,
@@ -1008,8 +797,7 @@ def main():
             ):
                 h_total_u.SetBinContent(
                     i,
-                    h_total_u.GetBinContent(i)
-                    + h_flavor_u.GetBinContent(i),
+                    h_total_u.GetBinContent(i) + h_flavor_u.GetBinContent(i),
                 )
 
     fout = ROOT.TFile(
@@ -1020,23 +808,16 @@ def main():
     h_total.Write()
 
     for flavor in active_flavors:
-        h_by_flavor[
-            flavor
-        ].Write()
+        h_by_flavor[flavor].Write()
 
     fout.Write()
     fout.Close()
 
     print()
-    print(
-        f"Wrote output to "
-        f"{args.output}"
-    )
+    print(f"Wrote output to " f"{args.output}")
 
     print()
-    print(
-        "Predicted CV totals:"
-    )
+    print("Predicted CV totals:")
 
     for flavor in [
         "nue",
@@ -1045,15 +826,9 @@ def main():
         "numubar",
     ]:
         if flavor in flavor_cv:
-            print(
-                f"  {flavor:7s}: "
-                f"{flavor_cv[flavor].Integral():.8e}"
-            )
+            print(f"  {flavor:7s}: " f"{flavor_cv[flavor].Integral():.8e}")
 
-    print(
-        f"  {'total':7s}: "
-        f"{h_total.Integral():.8e}"
-    )
+    print(f"  {'total':7s}: " f"{h_total.Integral():.8e}")
 
     print()
     print(
@@ -1062,10 +837,7 @@ def main():
         f"with {n_universes} universes."
     )
 
-    print(
-        "The total uses the same universe "
-        "index u across all flavors."
-    )
+    print("The total uses the same universe " "index u across all flavors.")
 
 
 if __name__ == "__main__":

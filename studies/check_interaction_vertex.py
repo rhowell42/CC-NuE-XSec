@@ -1,4 +1,3 @@
-
 #!/usr/bin/env python3
 
 import argparse
@@ -38,7 +37,8 @@ APOTHEM = 850.0
 
 # Exact regular-hexagon apothem, with vertices
 # oriented along the Y direction (MINERvA convention).
-SQRT3 = 3.0 ** 0.5
+SQRT3 = 3.0**0.5
+
 
 def pass_hexagon(x, y):
     x = abs(x)
@@ -50,9 +50,8 @@ def pass_hexagon(x, y):
     if y > 2.0 * APOTHEM / SQRT3:
         return False
 
-    return y <= (
-        2.0 * APOTHEM / SQRT3 - x / SQRT3
-    )
+    return y <= (2.0 * APOTHEM / SQRT3 - x / SQRT3)
+
 
 counts = Counter()
 examples = []
@@ -144,10 +143,7 @@ print("\n========== EXAMPLE REJECTED EVENTS ==========")
 if examples:
     print("Entry  flag      X(mm)       Y(mm)       Z(mm)")
     for i, flag, x, y, z in examples:
-        print(
-            f"{i:5d}  {flag:4d}  "
-            f"{x:10.2f}  {y:10.2f}  {z:10.2f}"
-        )
+        print(f"{i:5d}  {flag:4d}  " f"{x:10.2f}  {y:10.2f}  {z:10.2f}")
 else:
     print("No events pass fiducial cuts while failing the vertex flag.")
 

@@ -23,10 +23,7 @@ def get_edges(h):
     for i in range(1, h.GetNbinsX() + 1):
         edges.append(h.GetBinLowEdge(i))
 
-    edges.append(
-        h.GetBinLowEdge(h.GetNbinsX())
-        + h.GetBinWidth(h.GetNbinsX())
-    )
+    edges.append(h.GetBinLowEdge(h.GetNbinsX()) + h.GetBinWidth(h.GetNbinsX()))
 
     return edges
 
@@ -34,8 +31,7 @@ def get_edges(h):
 def check_binning(h1, h2, name):
     if h1.GetNbinsX() != h2.GetNbinsX():
         raise RuntimeError(
-            f"{name}: bin-count mismatch: "
-            f"{h1.GetNbinsX()} vs {h2.GetNbinsX()}"
+            f"{name}: bin-count mismatch: " f"{h1.GetNbinsX()} vs {h2.GetNbinsX()}"
         )
 
     for i in range(1, h1.GetNbinsX() + 2):
@@ -44,8 +40,7 @@ def check_binning(h1, h2, name):
 
         if abs(e1 - e2) > 1.0e-12:
             raise RuntimeError(
-                f"{name}: bin-edge mismatch at edge {i}: "
-                f"input1={e1}, input2={e2}"
+                f"{name}: bin-edge mismatch at edge {i}: " f"input1={e1}, input2={e2}"
             )
 
 
@@ -68,13 +63,9 @@ def make_plain_hist(template, name):
 
     h.SetDirectory(0)
 
-    h.GetXaxis().SetTitle(
-        template.GetXaxis().GetTitle()
-    )
+    h.GetXaxis().SetTitle(template.GetXaxis().GetTitle())
 
-    h.GetYaxis().SetTitle(
-        template.GetYaxis().GetTitle()
-    )
+    h.GetYaxis().SetTitle(template.GetYaxis().GetTitle())
 
     return h
 
@@ -99,13 +90,9 @@ def make_mnv_hist(
     ROOT.SetOwnership(h, False)
     h.SetDirectory(0)
 
-    h.GetXaxis().SetTitle(
-        template.GetXaxis().GetTitle()
-    )
+    h.GetXaxis().SetTitle(template.GetXaxis().GetTitle())
 
-    h.GetYaxis().SetTitle(
-        template.GetYaxis().GetTitle()
-    )
+    h.GetYaxis().SetTitle(template.GetYaxis().GetTitle())
 
     h.AddVertErrorBand(
         flux_band_name,
@@ -127,10 +114,7 @@ def combine_plain_hist(h1, h2, name):
         0,
         hout.GetNbinsX() + 2,
     ):
-        value = (
-            h1.GetBinContent(i)
-            + h2.GetBinContent(i)
-        )
+        value = h1.GetBinContent(i) + h2.GetBinContent(i)
 
         hout.SetBinContent(
             i,
@@ -165,36 +149,23 @@ def combine_mnv_hist(
         h1,
         flux_band_name,
     ):
-        raise RuntimeError(
-            f"{name}: input1 has no "
-            f"'{flux_band_name}' band"
-        )
+        raise RuntimeError(f"{name}: input1 has no " f"'{flux_band_name}' band")
 
     if not has_flux_band(
         h2,
         flux_band_name,
     ):
-        raise RuntimeError(
-            f"{name}: input2 has no "
-            f"'{flux_band_name}' band"
-        )
+        raise RuntimeError(f"{name}: input2 has no " f"'{flux_band_name}' band")
 
-    b1 = h1.GetVertErrorBand(
-        flux_band_name
-    )
+    b1 = h1.GetVertErrorBand(flux_band_name)
 
-    b2 = h2.GetVertErrorBand(
-        flux_band_name
-    )
+    b2 = h2.GetVertErrorBand(flux_band_name)
 
     n1 = b1.GetNHists()
     n2 = b2.GetNHists()
 
     if n1 != n2:
-        raise RuntimeError(
-            f"{name}: universe mismatch: "
-            f"input1={n1}, input2={n2}"
-        )
+        raise RuntimeError(f"{name}: universe mismatch: " f"input1={n1}, input2={n2}")
 
     n_universes = n1
 
@@ -213,10 +184,7 @@ def combine_mnv_hist(
         0,
         hout.GetNbinsX() + 2,
     ):
-        value = (
-            h1.GetBinContent(i)
-            + h2.GetBinContent(i)
-        )
+        value = h1.GetBinContent(i) + h2.GetBinContent(i)
 
         hout.SetBinContent(
             i,
@@ -235,9 +203,7 @@ def combine_mnv_hist(
     # Flux universes
     # --------------------------------------------------
 
-    bout = hout.GetVertErrorBand(
-        flux_band_name
-    )
+    bout = hout.GetVertErrorBand(flux_band_name)
 
     for u in range(n_universes):
 
@@ -249,10 +215,7 @@ def combine_mnv_hist(
             0,
             hout.GetNbinsX() + 2,
         ):
-            value = (
-                hu1.GetBinContent(i)
-                + hu2.GetBinContent(i)
-            )
+            value = hu1.GetBinContent(i) + hu2.GetBinContent(i)
 
             huout.SetBinContent(
                 i,
@@ -304,23 +267,15 @@ def main():
 
     args = parser.parse_args()
 
-    f1 = ROOT.TFile.Open(
-        args.input1
-    )
+    f1 = ROOT.TFile.Open(args.input1)
 
     if not f1 or f1.IsZombie():
-        raise RuntimeError(
-            f"Could not open {args.input1}"
-        )
+        raise RuntimeError(f"Could not open {args.input1}")
 
-    f2 = ROOT.TFile.Open(
-        args.input2
-    )
+    f2 = ROOT.TFile.Open(args.input2)
 
     if not f2 or f2.IsZombie():
-        raise RuntimeError(
-            f"Could not open {args.input2}"
-        )
+        raise RuntimeError(f"Could not open {args.input2}")
 
     print()
     print("Combining nu-e predictions")
@@ -337,16 +292,10 @@ def main():
         h2 = f2.Get(name)
 
         if not h1:
-            raise RuntimeError(
-                f"Could not find {name} "
-                f"in {args.input1}"
-            )
+            raise RuntimeError(f"Could not find {name} " f"in {args.input1}")
 
         if not h2:
-            raise RuntimeError(
-                f"Could not find {name} "
-                f"in {args.input2}"
-            )
+            raise RuntimeError(f"Could not find {name} " f"in {args.input2}")
 
         h1_has_flux = has_flux_band(
             h1,
@@ -388,19 +337,11 @@ def main():
             False,
         )
 
-        output_hists.append(
-            hout
-        )
+        output_hists.append(hout)
 
-        expected = (
-            h1.Integral()
-            + h2.Integral()
-        )
+        expected = h1.Integral() + h2.Integral()
 
-        closure = (
-            hout.Integral()
-            - expected
-        )
+        closure = hout.Integral() - expected
 
         print(
             f"{name:30s} "
@@ -425,10 +366,7 @@ def main():
     f2.Close()
 
     print()
-    print(
-        f"Wrote combined prediction to "
-        f"{args.output}"
-    )
+    print(f"Wrote combined prediction to " f"{args.output}")
 
 
 if __name__ == "__main__":

@@ -74,13 +74,13 @@ PEAK_HIGH = 3.8
 # FILE ACCESS
 # ============================================================
 
+
 def input_path(mode, tag):
 
     c = SAMPLES[mode]
 
     return Path(c["directory"]) / (
-        f"kin_dist_mc{c['playlist']}_"
-        f"Validation_{c['sample']}_{tag}_MAD.root"
+        f"kin_dist_mc{c['playlist']}_" f"Validation_{c['sample']}_{tag}_MAD.root"
     )
 
 
@@ -104,9 +104,7 @@ def get_hist(f, name, dimension):
     obj = f.Get(name)
 
     if not obj:
-        raise RuntimeError(
-            f"Histogram '{name}' not found in {f.GetName()}"
-        )
+        raise RuntimeError(f"Histogram '{name}' not found in {f.GetName()}")
 
     if hasattr(obj, "GetCVHistoWithStatError"):
         h = obj.GetCVHistoWithStatError()
@@ -119,10 +117,7 @@ def get_hist(f, name, dimension):
     actual_dim = 2 if h.InheritsFrom("TH2") else 1
 
     if actual_dim != dimension:
-        raise RuntimeError(
-            f"{name}: expected {dimension}D, "
-            f"found {actual_dim}D"
-        )
+        raise RuntimeError(f"{name}: expected {dimension}D, " f"found {actual_dim}D")
 
     h.SetDirectory(0)
 
@@ -134,21 +129,15 @@ def get_pot(f):
     tree = f.Get("Meta")
 
     if not tree:
-        raise RuntimeError(
-            f"No Meta tree in {f.GetName()}"
-        )
+        raise RuntimeError(f"No Meta tree in {f.GetName()}")
 
     if not tree.GetBranch("POT_Used"):
-        raise RuntimeError(
-            f"No POT_Used branch in {f.GetName()}"
-        )
+        raise RuntimeError(f"No POT_Used branch in {f.GetName()}")
 
     pot = sum(float(e.POT_Used) for e in tree)
 
     if pot <= 0:
-        raise RuntimeError(
-            f"Invalid POT: {pot}"
-        )
+        raise RuntimeError(f"Invalid POT: {pot}")
 
     return pot
 
@@ -156,6 +145,7 @@ def get_pot(f):
 # ============================================================
 # BINNING VALIDATION
 # ============================================================
+
 
 def same_x_binning(a, b):
 
@@ -170,9 +160,7 @@ def same_x_binning(a, b):
         xa = ax.GetBinLowEdge(i)
         xb = bx.GetBinLowEdge(i)
 
-        if not math.isclose(
-            xa, xb, rel_tol=1e-9, abs_tol=1e-7
-        ):
+        if not math.isclose(xa, xb, rel_tol=1e-9, abs_tol=1e-7):
             return False
 
     return True
@@ -182,8 +170,8 @@ def same_x_binning(a, b):
 # REWEIGHT BASELINE DIAGNOSTIC MAP
 # ============================================================
 
-def predict_from_map(h2):
 
+def predict_from_map(h2):
     """
     X axis: true neutrino energy
     Y axis: independently evaluated tune weight
@@ -236,31 +224,26 @@ def predict_from_map(h2):
 
         # Entries outside the diagnostic weight-axis range
         # cannot be assigned a trustworthy weight.
-        flow_content = sum(
-            h2.GetBinContent(ix, iy)
-            for iy in (0, h2.GetNbinsY() + 1)
-        )
+        flow_content = sum(h2.GetBinContent(ix, iy) for iy in (0, h2.GetNbinsY() + 1))
 
         delta = predicted - baseline
 
-        mean_weight = (
-            predicted / baseline
-            if baseline > 0
-            else float("nan")
-        )
+        mean_weight = predicted / baseline if baseline > 0 else float("nan")
 
-        results.append({
-            "energy_low": low,
-            "energy_high": high,
-            "map_baseline": baseline,
-            "predicted": predicted,
-            "predicted_delta": delta,
-            "mean_weight": mean_weight,
-            "suppressed": suppressed,
-            "enhanced": enhanced,
-            "unity": unity,
-            "weight_flow": flow_content,
-        })
+        results.append(
+            {
+                "energy_low": low,
+                "energy_high": high,
+                "map_baseline": baseline,
+                "predicted": predicted,
+                "predicted_delta": delta,
+                "mean_weight": mean_weight,
+                "suppressed": suppressed,
+                "enhanced": enhanced,
+                "unity": unity,
+                "weight_flow": flow_content,
+            }
+        )
 
     return results
 
@@ -268,6 +251,7 @@ def predict_from_map(h2):
 # ============================================================
 # COMPARISON
 # ============================================================
+
 
 def compare(mode, test_name, test, output_dir):
 
@@ -299,9 +283,7 @@ def compare(mode, test_name, test, output_dir):
         print(f"POT scale:    {pot_base / pot_tune:.8f}")
 
         if not same_x_binning(hbase, htune):
-            raise RuntimeError(
-                "Baseline and tuned Flux binning differ"
-            )
+            raise RuntimeError("Baseline and tuned Flux binning differ")
 
         if not same_x_binning(hbase, hmap):
             raise RuntimeError(
@@ -344,54 +326,32 @@ def compare(mode, test_name, test, output_dir):
 
             map_baseline = prediction["map_baseline"]
 
-            coverage = (
-                map_baseline / base
-                if base > 0
-                else float("nan")
-            )
+            coverage = map_baseline / base if base > 0 else float("nan")
 
             row = {
                 "mode": mode,
                 "test": test_name,
                 "energy_low": low,
                 "energy_high": high,
-
                 "baseline": base,
                 "observed": tuned,
                 "predicted": predicted_total,
-
                 "observed_delta": observed_delta,
                 "predicted_delta": predicted_delta,
-
                 "residual": residual,
-
                 "observed_change_percent": (
-                    100.0 * observed_delta / base
-                    if base > 0 else float("nan")
+                    100.0 * observed_delta / base if base > 0 else float("nan")
                 ),
-
                 "predicted_change_percent": (
-                    100.0 * predicted_delta / base
-                    if base > 0 else float("nan")
+                    100.0 * predicted_delta / base if base > 0 else float("nan")
                 ),
-
-                "mean_diagnostic_weight":
-                    prediction["mean_weight"],
-
+                "mean_diagnostic_weight": prediction["mean_weight"],
                 "map_baseline": map_baseline,
                 "map_coverage": coverage,
-
-                "suppressed_yield":
-                    prediction["suppressed"],
-
-                "enhanced_yield":
-                    prediction["enhanced"],
-
-                "unity_yield":
-                    prediction["unity"],
-
-                "weight_flow":
-                    prediction["weight_flow"],
+                "suppressed_yield": prediction["suppressed"],
+                "enhanced_yield": prediction["enhanced"],
+                "unity_yield": prediction["unity"],
+                "weight_flow": prediction["weight_flow"],
             }
 
             rows.append(row)
@@ -445,25 +405,15 @@ def compare(mode, test_name, test, output_dir):
             base = sum(r["baseline"] for r in selected)
             observed = sum(r["observed"] for r in selected)
 
-            observed_delta = sum(
-                r["observed_delta"] for r in selected
-            )
+            observed_delta = sum(r["observed_delta"] for r in selected)
 
-            predicted_delta = sum(
-                r["predicted_delta"] for r in selected
-            )
+            predicted_delta = sum(r["predicted_delta"] for r in selected)
 
             residual = observed_delta - predicted_delta
 
-            observed_pct = (
-                100 * observed_delta / base
-                if base else float("nan")
-            )
+            observed_pct = 100 * observed_delta / base if base else float("nan")
 
-            predicted_pct = (
-                100 * predicted_delta / base
-                if base else float("nan")
-            )
+            predicted_pct = 100 * predicted_delta / base if base else float("nan")
 
             print(f"\n{name}")
             print(f"  Baseline yield:        {base:15.3f}")
@@ -483,53 +433,27 @@ def compare(mode, test_name, test, output_dir):
                     f"{100 * residual / observed_delta:14.4f}%"
                 )
 
-            suppressed = sum(
-                r["suppressed_yield"] for r in selected
-            )
-            enhanced = sum(
-                r["enhanced_yield"] for r in selected
-            )
-            unity = sum(
-                r["unity_yield"] for r in selected
-            )
+            suppressed = sum(r["suppressed_yield"] for r in selected)
+            enhanced = sum(r["enhanced_yield"] for r in selected)
+            unity = sum(r["unity_yield"] for r in selected)
 
             total = suppressed + enhanced + unity
 
             print("\n  Baseline-weighted diagnostic populations:")
 
             if total > 0:
-                print(
-                    f"    Weight < 1:         "
-                    f"{100 * suppressed / total:10.3f}%"
-                )
-                print(
-                    f"    Weight ~ 1:         "
-                    f"{100 * unity / total:10.3f}%"
-                )
-                print(
-                    f"    Weight > 1:         "
-                    f"{100 * enhanced / total:10.3f}%"
-                )
+                print(f"    Weight < 1:         " f"{100 * suppressed / total:10.3f}%")
+                print(f"    Weight ~ 1:         " f"{100 * unity / total:10.3f}%")
+                print(f"    Weight > 1:         " f"{100 * enhanced / total:10.3f}%")
 
-            coverage_base = sum(
-                r["map_baseline"] for r in selected
-            )
+            coverage_base = sum(r["map_baseline"] for r in selected)
 
-            flow = sum(
-                r["weight_flow"] for r in selected
-            )
+            flow = sum(r["weight_flow"] for r in selected)
 
-            coverage = (
-                100 * coverage_base / base
-                if base else float("nan")
-            )
+            coverage = 100 * coverage_base / base if base else float("nan")
 
-            print(
-                f"\n  Diagnostic map coverage: {coverage:.4f}%"
-            )
-            print(
-                f"  Diagnostic Y-flow yield: {flow:.3f}"
-            )
+            print(f"\n  Diagnostic map coverage: {coverage:.4f}%")
+            print(f"  Diagnostic Y-flow yield: {flow:.3f}")
 
             if abs(coverage - 100.0) > 0.5:
                 print(
@@ -550,9 +474,7 @@ def compare(mode, test_name, test, output_dir):
 
         output_dir.mkdir(parents=True, exist_ok=True)
 
-        csv_file = output_dir / (
-            f"{mode}_{test_name}_weight_closure.csv"
-        )
+        csv_file = output_dir / (f"{mode}_{test_name}_weight_closure.csv")
 
         with open(csv_file, "w", newline="") as f:
 
@@ -575,6 +497,7 @@ def compare(mode, test_name, test, output_dir):
 # MAIN
 # ============================================================
 
+
 def main():
 
     parser = argparse.ArgumentParser()
@@ -592,11 +515,7 @@ def main():
 
     args = parser.parse_args()
 
-    modes = (
-        list(SAMPLES.keys())
-        if args.mode == "all"
-        else [args.mode]
-    )
+    modes = list(SAMPLES.keys()) if args.mode == "all" else [args.mode]
 
     for mode in modes:
 
@@ -611,9 +530,7 @@ def main():
                 )
 
             except Exception as e:
-                print(
-                    f"\n[ERROR] {mode} {test_name}: {e}"
-                )
+                print(f"\n[ERROR] {mode} {test_name}: {e}")
 
 
 if __name__ == "__main__":

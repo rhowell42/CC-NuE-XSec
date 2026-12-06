@@ -17,6 +17,7 @@ from tools.PlotHistogram import *
 # ARGUMENTS
 # ============================================================
 
+
 def parse_args():
     parser = argparse.ArgumentParser(
         description="Plot stitched distributions for a fixed oscillation hypothesis."
@@ -148,9 +149,7 @@ if __name__ == "__main__":
     hist_config = "HIST_CONFIG_{}.json".format(plot_tag)
 
     if not os.path.exists(hist_config):
-        raise RuntimeError(
-            "Missing requested hist config file: {}".format(hist_config)
-        )
+        raise RuntimeError("Missing requested hist config file: {}".format(hist_config))
 
     shutil.copyfile(hist_config, "HIST_CONFIG.json")
 

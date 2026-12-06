@@ -35,11 +35,7 @@ def median(values):
 
 
 def correlation(xs, ys):
-    pairs = [
-        (float(x), float(y))
-        for x, y in zip(xs, ys)
-        if finite(x) and finite(y)
-    ]
+    pairs = [(float(x), float(y)) for x, y in zip(xs, ys) if finite(x) and finite(y)]
 
     if len(pairs) < 2:
         return float("nan")
@@ -50,10 +46,7 @@ def correlation(xs, ys):
     mean_x = sum(xs) / len(xs)
     mean_y = sum(ys) / len(ys)
 
-    covariance = sum(
-        (x - mean_x) * (y - mean_y)
-        for x, y in zip(xs, ys)
-    )
+    covariance = sum((x - mean_x) * (y - mean_y) for x, y in zip(xs, ys))
 
     variance_x = sum((x - mean_x) ** 2 for x in xs)
     variance_y = sum((y - mean_y) ** 2 for y in ys)
@@ -108,10 +101,7 @@ def main():
         "--pdg",
         type=int,
         default=None,
-        help=(
-            "Optional incoming-neutrino PDG selection, "
-            "for example 14 or -14"
-        ),
+        help=("Optional incoming-neutrino PDG selection, " "for example 14 or -14"),
     )
 
     parser.add_argument(
@@ -129,9 +119,7 @@ def main():
         added = tree.Add(args.file)
 
         if added == 0:
-            raise RuntimeError(
-                "Could not add ROOT file: {}".format(args.file)
-            )
+            raise RuntimeError("Could not add ROOT file: {}".format(args.file))
 
         n_files = 1
         input_label = args.file
@@ -155,11 +143,7 @@ def main():
                 n_files += 1
 
         if n_files == 0:
-            raise RuntimeError(
-                "No ROOT files were added from {}".format(
-                    args.filelist
-                )
-            )
+            raise RuntimeError("No ROOT files were added from {}".format(args.filelist))
 
         input_label = args.filelist
 
@@ -181,9 +165,7 @@ def main():
 
     for branch in required_branches:
         if not tree.GetBranch(branch):
-            raise RuntimeError(
-                "Tree does not contain branch '{}'".format(branch)
-            )
+            raise RuntimeError("Tree does not contain branch '{}'".format(branch))
 
     raw_means = []
     cv_values = []
@@ -219,10 +201,7 @@ def main():
         decoded = []
 
         for universe in range(args.n_universes):
-            value = (
-                float(tree.mc_wgt_Flux_BeamFocus[universe])
-                * SCALE
-            )
+            value = float(tree.mc_wgt_Flux_BeamFocus[universe]) * SCALE
 
             if finite(value):
                 decoded.append(value)
@@ -244,8 +223,7 @@ def main():
 
         if printed < args.print_events:
             universe_rms_raw = math.sqrt(
-                sum((x - raw_mean) ** 2 for x in decoded)
-                / len(decoded)
+                sum((x - raw_mean) ** 2 for x in decoded) / len(decoded)
             )
 
             universe_rms_relative = universe_rms_raw / abs(cv)
@@ -285,43 +263,15 @@ def main():
     print("  universes per event     =", args.n_universes)
 
     print("\n[CENTRAL VALUES]")
-    print(
-        "  median BeamFocus CV     = {:.8f}".format(
-            median(cv_values)
-        )
-    )
-    print(
-        "  median decoded mean     = {:.8f}".format(
-            median(raw_means)
-        )
-    )
-    print(
-        "  median decoded/CV       = {:.8f}".format(
-            median(relative_means)
-        )
-    )
+    print("  median BeamFocus CV     = {:.8f}".format(median(cv_values)))
+    print("  median decoded mean     = {:.8f}".format(median(raw_means)))
+    print("  median decoded/CV       = {:.8f}".format(median(relative_means)))
 
     print("\n[ABSOLUTE-vs-RELATIVE TESTS]")
-    print(
-        "  RMS(decoded mean - CV)  = {:.8e}".format(
-            rms(raw_minus_cv)
-        )
-    )
-    print(
-        "  RMS(decoded mean - 1)   = {:.8e}".format(
-            rms(raw_minus_one)
-        )
-    )
-    print(
-        "  RMS(decoded/CV - 1)     = {:.8e}".format(
-            rms(relative_minus_one)
-        )
-    )
-    print(
-        "  corr(decoded mean, CV)  = {:.8f}".format(
-            corr_raw_cv
-        )
-    )
+    print("  RMS(decoded mean - CV)  = {:.8e}".format(rms(raw_minus_cv)))
+    print("  RMS(decoded mean - 1)   = {:.8e}".format(rms(raw_minus_one)))
+    print("  RMS(decoded/CV - 1)     = {:.8e}".format(rms(relative_minus_one)))
+    print("  corr(decoded mean, CV)  = {:.8f}".format(corr_raw_cv))
 
     absolute_score = rms(raw_minus_cv)
     relative_score = rms(raw_minus_one)
@@ -333,37 +283,24 @@ def main():
         and finite(relative_score)
         and absolute_score < 0.5 * relative_score
     ):
-        print(
-            "  Decoded BeamFocus universes look ABSOLUTE."
-        )
-        print(
-            "  Use: decoded universe / mc_hornCurrent_cvweight"
-        )
+        print("  Decoded BeamFocus universes look ABSOLUTE.")
+        print("  Use: decoded universe / mc_hornCurrent_cvweight")
 
     elif (
         finite(absolute_score)
         and finite(relative_score)
         and relative_score < 0.5 * absolute_score
     ):
-        print(
-            "  Decoded BeamFocus universes look RELATIVE."
-        )
-        print(
-            "  Use the decoded universe directly."
-        )
+        print("  Decoded BeamFocus universes look RELATIVE.")
+        print("  Use the decoded universe directly.")
 
     else:
-        print(
-            "  Result is ambiguous from the simple RMS test."
-        )
-        print(
-            "  Inspect individual events and the correlation."
-        )
+        print("  Result is ambiguous from the simple RMS test.")
+        print("  Inspect individual events and the correlation.")
         print(
             "  Strong decoded-mean/CV agreement and high correlation "
             "support ABSOLUTE weights."
         )
-
 
 
 if __name__ == "__main__":

@@ -10,6 +10,7 @@ import shutil
 import math
 from array import array
 
+
 def parse_fitasimov_args():
     parser = argparse.ArgumentParser(add_help=False)
 
@@ -26,6 +27,7 @@ def parse_fitasimov_args():
     args, remaining = parser.parse_known_args()
     sys.argv = [sys.argv[0]] + remaining
     return args
+
 
 fit_args = parse_fitasimov_args()
 
@@ -56,6 +58,7 @@ ROOT.SetMemoryPolicy(ROOT.kMemoryStrict)
 # throw poisson from that result
 # do rest as normal
 
+
 def print_cov_diagnostics(name, V, max_print=8):
     V = np.asarray(V)
 
@@ -76,6 +79,7 @@ def print_cov_diagnostics(name, V, max_print=8):
 
     print("\n{} diagonal first {} bins:".format(name, max_print))
     print(np.diag(V)[:max_print])
+
 
 def throw_multivariate_psd(mean, cov, size=1, tol=1e-10):
     """
@@ -192,6 +196,8 @@ def ThrowSystematics(
 
     print("ThrowSystematics shape:", sys_throws.shape)
     return sys_throws
+
+
 # def ThrowSystematics(
 #     histogram,
 #     throwFlux=False,
@@ -274,6 +280,7 @@ def ThrowSystematics(
 #     print("ThrowSystematics shape:", sys_throws.shape)
 #     return sys_throws
 
+
 def ThrowPoissons(lambdas, histogram, throwFlux=False):
     lambdas = np.asarray(lambdas)
 
@@ -306,6 +313,7 @@ def ThrowPoissons(lambdas, histogram, throwFlux=False):
 
     return throws
 
+
 def FitToyExperiments(
     histogram,
     experiments,
@@ -329,8 +337,12 @@ def FitToyExperiments(
     for itoy, toy in enumerate(experiments):
         weights = stitched_data.Clone().GetCVHistoWithStatError()
 
-        for i in range(1, weights.GetNbinsX()+1):
-            weight = stitched_data.GetBinContent(i) / toy[i-1] if toy[i-1] != 0 else stitched_data.GetBinContent(i)
+        for i in range(1, weights.GetNbinsX() + 1):
+            weight = (
+                stitched_data.GetBinContent(i) / toy[i - 1]
+                if toy[i - 1] != 0
+                else stitched_data.GetBinContent(i)
+            )
             weights.SetBinContent(i, weight)
             weights.SetBinError(i, 0)
 
@@ -347,9 +359,7 @@ def FitToyExperiments(
             profile_n_universes=profile_n_universes,
         )
 
-        chi2_null, null_penalty = stat.Chi2DataMC(
-            marginalize=profileFlux
-        )
+        chi2_null, null_penalty = stat.Chi2DataMC(marginalize=profileFlux)
 
         fitter = OscillationFitter(
             histogram,
@@ -377,9 +387,13 @@ def FitToyExperiments(
     histogram.SetDataHistogram(stitched_data)
     return np.array(results)
 
-def SplitList(alist,wanted_parts=1):
+
+def SplitList(alist, wanted_parts=1):
     length = len(alist)
-    return [ alist[i*length // wanted_parts: (i+1)*length // wanted_parts] for i in range(wanted_parts) ]
+    return [
+        alist[i * length // wanted_parts : (i + 1) * length // wanted_parts]
+        for i in range(wanted_parts)
+    ]
 
 
 def RunNominalFit(
@@ -407,9 +421,7 @@ def RunNominalFit(
         profile_n_universes=profile_n_universes,
     )
 
-    chi2_null, null_penalty = stat.Chi2DataMC(
-        marginalize=profileFlux
-    )
+    chi2_null, null_penalty = stat.Chi2DataMC(marginalize=profileFlux)
 
     fitter = OscillationFitter(
         histogram,
@@ -436,6 +448,7 @@ def RunNominalFit(
     print("  best-fit utau4 = {:.6f}".format(res["utau4"]))
 
     return dchi2, chi2_null, chi2_fit, res
+
 
 if __name__ == "__main__":
     hist_config_tag = fit_args.hist_config_tag
@@ -488,7 +501,6 @@ if __name__ == "__main__":
 
     mask_spec = None
 
-
     mode = "profiledFlux" if profileFlux else "noFluxProfile"
 
     # Grid-safe defaults:
@@ -520,7 +532,9 @@ if __name__ == "__main__":
     print("\n===== Loaded stitched covariance check =====")
     print("external covariances =", sample_histogram.external_covariances.keys())
     print("full covariance shape =", sample_histogram.GetCovarianceMatrix(False).shape)
-    print("sans-flux covariance shape =", sample_histogram.GetCovarianceMatrix(True).shape)
+    print(
+        "sans-flux covariance shape =", sample_histogram.GetCovarianceMatrix(True).shape
+    )
 
     if "fhc_elastic" in sample_histogram.external_covariances:
         print("first 6x6 full covariance block:")
@@ -567,13 +581,21 @@ if __name__ == "__main__":
         profile_n_universes=profile_n_universes,
     )
 
-    exclude_tag = "includeAll" if exclude in [None, ""] else "exclude" + str(exclude).replace(",", "-")
+    exclude_tag = (
+        "includeAll"
+        if exclude in [None, ""]
+        else "exclude" + str(exclude).replace(",", "-")
+    )
 
     profile_only_tag = ""
     if profile_only not in [None, "", "none"]:
         profile_only_tag = "_profileOnly" + str(profile_only).replace(",", "-")
 
-    nprof_tag = "NprofAll" if profile_n_universes is None else "Nprof{}".format(profile_n_universes)
+    nprof_tag = (
+        "NprofAll"
+        if profile_n_universes is None
+        else "Nprof{}".format(profile_n_universes)
+    )
 
     outname = "{}/sample_dchi2s_{}_{}_{}_{}{}_{}.csv".format(
         AnalysisConfig.output_dir,
@@ -588,7 +610,9 @@ if __name__ == "__main__":
     np.savetxt(outname, dchi2s, delimiter=",")
 
     print("Saved:", outname)
-    print("dchi2 min/max/mean =", np.nanmin(dchi2s), np.nanmax(dchi2s), np.nanmean(dchi2s))
+    print(
+        "dchi2 min/max/mean =", np.nanmin(dchi2s), np.nanmax(dchi2s), np.nanmean(dchi2s)
+    )
 
 # if __name__ == "__main__":
 #     filename = "rootfiles/NuE_stitched_hists_newNuE.root"

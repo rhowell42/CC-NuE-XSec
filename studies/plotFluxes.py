@@ -50,7 +50,7 @@ hist_name = "flux_E_cvweighted"
 
 
 pot_map = {
-    "minerva1":  9.605330838278293e19,
+    "minerva1": 9.605330838278293e19,
     "minerva13": 1.2512606809221975e20,
 }
 
@@ -63,10 +63,7 @@ open_files = []
 
 def get_flux_hist(pdg, playlist):
 
-    filename = os.path.join(
-        flux_dir,
-        f"flux-gen2thin-pdg{pdg}-{playlist}.root"
-    )
+    filename = os.path.join(flux_dir, f"flux-gen2thin-pdg{pdg}-{playlist}.root")
 
     print(f"Opening: {filename}")
 
@@ -83,9 +80,7 @@ def get_flux_hist(pdg, playlist):
     h = f.Get(hist_name)
 
     if not h:
-        raise RuntimeError(
-            f"Could not find {hist_name} in {filename}"
-        )
+        raise RuntimeError(f"Could not find {hist_name} in {filename}")
 
     # Histogram belongs to the TFile, not Python.
     ROOT.SetOwnership(h, False)
@@ -95,10 +90,7 @@ def get_flux_hist(pdg, playlist):
 
 def get_combined_flux_hist(pdg, playlists):
 
-    total_pot = sum(
-        pot_map[p]
-        for p in playlists
-    )
+    total_pot = sum(pot_map[p] for p in playlists)
 
     h_combined = None
 
@@ -119,9 +111,7 @@ def get_combined_flux_hist(pdg, playlists):
 
         if h_combined is None:
 
-            h_combined = h.Clone(
-                f"h_flux_{pdg}_{'_'.join(playlists)}"
-            )
+            h_combined = h.Clone(f"h_flux_{pdg}_{'_'.join(playlists)}")
 
             h_combined.SetDirectory(0)
             ROOT.SetOwnership(h_combined, False)
@@ -153,9 +143,11 @@ def get_mode_flux_hist(pdg, mode):
         playlists,
     )
 
+
 # ============================================================
 # PLOT
 # ============================================================
+
 
 def make_flux_plot(mode):
 
@@ -189,10 +181,7 @@ def make_flux_plot(mode):
 
         hists[name] = h
 
-        print(
-            f"{mode:3s} {name:7s}: "
-            f"Integral = {h.Integral():.6e}"
-        )
+        print(f"{mode:3s} {name:7s}: " f"Integral = {h.Integral():.6e}")
 
     # --------------------------------------------------------
     # Canvas
@@ -239,19 +228,14 @@ def make_flux_plot(mode):
     ymin = 0.3 * ymin_positive
     ymax_plot = 3.0 * ymax
 
-    print(
-        f"{mode} plotting range: "
-        f"{ymin:.3e} -- {ymax_plot:.3e}"
-    )
+    print(f"{mode} plotting range: " f"{ymin:.3e} -- {ymax_plot:.3e}")
 
     h0 = hists["numu"]
 
     h0.SetTitle("")
 
     h0.GetXaxis().SetTitle("Energy (GeV)")
-    h0.GetYaxis().SetTitle(
-        "Neutrinos / m^{2} / P.O.T. / GeV"
-    )
+    h0.GetYaxis().SetTitle("Neutrinos / m^{2} / P.O.T. / GeV")
 
     h0.GetXaxis().CenterTitle()
     h0.GetYaxis().CenterTitle()

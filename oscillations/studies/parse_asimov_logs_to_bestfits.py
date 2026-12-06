@@ -18,9 +18,8 @@ SELECTED_RE = re.compile(
     re.DOTALL,
 )
 
-SAVED_RE = re.compile(
-    r"Saved:\s*(\S*sample_dchi2s_\S+\.csv)"
-)
+SAVED_RE = re.compile(r"Saved:\s*(\S*sample_dchi2s_\S+\.csv)")
+
 
 def parse_args():
     ap = argparse.ArgumentParser()
@@ -31,11 +30,13 @@ def parse_args():
     ap.add_argument("--strict", action="store_true", default=False)
     return ap.parse_args()
 
+
 def load_dchi2_csv(path):
     arr = np.loadtxt(path, delimiter=",")
     arr = np.asarray(arr, dtype=float).ravel()
     arr = arr[np.isfinite(arr)]
     return arr
+
 
 def parse_log_file(log_file, text_dir):
     with open(log_file, "r", errors="replace") as fp:
@@ -75,6 +76,7 @@ def parse_log_file(log_file, text_dir):
 
     return rows, "ok"
 
+
 def main():
     args = parse_args()
 
@@ -112,10 +114,10 @@ def main():
     csv_out = os.path.join(args.outdir, "toy_bestfits_{}.csv".format(args.mode))
 
     npy_dchi2 = os.path.join(args.outdir, "asimov_deltachi2s_{}.npy".format(args.mode))
-    npy_chi2  = os.path.join(args.outdir, "asimov_best_chi2s_{}.npy".format(args.mode))
-    npy_dm2   = os.path.join(args.outdir, "asimov_best_dm2s_{}.npy".format(args.mode))
-    npy_ue4   = os.path.join(args.outdir, "asimov_best_ue4s_{}.npy".format(args.mode))
-    npy_umu4  = os.path.join(args.outdir, "asimov_best_umu4s_{}.npy".format(args.mode))
+    npy_chi2 = os.path.join(args.outdir, "asimov_best_chi2s_{}.npy".format(args.mode))
+    npy_dm2 = os.path.join(args.outdir, "asimov_best_dm2s_{}.npy".format(args.mode))
+    npy_ue4 = os.path.join(args.outdir, "asimov_best_ue4s_{}.npy".format(args.mode))
+    npy_umu4 = os.path.join(args.outdir, "asimov_best_umu4s_{}.npy".format(args.mode))
     npy_utau4 = os.path.join(args.outdir, "asimov_best_utau4s_{}.npy".format(args.mode))
 
     np.savetxt(
@@ -127,10 +129,10 @@ def main():
     )
 
     np.save(npy_dchi2, rows[:, 0])
-    np.save(npy_chi2,  rows[:, 1])
-    np.save(npy_dm2,   rows[:, 2])
-    np.save(npy_ue4,   rows[:, 3])
-    np.save(npy_umu4,  rows[:, 4])
+    np.save(npy_chi2, rows[:, 1])
+    np.save(npy_dm2, rows[:, 2])
+    np.save(npy_ue4, rows[:, 3])
+    np.save(npy_umu4, rows[:, 4])
     np.save(npy_utau4, rows[:, 5])
 
     print("\nSaved:", csv_out)
@@ -149,6 +151,7 @@ def main():
     print("ue4 median   =", np.median(rows[:, 3]))
     print("umu4 median  =", np.median(rows[:, 4]))
     print("utau4 median =", np.median(rows[:, 5]))
+
 
 if __name__ == "__main__":
     main()

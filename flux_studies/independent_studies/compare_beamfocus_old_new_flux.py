@@ -104,17 +104,12 @@ def open_hist(path, hname):
     f = ROOT.TFile.Open(path, "READ")
 
     if not f or f.IsZombie():
-        raise RuntimeError(
-            "Could not open {}".format(path)
-        )
+        raise RuntimeError("Could not open {}".format(path))
 
     h = f.Get(hname)
 
     if not h:
-        keys = [
-            k.GetName()
-            for k in f.GetListOfKeys()
-        ]
+        keys = [k.GetName() for k in f.GetListOfKeys()]
 
         raise RuntimeError(
             "Could not find '{}' in {}\n"
@@ -142,11 +137,7 @@ def native_edges(hist):
                 hist.GetNbinsX() + 1,
             )
         ]
-        + [
-            ax.GetBinUpEdge(
-                hist.GetNbinsX()
-            )
-        ],
+        + [ax.GetBinUpEdge(hist.GetNbinsX())],
         dtype=float,
     )
 
@@ -155,14 +146,11 @@ def assert_same_binning(h_old, h_new, tol=1e-12):
     e_old = native_edges(h_old)
     e_new = native_edges(h_new)
 
-    if (
-        len(e_old) != len(e_new)
-        or not np.allclose(
-            e_old,
-            e_new,
-            rtol=0.0,
-            atol=tol,
-        )
+    if len(e_old) != len(e_new) or not np.allclose(
+        e_old,
+        e_new,
+        rtol=0.0,
+        atol=tol,
     ):
         raise RuntimeError(
             "Old and new histograms have different binning.\n"
@@ -177,10 +165,7 @@ def assert_same_binning(h_old, h_new, tol=1e-12):
 
 
 def get_band(hist, band_name):
-    names = [
-        str(x)
-        for x in hist.GetVertErrorBandNames()
-    ]
+    names = [str(x) for x in hist.GetVertErrorBandNames()]
 
     if band_name not in names:
         raise RuntimeError(
@@ -192,9 +177,7 @@ def get_band(hist, band_name):
             )
         )
 
-    return hist.GetVertErrorBand(
-        band_name
-    )
+    return hist.GetVertErrorBand(band_name)
 
 
 def extract_band(hist, band_name):
@@ -244,16 +227,9 @@ def fractional_shifts(cv, universes):
         dtype=float,
     )
 
-    good = (
-        np.isfinite(cv)
-        & (cv != 0.0)
-    )
+    good = np.isfinite(cv) & (cv != 0.0)
 
-    delta[good, :] = (
-        universes[good, :]
-        / cv[good, np.newaxis]
-        - 1.0
-    )
+    delta[good, :] = universes[good, :] / cv[good, np.newaxis] - 1.0
 
     return delta
 
@@ -279,9 +255,7 @@ def sigma_cv(delta):
         if len(x) == 0:
             continue
 
-        sigma[i] = np.sqrt(
-            np.mean(x * x)
-        )
+        sigma[i] = np.sqrt(np.mean(x * x))
 
     return sigma
 
@@ -352,10 +326,7 @@ def process_one(
         h_new,
     )
 
-    centers = 0.5 * (
-        edges[:-1]
-        + edges[1:]
-    )
+    centers = 0.5 * (edges[:-1] + edges[1:])
 
     cv_old, u_old = extract_band(
         h_old,
@@ -387,25 +358,13 @@ def process_one(
         u_new,
     )
 
-    old_cv = (
-        100.0
-        * sigma_cv(d_old)
-    )
+    old_cv = 100.0 * sigma_cv(d_old)
 
-    new_cv = (
-        100.0
-        * sigma_cv(d_new)
-    )
+    new_cv = 100.0 * sigma_cv(d_new)
 
-    old_centered = (
-        100.0
-        * sigma_centered(d_old)
-    )
+    old_centered = 100.0 * sigma_centered(d_old)
 
-    new_centered = (
-        100.0
-        * sigma_centered(d_new)
-    )
+    new_centered = 100.0 * sigma_centered(d_new)
 
     # --------------------------------------------------------
     # Print table
@@ -427,9 +386,7 @@ def process_one(
         )
     )
 
-    for i in range(
-        len(centers)
-    ):
+    for i in range(len(centers)):
         print(
             "{:6.2f}-{:6.2f} "
             "{:10.4f}% "
@@ -449,9 +406,7 @@ def process_one(
     # Plot centered uncertainty
     # --------------------------------------------------------
 
-    fig, ax = plt.subplots(
-        figsize=(9, 6)
-    )
+    fig, ax = plt.subplots(figsize=(9, 6))
 
     ax.plot(
         centers,
@@ -485,13 +440,9 @@ def process_one(
         args.ymax,
     )
 
-    ax.set_xlabel(
-        r"True $E_\nu$ [GeV]"
-    )
+    ax.set_xlabel(r"True $E_\nu$ [GeV]")
 
-    ax.set_ylabel(
-        "BeamFocus centered uncertainty [%]"
-    )
+    ax.set_ylabel("BeamFocus centered uncertainty [%]")
 
     ax.set_title(
         r"BeamFocus uncertainty: {} ${}$".format(

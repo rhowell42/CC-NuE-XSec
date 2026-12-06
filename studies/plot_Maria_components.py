@@ -1,4 +1,3 @@
-
 #!/usr/bin/env python3
 """
 CCnumu reconstructed Data/MC ratio panels with MC component fractions.
@@ -75,7 +74,6 @@ HIST_CONFIGS = {
         "expected_xbins": 13,
         "expected_ybins": 16,
     },
-
     "ppar": {
         "hist": "Lepton_Ppar_Pt",
         "name": "ppar_in_pt_slices",
@@ -138,6 +136,7 @@ RESIDUAL_COLOR = ROOT.kGray + 2
 # STYLE
 # ============================================================
 
+
 def set_style():
     s = ROOT.gStyle
 
@@ -170,13 +169,12 @@ def set_style():
 # ROOT HELPERS
 # ============================================================
 
+
 def open_root(path):
     f = ROOT.TFile.Open(path)
 
     if not f or f.IsZombie():
-        raise RuntimeError(
-            f"Cannot open ROOT file: {path}"
-        )
+        raise RuntimeError(f"Cannot open ROOT file: {path}")
 
     return f
 
@@ -190,10 +188,7 @@ def read_pot(f):
     if not meta.GetBranch("POT_Used"):
         return None
 
-    pot = sum(
-        float(entry.POT_Used)
-        for entry in meta
-    )
+    pot = sum(float(entry.POT_Used) for entry in meta)
 
     if not math.isfinite(pot) or pot <= 0:
         return None
@@ -207,8 +202,7 @@ def get_cv(f, histname, newname, required=True):
     if not obj or not obj.InheritsFrom("TH2"):
         if required:
             raise RuntimeError(
-                f"Missing TH2 histogram '{histname}' "
-                f"in file {f.GetName()}"
+                f"Missing TH2 histogram '{histname}' " f"in file {f.GetName()}"
             )
         return None
 
@@ -224,10 +218,7 @@ def get_cv(f, histname, newname, required=True):
 
 
 def get_edges(axis):
-    return [
-        axis.GetBinLowEdge(i)
-        for i in range(1, axis.GetNbins() + 2)
-    ]
+    return [axis.GetBinLowEdge(i) for i in range(1, axis.GetNbins() + 2)]
 
 
 def validate_binning(data, mc, config):
@@ -260,9 +251,7 @@ def validate_matching_axes(reference, candidate):
             )
 
         for x, y in zip(edges_a, edges_b):
-            if not math.isclose(
-                x, y, rel_tol=1e-8, abs_tol=1e-8
-            ):
+            if not math.isclose(x, y, rel_tol=1e-8, abs_tol=1e-8):
                 raise RuntimeError(
                     f"Different {axis_name} bin edges: "
                     f"{reference.GetName()} vs {candidate.GetName()}"
@@ -288,6 +277,7 @@ def projection_x(h2, slice_bin, name):
 # ============================================================
 # COMPONENT HISTOGRAM LOADING
 # ============================================================
+
 
 def load_components(f_mc, histname, nominal_mc, scale):
     """
@@ -328,10 +318,7 @@ def load_components(f_mc, histname, nominal_mc, scale):
             # Apply identical POT normalization.
             h.Scale(scale)
 
-            print(
-                f"[COMPONENT FOUND] {name}: "
-                f"integral={h.Integral():.6g}"
-            )
+            print(f"[COMPONENT FOUND] {name}: " f"integral={h.Integral():.6g}")
 
             found_count += 1
 
@@ -341,9 +328,7 @@ def load_components(f_mc, histname, nominal_mc, scale):
                 combined.Add(h)
 
         if combined is not None:
-            components.append(
-                (label, combined, color)
-            )
+            components.append((label, combined, color))
 
     if found_count == 0:
         raise RuntimeError(
@@ -366,6 +351,7 @@ def load_components(f_mc, histname, nominal_mc, scale):
 # DATA / MC RATIO
 # ============================================================
 
+
 def make_ratio(
     data,
     mc,
@@ -382,11 +368,7 @@ def make_ratio(
         d = data.GetBinContent(i)
         m = mc.GetBinContent(i)
 
-        if (
-            not math.isfinite(d)
-            or not math.isfinite(m)
-            or m <= 0
-        ):
+        if not math.isfinite(d) or not math.isfinite(m) or m <= 0:
             continue
 
         de = data.GetBinError(i)
@@ -396,36 +378,28 @@ def make_ratio(
         variance = (de / m) ** 2
 
         if combined_stat:
-            variance += (
-                d * me / (m * m)
-            ) ** 2
+            variance += (d * me / (m * m)) ** 2
 
-        error = math.sqrt(
-            max(variance, 0.0)
-        )
+        error = math.sqrt(max(variance, 0.0))
 
         ratio.SetBinContent(i, value)
         ratio.SetBinError(i, error)
 
-        points.append((
-            ratio.GetXaxis().GetBinCenter(i),
-            value,
-            error,
-        ))
+        points.append(
+            (
+                ratio.GetXaxis().GetBinCenter(i),
+                value,
+                error,
+            )
+        )
 
-    graph = ROOT.TGraphErrors(
-        len(points)
-    )
+    graph = ROOT.TGraphErrors(len(points))
 
-    graph.SetName(
-        name + "_graph"
-    )
+    graph.SetName(name + "_graph")
 
     for j, (x, y, error) in enumerate(points):
         graph.SetPoint(j, x, y)
-        graph.SetPointError(
-            j, 0.0, error
-        )
+        graph.SetPointError(j, 0.0, error)
 
     graph.SetMarkerStyle(20)
     graph.SetMarkerSize(0.65)
@@ -439,6 +413,7 @@ def make_ratio(
 # ============================================================
 # MC STATISTICAL UNCERTAINTY BAND
 # ============================================================
+
 
 def make_mc_ratio_band(mc, name):
     points = []
@@ -457,9 +432,7 @@ def make_mc_ratio_band(mc, name):
 
         points.append((x, 1.0, ex, ey))
 
-    band = ROOT.TGraphErrors(
-        len(points)
-    )
+    band = ROOT.TGraphErrors(len(points))
 
     band.SetName(name)
 
@@ -478,6 +451,7 @@ def make_mc_ratio_band(mc, name):
 # ============================================================
 # MC COMPONENT / TOTAL NOMINAL MC
 # ============================================================
+
 
 def make_component_fraction(
     component,
@@ -503,11 +477,7 @@ def make_component_fraction(
         total = nominal.GetBinContent(i)
         value = component.GetBinContent(i)
 
-        if (
-            not math.isfinite(total)
-            or not math.isfinite(value)
-            or total <= 0
-        ):
+        if not math.isfinite(total) or not math.isfinite(value) or total <= 0:
             continue
 
         fraction.SetBinContent(
@@ -529,6 +499,7 @@ def make_component_fraction(
 # ============================================================
 # GRIDCANVAS
 # ============================================================
+
 
 def make_grid(
     data2d,
@@ -621,21 +592,13 @@ def make_grid(
 
         col = (ibin - 1) % ncols
 
-        is_bottom = (
-            ibin + ncols > n_slices
-        )
+        is_bottom = ibin + ncols > n_slices
 
-        is_left = (
-            col == 0
-        )
+        is_left = col == 0
 
-        ratio.GetXaxis().SetLabelSize(
-            0.022 if is_bottom else 0.0
-        )
+        ratio.GetXaxis().SetLabelSize(0.022 if is_bottom else 0.0)
 
-        ratio.GetYaxis().SetLabelSize(
-            0.022 if is_left else 0.0
-        )
+        ratio.GetYaxis().SetLabelSize(0.022 if is_left else 0.0)
 
         ratio.GetXaxis().SetTickLength(0.02)
         ratio.GetYaxis().SetTickLength(0.02)
@@ -675,13 +638,9 @@ def make_grid(
 
             fraction.Draw("HIST SAME")
 
-            component_projections.append(
-                h_component
-            )
+            component_projections.append(h_component)
 
-            component_fractions.append(
-                fraction
-            )
+            component_fractions.append(fraction)
 
             drawn_component_labels.add(label)
 
@@ -689,19 +648,14 @@ def make_grid(
         # Residual category, if component sum is incomplete
         # ----------------------------------------------------
 
-        h_residual = h_mc.Clone(
-            f"residual_{ibin}_{os.path.basename(output)}"
-        )
+        h_residual = h_mc.Clone(f"residual_{ibin}_{os.path.basename(output)}")
         h_residual.SetDirectory(0)
 
         for h_component in component_projections:
             h_residual.Add(h_component, -1.0)
 
         max_total = max(
-            (
-                abs(h_mc.GetBinContent(i))
-                for i in range(1, h_mc.GetNbinsX() + 1)
-            ),
+            (abs(h_mc.GetBinContent(i)) for i in range(1, h_mc.GetNbinsX() + 1)),
             default=0.0,
         )
 
@@ -714,14 +668,11 @@ def make_grid(
         )
 
         # Relative diagnostic tolerance
-        has_residual = (
-            max_residual > 1e-5 * max(1.0, max_total)
-        )
+        has_residual = max_residual > 1e-5 * max(1.0, max_total)
 
         if has_residual:
             print(
-                f"[COMPONENT CLOSURE] Slice {ibin}: "
-                f"max residual={max_residual:.6g}"
+                f"[COMPONENT CLOSURE] Slice {ibin}: " f"max residual={max_residual:.6g}"
             )
 
             residual_fraction = make_component_fraction(
@@ -745,8 +696,10 @@ def make_grid(
         xmax = ratio.GetXaxis().GetXmax()
 
         unity = ROOT.TLine(
-            xmin, 1.0,
-            xmax, 1.0,
+            xmin,
+            1.0,
+            xmax,
+            1.0,
         )
 
         unity.SetLineColor(ROOT.kRed + 1)
@@ -766,9 +719,7 @@ def make_grid(
         low = slice_axis.GetBinLowEdge(ibin)
         high = slice_axis.GetBinUpEdge(ibin)
 
-        label_text = (
-            f"{low:.2f} < {slice_label} < {high:.2f}"
-        )
+        label_text = f"{low:.2f} < {slice_label} < {high:.2f}"
 
         pad.cd()
 
@@ -796,16 +747,18 @@ def make_grid(
 
         pad.RedrawAxis()
 
-        keep.extend([
-            h_data,
-            h_mc,
-            ratio,
-            graph,
-            band,
-            unity,
-            label,
-            h_residual,
-        ])
+        keep.extend(
+            [
+                h_data,
+                h_mc,
+                ratio,
+                graph,
+                band,
+                unity,
+                label,
+                h_residual,
+            ]
+        )
 
         keep.extend(component_projections)
         keep.extend(component_fractions)
@@ -848,11 +801,7 @@ def make_grid(
         residual_dummy.SetLineColor(RESIDUAL_COLOR)
         residual_dummy.SetLineStyle(2)
         residual_dummy.SetLineWidth(2)
-        legend.AddEntry(
-            residual_dummy,
-            "Unclassified residual",
-            "l"
-        )
+        legend.AddEntry(residual_dummy, "Unclassified residual", "l")
         keep.append(residual_dummy)
 
     legend.Draw()
@@ -891,6 +840,7 @@ def make_grid(
 # MAIN
 # ============================================================
 
+
 def main():
 
     parser = argparse.ArgumentParser()
@@ -913,10 +863,7 @@ def main():
 
     parser.add_argument(
         "--outdir",
-        default=(
-            "/exp/minerva/data/users/qvuong/"
-            "studies/ccnumu_v1_gridcanvas"
-        ),
+        default=("/exp/minerva/data/users/qvuong/" "studies/ccnumu_v1_gridcanvas"),
     )
 
     parser.add_argument(
@@ -949,15 +896,10 @@ def main():
         elif data_pot is not None and mc_pot is not None:
             scale = data_pot / mc_pot
         else:
-            raise RuntimeError(
-                "Unable to determine POT scaling. "
-                "Use --scale."
-            )
+            raise RuntimeError("Unable to determine POT scaling. " "Use --scale.")
 
         if not math.isfinite(scale) or scale <= 0:
-            raise RuntimeError(
-                "Invalid MC scaling factor"
-            )
+            raise RuntimeError("Invalid MC scaling factor")
 
         print("\n========== POT NORMALIZATION ==========")
         print("Data POT:", data_pot)
@@ -970,11 +912,7 @@ def main():
             exist_ok=True,
         )
 
-        selected = (
-            ["pt", "ppar"]
-            if args.only == "both"
-            else [args.only]
-        )
+        selected = ["pt", "ppar"] if args.only == "both" else [args.only]
 
         keep_alive = []
 
@@ -1058,9 +996,7 @@ def main():
                 combined_stat=args.combined_stat,
             )
 
-            keep_alive.append(
-                (data, mc, components, result)
-            )
+            keep_alive.append((data, mc, components, result))
 
     finally:
         f_data.Close()

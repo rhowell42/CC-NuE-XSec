@@ -9,6 +9,7 @@ import shutil
 import numpy as np
 
 import matplotlib
+
 matplotlib.use("Agg")
 import matplotlib.pyplot as plt
 
@@ -40,6 +41,7 @@ def parse_args_strip_project_args():
 args = parse_args_strip_project_args()
 
 import ROOT
+
 ROOT.TH1.AddDirectory(False)
 ROOT.SetMemoryPolicy(ROOT.kMemoryStrict)
 
@@ -121,7 +123,7 @@ def slice_sample(vec, cfg, sample):
         raise RuntimeError("Sample {} not found in HIST_CONFIG".format(sample))
 
     start, end = cfg[sample]
-    return vec[start:end + 1]
+    return vec[start : end + 1]
 
 
 def write_csv(rows, path):
@@ -137,7 +139,9 @@ def write_csv(rows, path):
             writer.writerow(r)
 
 
-def plot_ratio_component(mode, x, num_nom, den_nom, ratio_nom, num_bf, den_bf, ratio_bf, outdir):
+def plot_ratio_component(
+    mode, x, num_nom, den_nom, ratio_nom, num_bf, den_bf, ratio_bf, outdir
+):
     mkdir(outdir)
 
     num_bf_over_nom = safe_div(num_bf, num_nom)
@@ -177,9 +181,27 @@ def plot_ratio_component(mode, x, num_nom, den_nom, ratio_nom, num_bf, den_bf, r
     # 3. Fractional change.
     plt.figure(figsize=(8, 5.5))
     plt.axhline(0.0, color="black", linewidth=1)
-    plt.plot(x, num_bf_over_nom - 1.0, marker="o", linewidth=2, label="CCnumu fractional change")
-    plt.plot(x, den_bf_over_nom - 1.0, marker="s", linewidth=2, label="CCnue fractional change")
-    plt.plot(x, ratio_bf_over_nom - 1.0, marker="^", linewidth=2, label="ratio fractional change")
+    plt.plot(
+        x,
+        num_bf_over_nom - 1.0,
+        marker="o",
+        linewidth=2,
+        label="CCnumu fractional change",
+    )
+    plt.plot(
+        x,
+        den_bf_over_nom - 1.0,
+        marker="s",
+        linewidth=2,
+        label="CCnue fractional change",
+    )
+    plt.plot(
+        x,
+        ratio_bf_over_nom - 1.0,
+        marker="^",
+        linewidth=2,
+        label="ratio fractional change",
+    )
     plt.xlabel("Local bin")
     plt.ylabel("(BF - nominal) / nominal")
     plt.title(mode + ": numerator, denominator, and ratio fractional changes")
@@ -192,7 +214,14 @@ def plot_ratio_component(mode, x, num_nom, den_nom, ratio_nom, num_bf, den_bf, r
     # 4. Ratio itself.
     plt.figure(figsize=(8, 5.5))
     plt.plot(x, ratio_nom, marker="o", linewidth=2, label="nominal CCnumu / CCnue")
-    plt.plot(x, ratio_bf, marker="^", linewidth=1.7, linestyle=":", label="raw BF CCnumu / CCnue")
+    plt.plot(
+        x,
+        ratio_bf,
+        marker="^",
+        linewidth=1.7,
+        linestyle=":",
+        label="raw BF CCnumu / CCnue",
+    )
     plt.xlabel("Local bin")
     plt.ylabel("CCnumu / CCnue")
     plt.title(mode + ": constructed ratio")
@@ -209,51 +238,90 @@ def add_rows(rows, mode, x, num_nom, den_nom, ratio_nom, num_bf, den_bf, ratio_b
     ratio_bf_over_nom = safe_div(ratio_bf, ratio_nom)
 
     for i in range(len(x)):
-        rows.append({
-            "mode": mode,
-            "local_bin": int(x[i]),
-            "numu_nominal": float(num_nom[i]),
-            "nue_nominal": float(den_nom[i]),
-            "ratio_nominal": float(ratio_nom[i]),
-            "numu_bf": float(num_bf[i]),
-            "nue_bf": float(den_bf[i]),
-            "ratio_bf": float(ratio_bf[i]),
-            "numu_bf_over_nominal": float(num_bf_over_nom[i]) if np.isfinite(num_bf_over_nom[i]) else np.nan,
-            "nue_bf_over_nominal": float(den_bf_over_nom[i]) if np.isfinite(den_bf_over_nom[i]) else np.nan,
-            "ratio_bf_over_nominal": float(ratio_bf_over_nom[i]) if np.isfinite(ratio_bf_over_nom[i]) else np.nan,
-            "numu_frac_change": float(num_bf_over_nom[i] - 1.0) if np.isfinite(num_bf_over_nom[i]) else np.nan,
-            "nue_frac_change": float(den_bf_over_nom[i] - 1.0) if np.isfinite(den_bf_over_nom[i]) else np.nan,
-            "ratio_frac_change": float(ratio_bf_over_nom[i] - 1.0) if np.isfinite(ratio_bf_over_nom[i]) else np.nan,
-        })
+        rows.append(
+            {
+                "mode": mode,
+                "local_bin": int(x[i]),
+                "numu_nominal": float(num_nom[i]),
+                "nue_nominal": float(den_nom[i]),
+                "ratio_nominal": float(ratio_nom[i]),
+                "numu_bf": float(num_bf[i]),
+                "nue_bf": float(den_bf[i]),
+                "ratio_bf": float(ratio_bf[i]),
+                "numu_bf_over_nominal": (
+                    float(num_bf_over_nom[i])
+                    if np.isfinite(num_bf_over_nom[i])
+                    else np.nan
+                ),
+                "nue_bf_over_nominal": (
+                    float(den_bf_over_nom[i])
+                    if np.isfinite(den_bf_over_nom[i])
+                    else np.nan
+                ),
+                "ratio_bf_over_nominal": (
+                    float(ratio_bf_over_nom[i])
+                    if np.isfinite(ratio_bf_over_nom[i])
+                    else np.nan
+                ),
+                "numu_frac_change": (
+                    float(num_bf_over_nom[i] - 1.0)
+                    if np.isfinite(num_bf_over_nom[i])
+                    else np.nan
+                ),
+                "nue_frac_change": (
+                    float(den_bf_over_nom[i] - 1.0)
+                    if np.isfinite(den_bf_over_nom[i])
+                    else np.nan
+                ),
+                "ratio_frac_change": (
+                    float(ratio_bf_over_nom[i] - 1.0)
+                    if np.isfinite(ratio_bf_over_nom[i])
+                    else np.nan
+                ),
+            }
+        )
 
 
-def add_summary(summary_rows, mode, num_nom, den_nom, ratio_nom, num_bf, den_bf, ratio_bf):
+def add_summary(
+    summary_rows, mode, num_nom, den_nom, ratio_nom, num_bf, den_bf, ratio_bf
+):
     num_bf_over_nom = safe_div(num_bf, num_nom)
     den_bf_over_nom = safe_div(den_bf, den_nom)
     ratio_bf_over_nom = safe_div(ratio_bf, ratio_nom)
 
-    summary_rows.append({
-        "mode": mode,
-        "n_bins": len(num_nom),
-
-        "numu_sum_nominal": float(np.sum(num_nom)),
-        "numu_sum_bf": float(np.sum(num_bf)),
-        "numu_sum_bf_over_nominal": float(np.sum(num_bf) / np.sum(num_nom)) if np.sum(num_nom) != 0 else np.nan,
-        "numu_max_abs_frac_change": max_abs_finite(num_bf_over_nom - 1.0),
-        "numu_rms_frac_change": rms_finite(num_bf_over_nom - 1.0),
-
-        "nue_sum_nominal": float(np.sum(den_nom)),
-        "nue_sum_bf": float(np.sum(den_bf)),
-        "nue_sum_bf_over_nominal": float(np.sum(den_bf) / np.sum(den_nom)) if np.sum(den_nom) != 0 else np.nan,
-        "nue_max_abs_frac_change": max_abs_finite(den_bf_over_nom - 1.0),
-        "nue_rms_frac_change": rms_finite(den_bf_over_nom - 1.0),
-
-        "ratio_sum_nominal": float(np.sum(ratio_nom)),
-        "ratio_sum_bf": float(np.sum(ratio_bf)),
-        "ratio_sum_bf_over_nominal": float(np.sum(ratio_bf) / np.sum(ratio_nom)) if np.sum(ratio_nom) != 0 else np.nan,
-        "ratio_max_abs_frac_change": max_abs_finite(ratio_bf_over_nom - 1.0),
-        "ratio_rms_frac_change": rms_finite(ratio_bf_over_nom - 1.0),
-    })
+    summary_rows.append(
+        {
+            "mode": mode,
+            "n_bins": len(num_nom),
+            "numu_sum_nominal": float(np.sum(num_nom)),
+            "numu_sum_bf": float(np.sum(num_bf)),
+            "numu_sum_bf_over_nominal": (
+                float(np.sum(num_bf) / np.sum(num_nom))
+                if np.sum(num_nom) != 0
+                else np.nan
+            ),
+            "numu_max_abs_frac_change": max_abs_finite(num_bf_over_nom - 1.0),
+            "numu_rms_frac_change": rms_finite(num_bf_over_nom - 1.0),
+            "nue_sum_nominal": float(np.sum(den_nom)),
+            "nue_sum_bf": float(np.sum(den_bf)),
+            "nue_sum_bf_over_nominal": (
+                float(np.sum(den_bf) / np.sum(den_nom))
+                if np.sum(den_nom) != 0
+                else np.nan
+            ),
+            "nue_max_abs_frac_change": max_abs_finite(den_bf_over_nom - 1.0),
+            "nue_rms_frac_change": rms_finite(den_bf_over_nom - 1.0),
+            "ratio_sum_nominal": float(np.sum(ratio_nom)),
+            "ratio_sum_bf": float(np.sum(ratio_bf)),
+            "ratio_sum_bf_over_nominal": (
+                float(np.sum(ratio_bf) / np.sum(ratio_nom))
+                if np.sum(ratio_nom) != 0
+                else np.nan
+            ),
+            "ratio_max_abs_frac_change": max_abs_finite(ratio_bf_over_nom - 1.0),
+            "ratio_rms_frac_change": rms_finite(ratio_bf_over_nom - 1.0),
+        }
+    )
 
 
 def main():
@@ -346,7 +414,9 @@ def main():
         )
 
         add_rows(rows, mode, x, num_nom, den_nom, ratio_nom, num_bf, den_bf, ratio_bf)
-        add_summary(summary_rows, mode, num_nom, den_nom, ratio_nom, num_bf, den_bf, ratio_bf)
+        add_summary(
+            summary_rows, mode, num_nom, den_nom, ratio_nom, num_bf, den_bf, ratio_bf
+        )
 
     write_csv(rows, os.path.join(args.outdir, "per_bin_ratio_component_comparison.csv"))
     write_csv(summary_rows, os.path.join(args.outdir, "ratio_component_summary.csv"))
@@ -357,7 +427,9 @@ def main():
             "{mode:4s}  "
             "numu sum BF/nom={numu_sum_bf_over_nominal:.4g}, max|frac|={numu_max_abs_frac_change:.4g}  "
             "nue sum BF/nom={nue_sum_bf_over_nominal:.4g}, max|frac|={nue_max_abs_frac_change:.4g}  "
-            "ratio sum BF/nom={ratio_sum_bf_over_nominal:.4g}, max|frac|={ratio_max_abs_frac_change:.4g}".format(**r)
+            "ratio sum BF/nom={ratio_sum_bf_over_nominal:.4g}, max|frac|={ratio_max_abs_frac_change:.4g}".format(
+                **r
+            )
         )
 
     print("\nWrote:")
@@ -366,9 +438,15 @@ def main():
     print("  plots under:", args.outdir)
 
     print("\nInterpretation:")
-    print("  If CCnumu and CCnue fractional changes are both smooth but their ratio wiggles, the division is amplifying differences.")
-    print("  If CCnue has much larger low-E fractional changes, the denominator is driving the ratio wiggles.")
-    print("  If CCnumu has larger low-E fractional changes, the numerator is driving the ratio wiggles.")
+    print(
+        "  If CCnumu and CCnue fractional changes are both smooth but their ratio wiggles, the division is amplifying differences."
+    )
+    print(
+        "  If CCnue has much larger low-E fractional changes, the denominator is driving the ratio wiggles."
+    )
+    print(
+        "  If CCnumu has larger low-E fractional changes, the numerator is driving the ratio wiggles."
+    )
 
 
 if __name__ == "__main__":

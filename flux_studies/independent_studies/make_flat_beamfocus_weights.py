@@ -49,11 +49,7 @@ def passes_compute_flux_fv(vtx):
 
     sqrt3 = math.sqrt(3.0)
 
-    inside_hexagon = (
-        ay < 850.0 / sqrt3
-        or
-        ay < 850.0 * 2.0 / sqrt3 - ax / sqrt3
-    )
+    inside_hexagon = ay < 850.0 / sqrt3 or ay < 850.0 * 2.0 / sqrt3 - ax / sqrt3
 
     return inside_hexagon
 
@@ -71,47 +67,36 @@ def main():
         action="append",
         required=True,
         help=(
-            "ME tuple file list. Repeat this option to combine multiple "
-            "playlists."
-        )
+            "ME tuple file list. Repeat this option to combine multiple " "playlists."
+        ),
     )
 
     parser.add_argument(
-        "--tree",
-        default="Truth",
-        help="Input tree name. Default: Truth"
+        "--tree", default="Truth", help="Input tree name. Default: Truth"
     )
 
     parser.add_argument(
         "--n_universes",
         type=int,
         default=1000,
-        help="Number of BeamFocus universes. Default: 1000"
+        help="Number of BeamFocus universes. Default: 1000",
     )
 
     parser.add_argument(
         "--max_events",
         type=int,
         default=-1,
-        help="Maximum total entries to process. Default: all entries"
+        help="Maximum total entries to process. Default: all entries",
+    )
+
+    parser.add_argument("--output", required=True, help="Output CSV file")
+
+    parser.add_argument(
+        "--mode", choices=["FHC", "RHC"], required=True, help="Horn-current mode"
     )
 
     parser.add_argument(
-        "--output",
-        required=True,
-        help="Output CSV file"
-    )
-
-    parser.add_argument(
-        "--mode",
-        choices=["FHC", "RHC"],
-        required=True,
-        help="Horn-current mode"
-    )
-
-    parser.add_argument(
-        "--accumulator_output",
-        help="Save raw accumulator data to an NPZ file."
+        "--accumulator_output", help="Save raw accumulator data to an NPZ file."
     )
 
     args = parser.parse_args()
@@ -168,30 +153,15 @@ def main():
 
     chain.SetBranchAddress("mc_cvweight_total", event_cv)
     chain.SetBranchAddress("mc_hornCurrent_cvweight", beam_cv)
-    chain.SetBranchAddress(
-        "mc_wgt_Flux_BeamFocus",
-        beam_weights_int
-    )
+    chain.SetBranchAddress("mc_wgt_Flux_BeamFocus", beam_weights_int)
 
-    cv_sums = {
-        pdg: 0.0
-        for pdg in ORDERED_PDGS
-    }
+    cv_sums = {pdg: 0.0 for pdg in ORDERED_PDGS}
 
-    universe_sums = {
-        pdg: [0.0] * args.n_universes
-        for pdg in ORDERED_PDGS
-    }
+    universe_sums = {pdg: [0.0] * args.n_universes for pdg in ORDERED_PDGS}
 
-    event_counts = {
-        pdg: 0
-        for pdg in ORDERED_PDGS
-    }
+    event_counts = {pdg: 0 for pdg in ORDERED_PDGS}
 
-    skipped_counts = {
-        pdg: 0
-        for pdg in ORDERED_PDGS
-    }
+    skipped_counts = {pdg: 0 for pdg in ORDERED_PDGS}
 
     n_entries = chain.GetEntries()
 
@@ -200,10 +170,7 @@ def main():
 
     for ientry in range(n_entries):
         if ientry % 100000 == 0:
-            print("Processing entry {} / {}".format(
-                ientry,
-                n_entries
-            ))
+            print("Processing entry {} / {}".format(ientry, n_entries))
 
         chain.GetEntry(ientry)
 
@@ -231,10 +198,10 @@ def main():
         beam_cv_value = beam_cv[0]
 
         if (
-            math.isnan(cv) or
-            math.isnan(beam_cv_value) or
-            cv < 1.0e-12 or
-            abs(beam_cv_value) < 1.0e-12
+            math.isnan(cv)
+            or math.isnan(beam_cv_value)
+            or cv < 1.0e-12
+            or abs(beam_cv_value) < 1.0e-12
         ):
             skipped_counts[pdg] += 1
             continue
@@ -245,9 +212,7 @@ def main():
             beam_absolute = beam_weights_int[u] * 1.0e-7
             beam_relative = beam_absolute / beam_cv_value
 
-            universe_sums[pdg][u] += (
-                cv * beam_relative
-            )
+            universe_sums[pdg][u] += cv * beam_relative
 
     if args.accumulator_output:
         np.savez(
@@ -255,65 +220,53 @@ def main():
             n_universes=args.n_universes,
             mode=args.mode,
             pdgs=np.array(ORDERED_PDGS, dtype=int),
-            cv_sums=np.array(
-                [cv_sums[pdg] for pdg in ORDERED_PDGS],
-                dtype=float
-            ),
+            cv_sums=np.array([cv_sums[pdg] for pdg in ORDERED_PDGS], dtype=float),
             universe_sums=np.array(
-                [universe_sums[pdg] for pdg in ORDERED_PDGS],
-                dtype=float
+                [universe_sums[pdg] for pdg in ORDERED_PDGS], dtype=float
             ),
             event_counts=np.array(
-                [event_counts[pdg] for pdg in ORDERED_PDGS],
-                dtype=np.int64
+                [event_counts[pdg] for pdg in ORDERED_PDGS], dtype=np.int64
             ),
             skipped_counts=np.array(
-                [skipped_counts[pdg] for pdg in ORDERED_PDGS],
-                dtype=np.int64
+                [skipped_counts[pdg] for pdg in ORDERED_PDGS], dtype=np.int64
             ),
         )
 
         print("Saved accumulators to:", args.accumulator_output)
 
-    flat_weights = {
-        pdg: [1.0] * args.n_universes
-        for pdg in ORDERED_PDGS
-    }
+    flat_weights = {pdg: [1.0] * args.n_universes for pdg in ORDERED_PDGS}
 
     for pdg in ORDERED_PDGS:
         if cv_sums[pdg] <= 0.0:
-            print(
-                "WARNING: no valid CV contribution for {}".format(
-                    PDG_NAMES[pdg]
-                )
-            )
+            print("WARNING: no valid CV contribution for {}".format(PDG_NAMES[pdg]))
             continue
 
         for u in range(args.n_universes):
-            flat_weights[pdg][u] = (
-                universe_sums[pdg][u] /
-                cv_sums[pdg]
-            )
+            flat_weights[pdg][u] = universe_sums[pdg][u] / cv_sums[pdg]
 
     with open(args.output, "w") as csvfile:
         writer = csv.writer(csvfile)
 
-        writer.writerow([
-            "universe",
-            "nu_mu",
-            "nubar_mu",
-            "nu_e",
-            "nubar_e",
-        ])
+        writer.writerow(
+            [
+                "universe",
+                "nu_mu",
+                "nubar_mu",
+                "nu_e",
+                "nubar_e",
+            ]
+        )
 
         for u in range(args.n_universes):
-            writer.writerow([
-                u,
-                "{:.10f}".format(flat_weights[14][u]),
-                "{:.10f}".format(flat_weights[-14][u]),
-                "{:.10f}".format(flat_weights[12][u]),
-                "{:.10f}".format(flat_weights[-12][u]),
-            ])
+            writer.writerow(
+                [
+                    u,
+                    "{:.10f}".format(flat_weights[14][u]),
+                    "{:.10f}".format(flat_weights[-14][u]),
+                    "{:.10f}".format(flat_weights[12][u]),
+                    "{:.10f}".format(flat_weights[-12][u]),
+                ]
+            )
 
     print()
     print("Summary")
@@ -326,21 +279,13 @@ def main():
     for pdg in ORDERED_PDGS:
         weights = flat_weights[pdg]
 
-        mean_weight = (
-            sum(weights) / args.n_universes
-        )
+        mean_weight = sum(weights) / args.n_universes
 
         rms = math.sqrt(
-            sum(
-                (weight - mean_weight) ** 2
-                for weight in weights
-            ) / args.n_universes
+            sum((weight - mean_weight) ** 2 for weight in weights) / args.n_universes
         )
 
-        print("{} ({:+d})".format(
-            PDG_NAMES[pdg],
-            pdg
-        ))
+        print("{} ({:+d})".format(PDG_NAMES[pdg], pdg))
         print("  Events       :", event_counts[pdg])
         print("  Skipped      :", skipped_counts[pdg])
         print("  CV sum       : {:.8e}".format(cv_sums[pdg]))
@@ -358,7 +303,7 @@ def main():
             "{:.7f}".format(flat_weights[14][u]),
             "{:.7f}".format(flat_weights[-14][u]),
             "{:.7f}".format(flat_weights[12][u]),
-            "{:.7f}".format(flat_weights[-12][u])
+            "{:.7f}".format(flat_weights[-12][u]),
         )
 
 

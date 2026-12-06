@@ -79,42 +79,38 @@ COMPARISONS = [
 # HISTOGRAMS
 # ============================================================
 
-HISTS_1D = OrderedDict([
-    ("Flux", "True Neutrino Energy"),
-    ("EN4", "Reconstructed Energy"),
-    ("E_avail", "Available Energy"),
+HISTS_1D = OrderedDict(
+    [
+        ("Flux", "True Neutrino Energy"),
+        ("EN4", "Reconstructed Energy"),
+        ("E_avail", "Available Energy"),
+        ("Q2", "True Q2"),
+        ("mc_w_raw", "Raw True W"),
+        ("trueW", "True W"),
+        ("trueWExp", "True W Exp"),
+        ("true_n_piplus", "Pi Plus Multiplicity"),
+        ("true_n_piminus", "Pi Minus Multiplicity"),
+        ("true_n_pi0", "Pi0 Multiplicity"),
+        ("true_n_pions", "Total Pion Multiplicity"),
+        ("true_n_beamsign_pion", "Beam Sign Pion Multiplicity"),
+        ("mc_intType", "GENIE Interaction Type"),
+        ("MENU1PI_eligible", "MENU1PI Eligibility"),
+        ("JOINT_eligible", "JOINT Eligibility"),
+        ("MENU1PI_cv_weight", "MENU1PI CV Weight"),
+        ("JOINT_cv_weight", "JOINT CV Weight"),
+    ]
+)
 
-    ("Q2", "True Q2"),
-
-    ("mc_w_raw", "Raw True W"),
-    ("trueW", "True W"),
-    ("trueWExp", "True W Exp"),
-
-    ("true_n_piplus", "Pi Plus Multiplicity"),
-    ("true_n_piminus", "Pi Minus Multiplicity"),
-    ("true_n_pi0", "Pi0 Multiplicity"),
-    ("true_n_pions", "Total Pion Multiplicity"),
-    ("true_n_beamsign_pion", "Beam Sign Pion Multiplicity"),
-
-    ("mc_intType", "GENIE Interaction Type"),
-
-    ("MENU1PI_eligible", "MENU1PI Eligibility"),
-    ("JOINT_eligible", "JOINT Eligibility"),
-
-    ("MENU1PI_cv_weight", "MENU1PI CV Weight"),
-    ("JOINT_cv_weight", "JOINT CV Weight"),
-])
-
-HISTS_2D = OrderedDict([
-    ("trueEnu_trueQ2", "True Enu vs True Q2"),
-    ("trueW_trueQ2", "True W vs True Q2"),
-
-    ("MENU1PIWeight_trueQ2", "MENU1PI Weight vs True Q2"),
-    ("JOINTWeight_trueQ2", "JOINT Weight vs True Q2"),
-
-    ("MENU1PIWeight_trueEnu", "MENU1PI Weight vs True Enu"),
-    ("JOINTWeight_trueEnu", "JOINT Weight vs True Enu"),
-])
+HISTS_2D = OrderedDict(
+    [
+        ("trueEnu_trueQ2", "True Enu vs True Q2"),
+        ("trueW_trueQ2", "True W vs True Q2"),
+        ("MENU1PIWeight_trueQ2", "MENU1PI Weight vs True Q2"),
+        ("JOINTWeight_trueQ2", "JOINT Weight vs True Q2"),
+        ("MENU1PIWeight_trueEnu", "MENU1PI Weight vs True Enu"),
+        ("JOINTWeight_trueEnu", "JOINT Weight vs True Enu"),
+    ]
+)
 
 
 # ============================================================
@@ -170,6 +166,7 @@ WEIGHT_WINDOWS = [
 # UTILITIES
 # ============================================================
 
+
 def ratio(a, b):
     return a / b if b != 0 else float("nan")
 
@@ -186,12 +183,8 @@ def fmt(x):
 
 def input_path(mode, tag):
     c = SAMPLES[mode]
-    return (
-        Path(c["directory"])
-        / (
-            f"kin_dist_mc{c['playlist']}_"
-            f"Validation_{c['sample']}_{tag}_MAD.root"
-        )
+    return Path(c["directory"]) / (
+        f"kin_dist_mc{c['playlist']}_" f"Validation_{c['sample']}_{tag}_MAD.root"
     )
 
 
@@ -241,9 +234,7 @@ def same_binning(a, b):
     bx = b.GetXaxis()
 
     for i in range(1, a.GetNbinsX() + 2):
-        if abs(
-            ax.GetBinLowEdge(i) - bx.GetBinLowEdge(i)
-        ) > 1e-7:
+        if abs(ax.GetBinLowEdge(i) - bx.GetBinLowEdge(i)) > 1e-7:
             return False
 
     if a.InheritsFrom("TH2") != b.InheritsFrom("TH2"):
@@ -257,9 +248,7 @@ def same_binning(a, b):
         by = b.GetYaxis()
 
         for i in range(1, a.GetNbinsY() + 2):
-            if abs(
-                ay.GetBinLowEdge(i) - by.GetBinLowEdge(i)
-            ) > 1e-7:
+            if abs(ay.GetBinLowEdge(i) - by.GetBinLowEdge(i)) > 1e-7:
                 return False
 
     return True
@@ -307,6 +296,7 @@ def write_csv(path, rows, columns):
 # ============================================================
 # 1D DIAGNOSTICS
 # ============================================================
+
 
 def audit_1d(mode, files, scales, output):
 
@@ -357,24 +347,20 @@ def audit_1d(mode, files, scales, output):
             pct = percent_change(n, nref)
             mean = weighted_mean_x(h)
 
-            print(
-                f"{tag:60s}"
-                f"{n:15.2f}"
-                f"{r:12.5f}"
-                f"{pct:13.3f}"
-                f"{mean:13.5f}"
-            )
+            print(f"{tag:60s}" f"{n:15.2f}" f"{r:12.5f}" f"{pct:13.3f}" f"{mean:13.5f}")
 
-            rows.append({
-                "mode": mode,
-                "histogram": name,
-                "tag": tag,
-                "yield": n,
-                "reference_yield": nref,
-                "ratio": r,
-                "change_percent": pct,
-                "mean_x": mean,
-            })
+            rows.append(
+                {
+                    "mode": mode,
+                    "histogram": name,
+                    "tag": tag,
+                    "yield": n,
+                    "reference_yield": nref,
+                    "ratio": r,
+                    "change_percent": pct,
+                    "mean_x": mean,
+                }
+            )
 
         # ----------------------------------------------------
         # Bin-by-bin comparison
@@ -428,10 +414,12 @@ def audit_1d(mode, files, scales, output):
             regions.extend(WEIGHT_WINDOWS)
 
         if name in ("MENU1PI_eligible", "JOINT_eligible"):
-            regions.extend([
-                ("Ineligible", -0.5, 0.5),
-                ("Eligible", 0.5, 1.5),
-            ])
+            regions.extend(
+                [
+                    ("Ineligible", -0.5, 0.5),
+                    ("Eligible", 0.5, 1.5),
+                ]
+            )
 
         if name in (
             "true_n_piplus",
@@ -439,20 +427,24 @@ def audit_1d(mode, files, scales, output):
             "true_n_pi0",
             "true_n_pions",
         ):
-            regions.extend([
-                ("0 pions", -0.5, 0.5),
-                ("1 pion", 0.5, 1.5),
-                ("2+ pions", 1.5, float("inf")),
-            ])
+            regions.extend(
+                [
+                    ("0 pions", -0.5, 0.5),
+                    ("1 pion", 0.5, 1.5),
+                    ("2+ pions", 1.5, float("inf")),
+                ]
+            )
 
         if name == "mc_intType":
-            regions.extend([
-                ("QE", 0.5, 1.5),
-                ("RES", 1.5, 2.5),
-                ("DIS", 2.5, 3.5),
-                ("COH", 3.5, 4.5),
-                ("2p2h", 7.5, 8.5),
-            ])
+            regions.extend(
+                [
+                    ("QE", 0.5, 1.5),
+                    ("RES", 1.5, 2.5),
+                    ("DIS", 2.5, 3.5),
+                    ("COH", 3.5, 4.5),
+                    ("2p2h", 7.5, 8.5),
+                ]
+            )
 
         for region_name, low, high in regions:
 
@@ -483,26 +475,33 @@ def audit_1d(mode, files, scales, output):
                     f" change={pct:9.3f}%"
                 )
 
-                region_rows.append({
-                    "mode": mode,
-                    "histogram": name,
-                    "region": region_name,
-                    "comparison": title,
-                    "numerator_tag": numerator,
-                    "denominator_tag": denominator,
-                    "old_yield": old,
-                    "new_yield": new,
-                    "delta": delta,
-                    "change_percent": pct,
-                })
+                region_rows.append(
+                    {
+                        "mode": mode,
+                        "histogram": name,
+                        "region": region_name,
+                        "comparison": title,
+                        "numerator_tag": numerator,
+                        "denominator_tag": denominator,
+                        "old_yield": old,
+                        "new_yield": new,
+                        "delta": delta,
+                        "change_percent": pct,
+                    }
+                )
 
     write_csv(
         output / "one_dimensional_summary.csv",
         rows,
         [
-            "mode", "histogram", "tag", "yield",
-            "reference_yield", "ratio",
-            "change_percent", "mean_x",
+            "mode",
+            "histogram",
+            "tag",
+            "yield",
+            "reference_yield",
+            "ratio",
+            "change_percent",
+            "mean_x",
         ],
     )
 
@@ -510,10 +509,16 @@ def audit_1d(mode, files, scales, output):
         output / "one_dimensional_regions.csv",
         region_rows,
         [
-            "mode", "histogram", "region",
-            "comparison", "numerator_tag",
-            "denominator_tag", "old_yield",
-            "new_yield", "delta", "change_percent",
+            "mode",
+            "histogram",
+            "region",
+            "comparison",
+            "numerator_tag",
+            "denominator_tag",
+            "old_yield",
+            "new_yield",
+            "delta",
+            "change_percent",
         ],
     )
 
@@ -523,6 +528,7 @@ def audit_1d(mode, files, scales, output):
 # ============================================================
 # 2D DIAGNOSTICS
 # ============================================================
+
 
 def integral_2d(h, xlow, xhigh, ylow, yhigh):
 
@@ -633,13 +639,9 @@ def audit_2d(mode, files, scales, output):
                 if not same_binning(hn, hd):
                     continue
 
-                new = integral_2d(
-                    hn, xlow, xhigh, ylow, yhigh
-                )
+                new = integral_2d(hn, xlow, xhigh, ylow, yhigh)
 
-                old = integral_2d(
-                    hd, xlow, xhigh, ylow, yhigh
-                )
+                old = integral_2d(hd, xlow, xhigh, ylow, yhigh)
 
                 delta = new - old
                 pct = percent_change(new, old)
@@ -652,26 +654,34 @@ def audit_2d(mode, files, scales, output):
                     f" change={pct:9.3f}%"
                 )
 
-                rows.append({
-                    "mode": mode,
-                    "histogram": name,
-                    "region": region_name,
-                    "comparison": title,
-                    "numerator_tag": numerator,
-                    "denominator_tag": denominator,
-                    "old_yield": old,
-                    "new_yield": new,
-                    "delta": delta,
-                    "change_percent": pct,
-                })
+                rows.append(
+                    {
+                        "mode": mode,
+                        "histogram": name,
+                        "region": region_name,
+                        "comparison": title,
+                        "numerator_tag": numerator,
+                        "denominator_tag": denominator,
+                        "old_yield": old,
+                        "new_yield": new,
+                        "delta": delta,
+                        "change_percent": pct,
+                    }
+                )
 
     write_csv(
         output / "two_dimensional_regions.csv",
         rows,
         [
-            "mode", "histogram", "region", "comparison",
-            "numerator_tag", "denominator_tag",
-            "old_yield", "new_yield", "delta",
+            "mode",
+            "histogram",
+            "region",
+            "comparison",
+            "numerator_tag",
+            "denominator_tag",
+            "old_yield",
+            "new_yield",
+            "delta",
             "change_percent",
         ],
     )
@@ -682,6 +692,7 @@ def audit_2d(mode, files, scales, output):
 # ============================================================
 # POT AND FILE VALIDATION
 # ============================================================
+
 
 def open_samples(mode):
 
@@ -713,15 +724,9 @@ def open_samples(mode):
 
 def get_scales(files, apply_pot_scale=True):
 
-    pots = {
-        tag: read_pot(f)
-        for tag, f in files.items()
-    }
+    pots = {tag: read_pot(f) for tag, f in files.items()}
 
-    scales = {
-        tag: 1.0
-        for tag in files
-    }
+    scales = {tag: 1.0 for tag in files}
 
     reference_pot = pots.get(REFERENCE)
 
@@ -732,16 +737,10 @@ def get_scales(files, apply_pot_scale=True):
             if pots[tag]:
                 scales[tag] = reference_pot / pots[tag]
             else:
-                print(
-                    f"[WARNING] Missing POT for {tag}; "
-                    "using scale 1"
-                )
+                print(f"[WARNING] Missing POT for {tag}; " "using scale 1")
 
     elif apply_pot_scale:
-        print(
-            "[WARNING] Reference POT unavailable; "
-            "using scale 1 for all files"
-        )
+        print("[WARNING] Reference POT unavailable; " "using scale 1 for all files")
 
     return pots, scales
 
@@ -749,6 +748,7 @@ def get_scales(files, apply_pot_scale=True):
 # ============================================================
 # MAIN
 # ============================================================
+
 
 def main():
 
@@ -773,11 +773,7 @@ def main():
 
     args = parser.parse_args()
 
-    modes = (
-        ["FHC", "RHC"]
-        if args.mode == "all"
-        else [args.mode]
-    )
+    modes = ["FHC", "RHC"] if args.mode == "all" else [args.mode]
 
     for mode in modes:
 
@@ -804,19 +800,11 @@ def main():
             print("\nPOT SUMMARY")
 
             for tag in files:
-                print(
-                    f"{tag:60s}"
-                    f"POT={pots[tag]} "
-                    f"scale={scales[tag]:.8f}"
-                )
+                print(f"{tag:60s}" f"POT={pots[tag]} " f"scale={scales[tag]:.8f}")
 
-            missing_1d = audit_1d(
-                mode, files, scales, output
-            )
+            missing_1d = audit_1d(mode, files, scales, output)
 
-            missing_2d = audit_2d(
-                mode, files, scales, output
-            )
+            missing_2d = audit_2d(mode, files, scales, output)
 
             missing = missing_1d + missing_2d
 
