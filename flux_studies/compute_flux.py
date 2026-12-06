@@ -10,10 +10,7 @@
    Original author: J. Wolcott (jwolcott@fnal.gov)
                     November 2012
 """
-<<<<<<< HEAD
 from itertools import chain
-=======
->>>>>>> copied-quinn-main
 import sys
 import array
 import numbers
@@ -22,10 +19,7 @@ import optparse
 import csv
 import math
 import ROOT
-<<<<<<< HEAD
 import numpy as np
-=======
->>>>>>> copied-quinn-main
 ROOT.gSystem.Load("libFluxLoop.so")
 # import PyCintex
 import PlotUtils.LoadPlotUtilsLib
@@ -271,7 +265,6 @@ def load_flat_beamfocus_weights(filename, pdg, n_universes):
                 result.push_back(weight)
         return result
 
-<<<<<<< HEAD
 def load_potcounting_weights(filename, n_universes):
         """
         Load the precomputed POT-counting universe weights.
@@ -323,8 +316,6 @@ def load_potcounting_weights(filename, n_universes):
                         weights[universe] = weight
 
         return weights
-=======
->>>>>>> copied-quinn-main
 
 def load_beamfocus_response(filename, n_universes):
         """
@@ -527,10 +518,7 @@ class FluxCalculator(object):
                 use_ppfx=False,
                 beam_universe_offset=0,
                 flat_beamfocus_csv=None,
-<<<<<<< HEAD
                 beamfocus_weights_csv=None,
-=======
->>>>>>> copied-quinn-main
                 beamfocus_response_file=None,
         ):
                 self._horn_current = hc
@@ -577,12 +565,8 @@ class FluxCalculator(object):
                 self._pot_per_file = pot_per_file
                 self._use_meta_tree = use_meta_tree
                 self._max_pot_testing = max_pot_testing
-<<<<<<< HEAD
                 self._is_biggenie = "BigGenie" in filelist
 
-=======
-                
->>>>>>> copied-quinn-main
                 self._calc_errors = calc_errors
                 self._n_universes = n_universes
                 if self._calc_errors and self._n_universes is None:
@@ -590,10 +574,7 @@ class FluxCalculator(object):
                 self._use_ppfx = use_ppfx
                 self._beam_universe_offset = beam_universe_offset
                 self._flat_beamfocus_csv = flat_beamfocus_csv
-<<<<<<< HEAD
                 self._beamfocus_weights_csv = beamfocus_weights_csv
-=======
->>>>>>> copied-quinn-main
                 self._beamfocus_response_file = beamfocus_response_file
                 
                 self._params = {}
@@ -611,7 +592,6 @@ class FluxCalculator(object):
                 sign = -1 if self._nu_helicity == NeutrinoHelicity.ANTIPARTICLE else 1
                 return sign * self._nu_flavor
 
-<<<<<<< HEAD
         def GetNSubruns(self):
                 """ Counts the unique entries in the mc_subrun branch and returns that 
                 as the number of subruns.  This is used to calculate the POT for BigGenie 
@@ -623,8 +603,6 @@ class FluxCalculator(object):
                 print("Found {} unique subruns in the input filelist.".format(n_subruns))
                 return n_subruns
 
-=======
->>>>>>> copied-quinn-main
         def CalculateFlux(self):
                 """ Actually calculates the flux.
                 
@@ -706,7 +684,6 @@ class FluxCalculator(object):
 
                 beamfocus_energy_edges = ROOT.std.vector("double")()
                 beamfocus_response_weights = ROOT.std.vector("double")()
-<<<<<<< HEAD
                 potcounting_weights = ROOT.std.vector("double")()
 
                 if self._beamfocus_weights_csv is None:
@@ -717,9 +694,6 @@ class FluxCalculator(object):
                 potcounting_weights = load_potcounting_weights(
                                                 self._beamfocus_weights_csv,
                                                 self._n_universes)
-=======
-
->>>>>>> copied-quinn-main
 
                 if self._era == "ME":
 
@@ -860,10 +834,7 @@ class FluxCalculator(object):
                                 flat_beamfocus_weights,
                                 beamfocus_energy_edges,
                                 beamfocus_response_weights,
-<<<<<<< HEAD
                                 potcounting_weights
-=======
->>>>>>> copied-quinn-main
                         )
                         # ... we'd like the event rate to be a true histogram,
                         # in which the bin size is irrelevant.
@@ -1066,15 +1037,11 @@ class FluxCalculator(object):
                         return False
                         
                 if self._use_meta_tree:
-<<<<<<< HEAD
                         if self._is_biggenie:
                             self._params["total_POT"] = self.GetNSubruns() * 2e17
                             print("Setting POT for BigGenie sample to {}".format(self._params["total_POT"]))
                         else:
                             self._params["total_POT"] = self.GetPOTFromMetaTree()
-=======
-                        self._params["total_POT"] = self.GetPOTFromMetaTree()
->>>>>>> copied-quinn-main
                 elif self._pot_per_file is not None:
                         self._params["total_POT"] = i * self._pot_per_file
                 else:
@@ -1204,10 +1171,7 @@ class FluxCalculator(object):
                 print(("  Calculate errors:", self._calc_errors))
                 print(("  BeamFocus universe offset:", self._beam_universe_offset))
                 print(("  Flat BeamFocus CSV:", self._flat_beamfocus_csv if self._flat_beamfocus_csv is not None else "none"))
-<<<<<<< HEAD
                 print(("  MasterWeightCalculator weights CSV:", self._beamfocus_weights_csv if self._beamfocus_weights_csv is not None else "none"))
-=======
->>>>>>> copied-quinn-main
                 print(("  BeamFocus response file:", self._beamfocus_response_file if self._beamfocus_response_file is not None else "none"))
                 if self._calc_errors:
                         print(("  Number of universes for 'many universes' flux errors calculation:", self._n_universes))
@@ -1426,7 +1390,6 @@ def Bootstrap():
         )
 
         parser.add_option(
-<<<<<<< HEAD
                 "--beamfocus_weights_csv",
                 dest="beamfocus_weights_csv",
                 help=(
@@ -1437,8 +1400,6 @@ def Bootstrap():
         )
 
         parser.add_option(
-=======
->>>>>>> copied-quinn-main
                 "--beamfocus_response_file",
                 dest="beamfocus_response_file",
                 help=(
@@ -1498,10 +1459,7 @@ def Bootstrap():
                         use_ppfx=options.use_ppfx,
                         beam_universe_offset=options.beam_universe_offset,
                         flat_beamfocus_csv=options.flat_beamfocus_csv,
-<<<<<<< HEAD
                         beamfocus_weights_csv=options.beamfocus_weights_csv,
-=======
->>>>>>> copied-quinn-main
                         beamfocus_response_file=options.beamfocus_response_file,
                 )
         except OSError as e:

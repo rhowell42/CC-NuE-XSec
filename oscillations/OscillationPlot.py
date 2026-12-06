@@ -6,8 +6,6 @@ import PlotUtils
 import numpy as np
 import math
 from array import array
-<<<<<<< HEAD
-=======
 import argparse
 
 # Parse plotting-only args first, before AnalysisConfig sees sys.argv.
@@ -19,7 +17,6 @@ _plot_parser.add_argument("--critical-only", action="store_true", default=False)
 
 _plot_args, _remaining_argv = _plot_parser.parse_known_args()
 sys.argv = [sys.argv[0]] + _remaining_argv
->>>>>>> copied-quinn-main
 
 from tools.PlotLibrary import HistHolder
 from tools.StitchedHistogram import *
@@ -594,8 +591,6 @@ class PanelPlot:
         self.Save()
         plt.close()
 
-<<<<<<< HEAD
-=======
     def PlotRawSurfacePanel(
         self,
         surface3d,
@@ -790,7 +785,6 @@ def PlotDataDChi2Panels(data_dchi2s, mode, title, fc_levels=None):
         contour_levels=fc_levels,
     )
     pplot.Zoom()
->>>>>>> copied-quinn-main
 
 def GetFCSlices(dchi2s,achi2s,results,panel):
     indices = str_to_indices[panel]
@@ -817,45 +811,6 @@ def GetFCSlice(dchi2s,achi2s,results,index,slc):
 
     return(FC_sens,FC_excl)
 
-<<<<<<< HEAD
-if __name__ == "__main__":
-    filename = "NuE_stitched_hists.root"
-    file_path = "{}/oscillations/rootfiles/{}".format(ccnueroot,filename)
-
-    lam = int(AnalysisConfig.lambdaValue)
-    exclude = AnalysisConfig.exclude
-
-    histogram = StitchedHistogram("sample")
-    histogram.Load(file_path)
-
-    #invCov = histogram.GetInverseCovarianceMatrix(sansFlux=True)
-    #fitter = Fitter(sample_histogram,invCov=invCov,lam=lam,exclude=exclude)
-    #best_fit,res = fitter.DoFit()
-
-    title = 'MINERvA Sterile Neutrino Search'
-    if exclude == 'ratio':
-        #title+='Sans Flavor Ratio'
-        best_fit = 139.336
-    elif lam == 1:
-        best_fit = 101.24
-    elif lam == 12:
-        best_fit = 152.65
-
-    #indexed like [dm2,umu4,ue4]
-    data_chi2s = np.load("chi2s/lambda{}_{}/data_chi2s.npy".format(lam,exclude)) - best_fit
-    asimov_chi2s = np.load("chi2s/lambda{}_{}/asimov_chi2s.npy".format(lam,exclude))
-    results = np.load("chi2s/lambda{}_{}/asimov_deltachi2s.npy".format(lam,exclude))
-
-    pplot = PanelPlot(title,'ue4','dm2','umu4')
-
-    stereo = ExperimentContour("STEREO 95% Excl.","exp_results/stereo_2Dexcl.csv",False,"black",h_index=0)
-    minos = ExperimentContour("MINOS 90% Excl.","exp_results/MINOS.csv",False,"black",h_index=1)
-    prospect = ExperimentContour("PROSPECT 95% Excl.","exp_results/prospect.csv",False,"blue",h_index=2)
-    katrin = ExperimentContour("KATRIN 95% Excl.","exp_results/katrin_noMass.csv",False,"purple",h_index=3)
-    microboone = ExperimentContour("MicroBooNE 95% Excl.","exp_results/microboone.csv",False,"teal",h_index=4)
-    neutrino4 = ExperimentContour("Neutrino-4 $2\sigma$ Conf.",["exp_results/n4_c1.csv","exp_results/n4_c2.csv","exp_results/n4_c3.csv","exp_results/n4_c4.csv"],True,"pink",h_index=2)
-    raa = ExperimentContour("RAA 90% Allowed","exp_results/RAA.csv",True,"gray",h_index=3)
-=======
 
 def GetContinuousBestFitChi2(mode):
     """
@@ -1092,165 +1047,10 @@ def PlotFCContours(data_chi2s, asimov_chi2s, results, mode, title):
         h_index=2
     )
     raa = ExperimentContour("RAA 90% Allowed", "exp_results/RAA.csv", True, "gray", h_index=3)
->>>>>>> copied-quinn-main
 
     neutrino4.SetPatch("Patch")
     raa.SetPatch("Patch")
 
-<<<<<<< HEAD
-    limits = [95]
-
-    pplot.AddExclusions([stereo,minos,prospect,katrin,microboone])
-
-    if not fill_exclusions:
-        pplot.AddAlloweds([neutrino4,raa])
-
-    if AnalysisConfig.animate:
-        for i in range(len(str_to_axis["dm2"])):
-            '''
-            pplot.SetXaxis("ue4")
-            pplot.SetYaxis("umu4")
-            pplot.SetPanel("dm2")
-            sens,excl = GetFCSlice(data_chi2s,asimov_chi2s,results,i,str_to_index["dm2"])
-            name = "plots/ue4_vs_umu4_%02d.png" % i
-            pplot.SetName(name)
-            pplot.Animate(excl,sens,limits,i)
-            '''
-            pplot.SetXaxis("ue4")
-            pplot.SetYaxis("dm2")
-            pplot.SetPanel("umu4")
-            sens,excl = GetFCSlice(data_chi2s,asimov_chi2s,results,i,str_to_index["umu4"])
-            name = "plots/ue4_vs_dm2_%02d.png" % i
-            pplot.SetName(name)
-            pplot.Animate(excl,sens,limits,i)
-            '''
-            pplot.SetXaxis("umu4")
-            pplot.SetPanel("ue4")
-            sens,excl = GetFCSlice(data_chi2s,asimov_chi2s,results,i,str_to_index["ue4"])
-            name = "plots/umu4_vs_dm2_%02d.png" % i
-            pplot.SetName(name)
-            pplot.Animate(excl,sens,limits,i)
-            '''
-    elif AnalysisConfig.compare_profiles:
-        #lam = 1
-        #best_fit = 101.24
-        #exclude = "none"
-        #data_chi2s = np.load("chi2s/lambda{}_{}/data_chi2s.npy".format(lam,exclude)) - best_fit
-        #asimov_chi2s = np.load("chi2s/lambda{}_{}/asimov_chi2s.npy".format(lam,exclude))
-        #results = np.load("chi2s/lambda{}_{}/asimov_deltachi2s.npy".format(lam,exclude))
-        #sens_list1,excl_list1 = GetFCSlices(data_chi2s,asimov_chi2s,results,"umu4")
-
-        #lam = 12
-        #best_fit = 152.65
-        #exclude = "none"
-        #data_chi2s = np.load("chi2s/lambda{}_{}/data_chi2s.npy".format(lam,exclude)) - best_fit
-        #asimov_chi2s = np.load("chi2s/lambda{}_{}/asimov_chi2s.npy".format(lam,exclude))
-        #results = np.load("chi2s/lambda{}_{}/asimov_deltachi2s.npy".format(lam,exclude))
-        #sens_list2,excl_list2 = GetFCSlices(data_chi2s,asimov_chi2s,results,"umu4")
-
-        lam = 1
-        exclude = "ratio"
-        best_fit = 139.336
-        data_chi2s = np.load("chi2s/lambda{}_{}/data_chi2s.npy".format(lam,exclude)) - best_fit
-        asimov_chi2s = np.load("chi2s/lambda{}_{}/asimov_chi2s.npy".format(lam,exclude))
-        results = np.load("chi2s/lambda{}_{}/asimov_deltachi2s.npy".format(lam,exclude))
-        sens_list1,excl_list1 = GetFCSlices(data_chi2s,asimov_chi2s,results,"umu4")
-
-        best_fit =  134.126
-        data_chi2s = np.load("chi2s/data_chi2s.npy") - best_fit
-        asimov_chi2s = np.load("chi2s/asimov_chi2s.npy")
-        results = np.load("chi2s/asimov_deltachi2s.npy")
-        sens_list2,excl_list2 = GetFCSlices(data_chi2s,asimov_chi2s,results,"umu4")
-
-        pplot.SetTitle("MINERvA Sterile Neutrino Search\nFlux Profiling Comparison")
-        pplot.SetXaxis("ue4")
-        pplot.SetYaxis("dm2")
-        pplot.SetPanel("umu4")
-        name = "plots/FC_ue4_vs_dm2_profiling.png"
-        pplot.SetName(name)
-        pplot.MakeCompPlot([excl_list1,excl_list2],[sens_list1,sens_list2],["Old","New"],limits)
-        pplot.Zoom()
-
-        lam = 1
-        exclude = "ratio"
-        best_fit = 139.336
-        data_chi2s = np.load("chi2s/lambda{}_{}/data_chi2s.npy".format(lam,exclude)) - best_fit
-        asimov_chi2s = np.load("chi2s/lambda{}_{}/asimov_chi2s.npy".format(lam,exclude))
-        results = np.load("chi2s/lambda{}_{}/asimov_deltachi2s.npy".format(lam,exclude))
-        sens_list1,excl_list1 = GetFCSlices(data_chi2s,asimov_chi2s,results,"ue4")
-
-        best_fit =  134.126
-        data_chi2s = np.load("chi2s/data_chi2s.npy") - best_fit
-        asimov_chi2s = np.load("chi2s/asimov_chi2s.npy")
-        results = np.load("chi2s/asimov_deltachi2s.npy")
-        sens_list2,excl_list2 = GetFCSlices(data_chi2s,asimov_chi2s,results,"ue4")
-
-        pplot.SetXaxis("umu4")
-        pplot.SetYaxis("dm2")
-        pplot.SetPanel("ue4")
-        name = "plots/FC_umu4_vs_dm2_profiling.png"
-        pplot.SetName(name)
-        pplot.MakeCompPlot([excl_list1,excl_list2],[sens_list1,sens_list2],["Old","New"],limits)        
-        pplot.Zoom()
-
-        lam = 1
-        exclude = "ratio"
-        best_fit = 139.336
-        data_chi2s = np.load("chi2s/lambda{}_{}/data_chi2s.npy".format(lam,exclude)) - best_fit
-        asimov_chi2s = np.load("chi2s/lambda{}_{}/asimov_chi2s.npy".format(lam,exclude))
-        results = np.load("chi2s/lambda{}_{}/asimov_deltachi2s.npy".format(lam,exclude))
-        sens_list1,excl_list1 = GetFCSlices(data_chi2s,asimov_chi2s,results,"dm2")
-
-        best_fit =  134.126
-        data_chi2s = np.load("chi2s/data_chi2s.npy") - best_fit
-        asimov_chi2s = np.load("chi2s/asimov_chi2s.npy")
-        results = np.load("chi2s/asimov_deltachi2s.npy")
-        sens_list2,excl_list2 = GetFCSlices(data_chi2s,asimov_chi2s,results,"dm2")
-
-        pplot.SetXaxis("ue4")
-        pplot.SetYaxis("umu4")
-        pplot.SetPanel("dm2")
-        name = "plots/FC_ue4_vs_umu4_profiling.png"
-        pplot.SetName(name)
-        pplot.MakeCompPlot([excl_list1,excl_list2],[sens_list1,sens_list2],["Old","New"],limits)
-        pplot.Zoom()
-
-    else:
-        title = 'MINERvA Sterile Neutrino Search'
-        if exclude == 'ratio':
-            best_fit = 139.336
-        elif lam == 1:
-            best_fit = 101.24
-        elif lam == 12:
-            best_fit = 152.65
-        data_chi2s = np.load("chi2s/lambda{}_{}/data_chi2s.npy".format(lam,exclude)) - best_fit
-        asimov_chi2s = np.load("chi2s/lambda{}_{}/asimov_chi2s.npy".format(lam,exclude))
-        results = np.load("chi2s/lambda{}_{}/asimov_deltachi2s.npy".format(lam,exclude))
-        
-        pplot.SetXaxis("ue4")
-        pplot.SetYaxis("umu4")
-        pplot.SetPanel("dm2")
-        sens_list,excl_list = GetFCSlices(data_chi2s,asimov_chi2s,results,"dm2")
-        pplot.SetName("plots/FC_ue4_vs_umu4_lambda{}_exclude_{}.png".format(lam,exclude))
-        pplot.MakePlot(excl_list,sens_list,limits)
-        pplot.Zoom()
-
-        pplot.SetXaxis("ue4")
-        pplot.SetYaxis("dm2")
-        pplot.SetPanel("umu4")
-        sens_list,excl_list = GetFCSlices(data_chi2s,asimov_chi2s,results,"umu4")
-        pplot.SetName("plots/FC_ue4_vs_dm2_lambda{}_exclude_{}.png".format(lam,exclude))
-        pplot.MakePlot(excl_list,sens_list,limits)
-        pplot.Zoom()
-
-        pplot.SetXaxis("umu4")
-        pplot.SetYaxis("dm2")
-        pplot.SetPanel("ue4")
-        sens_list,excl_list = GetFCSlices(data_chi2s,asimov_chi2s,results,"ue4")
-        pplot.SetName("plots/FC_umu4_vs_dm2_lambda{}_exclude_{}.png".format(lam,exclude))
-        pplot.MakePlot(excl_list,sens_list,limits)
-        pplot.Zoom()
-=======
     pplot.AddExclusions([stereo, minos, prospect, katrin, microboone])
 
     if not fill_exclusions:
@@ -1571,4 +1371,3 @@ if __name__ == "__main__":
         title,
         fc_levels=fc_levels,
     )
->>>>>>> copied-quinn-main

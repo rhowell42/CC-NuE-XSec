@@ -10,14 +10,10 @@ ccnueroot = os.environ.get('CCNUEROOT')
 plotutils = os.environ.get('PLOTUTILSROOT')
 
 import math
-<<<<<<< HEAD
-import psutil
-=======
 try:
     import psutil
 except ImportError:
     psutil = None
->>>>>>> copied-quinn-main
 import multiprocessing
 import threading
 nthreads = 4
@@ -41,8 +37,6 @@ ROOT.TH1.AddDirectory(False)
 ROOT.SetMemoryPolicy(ROOT.kMemoryStrict)
 legend_text_size = .025
 
-<<<<<<< HEAD
-=======
 import json
 
 SAMPLE_LABELS = {
@@ -147,7 +141,6 @@ def DrawStitchedSampleDivisions(pad, layout, draw_labels=False):
 
     return lines, labels
 
->>>>>>> copied-quinn-main
 def UndoBinWidthNorm(histogram):
     for i in range(0,histogram.GetNbinsX()+1):
         width = histogram.GetBinWidth(i)
@@ -763,10 +756,6 @@ def PlotOscillationGrid(sample_histogram,parameters,name="",exclude="",lam=1):
     overall = plot_osc_side_by_side(mc_hists, osc_hists, data_hists, titles,MNVPLOTTER)
     overall.Print("plots/grid_oscillated_{:.1f}_{:.3f}_{:.4f}.png".format(parameters["m"],parameters['ue4'],parameters['umu4']))
 
-<<<<<<< HEAD
-def PlotOscillationEffects(sample_histogram,parameters,name="",plotSamples=False,usePseudo=False,exclude="",lam=1):
-    histogram = copy.deepcopy(sample_histogram)
-=======
 def PlotOscillationEffects(
     sample_histogram,
     parameters,
@@ -784,7 +773,6 @@ def PlotOscillationEffects(
     if hist_config is not None:
         stitched_layout = GetStitchedSampleLayout(hist_config)
 
->>>>>>> copied-quinn-main
     invCov=histogram.GetInverseCovarianceMatrix(sansFlux=True)
 
     h_null = histogram.GetMCHistogram()
@@ -879,8 +867,6 @@ def PlotOscillationEffects(
     leg.AddEntry(h_osc_marg,leg_text,"l")
     leg.Draw()
 
-<<<<<<< HEAD
-=======
     # --------------------------------------------------------
     # Stitched sample divisions and labels
     # --------------------------------------------------------
@@ -896,7 +882,6 @@ def PlotOscillationEffects(
             draw_labels=True,
         )
 
->>>>>>> copied-quinn-main
     nullRatio =  h_data.Clone()
     nullMargRatio =  h_null_marg.Clone()
     oscRatio =  h_osc.Clone()
@@ -943,8 +928,6 @@ def PlotOscillationEffects(
     straightLine.SetFillColor(0)
     straightLine.Draw("HIST SAME")
 
-<<<<<<< HEAD
-=======
     bottom_lines = []
 
     if stitched_layout is not None:
@@ -956,7 +939,6 @@ def PlotOscillationEffects(
             draw_labels=False,
         )
 
->>>>>>> copied-quinn-main
     top.cd()
 
     overall.Print("plots/{}_stitched_{:.1f}_{:.3f}_{:.4f}.png".format(name,parameters["m"],parameters['ue4'],parameters['umu4']))

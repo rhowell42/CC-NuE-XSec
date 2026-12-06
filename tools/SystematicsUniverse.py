@@ -484,8 +484,6 @@ class CVPythonUniverse():
     def ResetWeight(self):
         self.weight = None
 
-<<<<<<< HEAD
-=======
     def _is_truth_mode(self):
         """Truth ntuples lack reco branches (e.g. HasNoBackExitingTracks)."""
         try:
@@ -509,7 +507,6 @@ class CVPythonUniverse():
         """
         return self.GetInt("isMinosMatchTrack") == 1
 
->>>>>>> copied-quinn-main
     # magic function that allow direct access to TBranch by Universe.TBranch, but prohibit any python magic variable being generated.
     def __getattr__(self,attrName):
         def makelist(x):
@@ -766,13 +763,6 @@ class CVPythonUniverse():
 
         return weight
 
-<<<<<<< HEAD
-    def GetMyMinosEfficiencyWeight(self):
-         if self.HasNoBackExitingTracks:
-             return 1
-         else:
-             return self.GetMinosEfficiencyWeight()
-=======
     def GetStandardWeightV4p3p0(self):
         """
         MINERvA Tune v4.3.0 central-value event weight.
@@ -1185,12 +1175,8 @@ class CVPythonUniverse():
             # GetGenieWeight() is exactly:
             #   NonResPi * Deuterium
             weight *= self.GetGenieWeight()
->>>>>>> copied-quinn-main
 
         else:
-<<<<<<< HEAD
-            return self.GetLowQ2PiWeight(channel.upper())
-=======
             # Original validated V1 baseline:
             # Non-resonant pion suppression only.
             rvn1pi = self.GetVecElem("truth_genie_wgt_Rvn1pi", 2)
@@ -1379,7 +1365,6 @@ class CVPythonUniverse():
             0
         )
 
->>>>>>> copied-quinn-main
 
     def GetModelWeight(self):
         w = GetModelWeight(self, 'Eel',"Pi0") # (Ee, Theta, ETh), (PCElectron, PCPhoton, PCPi0) 
@@ -1893,16 +1878,6 @@ class CVPythonUniverse():
         return self.ElectronP3D().Theta()
 
 
-<<<<<<< HEAD
-    def ElectronP3D(self):
-        electronp = self.GetVecOfVecDouble("prong_part_E")
-        scale = self.GetEMEnergyShift()/electronp[0][3] if (electronp[0][3]>0) else 0
-        p = ROOT.Math.XYZVector(*tuple(list(electronp[0])[:3]))*(1+scale)
-        r = ROOT.Math.RotationX(SystematicsConfig.BEAM_ANGLE)
-        s=r(p)
-        return s
-=======
->>>>>>> copied-quinn-main
 
     def ElectronProtonAngle(self):
         electronp = self.GetVecOfVecDouble("prong_part_E")
@@ -2397,10 +2372,7 @@ class Universe2p2h(ROOT.PlotUtils.Universe2p2h(ROOT.PythonMinervaUniverse), CVPy
     def __init__(self,chain,universe_number):
         super(Universe2p2h,self).__init__(chain,1,universe_number)
         super(ROOT.PlotUtils.Universe2p2h(ROOT.PythonMinervaUniverse),self).InitWithoutSuper(chain,1)
-<<<<<<< HEAD
-=======
         self.universe_number = universe_number
->>>>>>> copied-quinn-main
 
     @staticmethod
     def GetSystematicsUniverses(chain ):
@@ -2442,20 +2414,6 @@ class LowQ2PionUniverse(ROOT.PlotUtils.LowQ2PionUniverse(ROOT.PythonMinervaUnive
         super(ROOT.PlotUtils.LowQ2PionUniverse(ROOT.PythonMinervaUniverse),self).InitWithoutSuper(chain,nsigma)
         self.channel = channel.upper() if channel is not None else None
 
-<<<<<<< HEAD
-    def GetMyLowQ2PiWeight(self):
-        if self.nsigma == 0 or self.channel is None:
-            return 1
-        else :
-            return super(LowQ2PionUniverse,self).GetLowQ2PiWeight(self.channel)
-
-    @staticmethod
-    def GetSystematicsUniverses(chain):
-        cvshifts = [LowQ2PionUniverse(chain,i,SystematicsConfig.LowQ2PiWeightChannel) for i in OneSigmaShift] if SystematicsConfig.LowQ2PiWeightChannel is not None else []
-        #cvshifts.extend([LowQ2PionUniverse(chain,i,j) for j in SystematicsConfig.LowQ2PiWeightSysChannel for i in ([-1,1] if j is not None else [0])])
-        return cvshifts
-
-=======
     # def GetMyLowQ2PiWeight(self):
     #     if self.channel is None:
     #         return 1.0
@@ -2500,7 +2458,6 @@ class LowQ2PionUniverse(ROOT.PlotUtils.LowQ2PionUniverse(ROOT.PythonMinervaUnive
         return []
 
 
->>>>>>> copied-quinn-main
 class LowQ2PionUniverseAlt(CVPythonUniverse):
     def __init__(self,chain,channel):
         super(LowQ2PionUniverseAlt,self).__init__(chain, 0)
@@ -2616,13 +2573,6 @@ class ElectronEnergyShiftUniverse(CVSystematicUniverse):
 
 ###########################################################################
 class ElectronEnergyScaleUniverse(CVSystematicUniverse):
-<<<<<<< HEAD
-    def __init__(self,chain, nsigma):
-        super(ElectronEnergyScaleUniverse,self).__init__(chain, nsigma)
-
-    def ElectronEnergyRaw(self):
-        return self.nsigma*SystematicsConfig.ELECTRON_ENERGY_SCALE* super(ElectronEnergyScaleUniverse,self).ElectronEnergyRaw()
-=======
     """
     Global electron energy-scale systematic (±1 sigma).
 
@@ -2695,7 +2645,6 @@ class ElectronEnergyScaleUniverse(CVSystematicUniverse):
         ).ElectronP3D_det_noEMshift()
 
         return p * self._scale_factor()
->>>>>>> copied-quinn-main
 
     def ShortName(self):
         return "electron_scale"
@@ -2705,17 +2654,6 @@ class ElectronEnergyScaleUniverse(CVSystematicUniverse):
 
     @staticmethod
     def GetSystematicsUniverses(chain):
-<<<<<<< HEAD
-        return [ElectronEnergyScaleUniverse(chain, i)  for i in OneSigmaShift]
-
-###########################################################################
-class ElectronAngleShiftUniverse(CVSystematicUniverse):
-    def __init__(self,chain, nsigma):
-        super(ElectronAngleShiftUniverse,self).__init__(chain, nsigma)
-        self.axis_angle = random.random()*math.pi
-        self.shift_angle = random.gauss(0,self.nsigma*SystematicsConfig.LEPTON_ANGLE_UNCERTAINTY)
-
-=======
         # Two universes: -1 sigma and +1 sigma.
         return [
             ElectronEnergyScaleUniverse(chain, i)
@@ -2740,7 +2678,6 @@ class ElectronAngleShiftUniverse(CVSystematicUniverse):
             abs(nsigma) * SystematicsConfig.LEPTON_ANGLE_UNCERTAINTY,
         )
         
->>>>>>> copied-quinn-main
     def ShortName(self):
         return "eltheta"
 
@@ -2803,12 +2740,6 @@ class BirksShiftUniverse(CVSystematicUniverse):
 ###########################################################################
 
 class BeamAngleShiftUniverse(CVSystematicUniverse):
-<<<<<<< HEAD
-    def __init__(self,chain, nsigma, x):
-        super(BeamAngleShiftUniverse,self).__init__(chain, nsigma)
-        self.rotation =  ROOT.Math.RotationX(SystematicsConfig.BEAM_XANGLE_UNCERTAINTY*nsigma) if x else ROOT.Math.RotationY(SystematicsConfig.BEAM_YANGLE_UNCERTAINTY*nsigma)
-
-=======
 
     def __init__(self, chain, nsigma, x):
         super().__init__(chain, nsigma)
@@ -2825,7 +2756,6 @@ class BeamAngleShiftUniverse(CVSystematicUniverse):
             if x else ROOT.Math.RotationY(angle)
         )
 
->>>>>>> copied-quinn-main
     def ShortName(self):
         return "beam_angle"
 
@@ -2925,10 +2855,7 @@ class MKModelUniverse(CVSystematicUniverse):
 class FSIWeightUniverse(CVSystematicUniverse):
     def __init__(self,chain,nsigma,iweight):
         super(FSIWeightUniverse,self).__init__(chain,nsigma)
-<<<<<<< HEAD
-=======
         self.iweight = iweight
->>>>>>> copied-quinn-main
         self.reweighter = ROOT.PlotUtils.FSIReweighter(ROOT.PythonMinervaUniverse,ROOT.PlotUtils.detail.empty)((iweight+1)//2,(iweight+1)%2)
 
     def IsVerticalOnly(self):
@@ -3044,17 +2971,6 @@ def GetAllSystematicsUniverses(chain,is_data,is_pc =False,exclude=None,playlist=
         #Set nu_type
         CVSystematicUniverse.SetAnalysisNuPDG(SystematicsConfig.AnaNuPDG)
 
-<<<<<<< HEAD
-        #Set NonResPi weight
-        CVSystematicUniverse.SetNonResPiReweight(True)
-        CVSystematicUniverse.SetDeuteriumGeniePiTune(True)
-        CVSystematicUniverse.SetZExpansionFaReweight(bool(SystematicsConfig.NumZExpansionUniverses)) 
-        CVSystematicUniverse.SetNFluxUniverses(SystematicsConfig.NUM_FLUX_UNIVERSE)
-        CVSystematicUniverse.RPAMaterials(True)
-
-        if chain.GetTree().GetName() == "Truth":
-            CVSystematicUniverse.SetTruth(True)
-=======
 
         # ------------------------------------------------------------
         # GENIE CV tune configuration
@@ -3189,7 +3105,6 @@ def GetAllSystematicsUniverses(chain,is_data,is_pc =False,exclude=None,playlist=
         #     "SetTruth =", is_truth_tree,
         # )
 
->>>>>>> copied-quinn-main
 
         #append cv universe
         universes.append(CVSystematicUniverse(chain,0))
@@ -3245,17 +3160,11 @@ def GetAllSystematicsUniverses(chain,is_data,is_pc =False,exclude=None,playlist=
             #Non resonant pion universe
             # #universes.extend(NonResonantPionUniverse.GetSystematicsUniverses(chain ))
 
-<<<<<<< HEAD
-            #LowQ2PionUniverse
-            universes.extend(LowQ2PionUniverse.GetSystematicsUniverses(chain ))
-            #universes.extend(LowQ2PionUniverseAlt.GetSystematicsUniverses(chain )) used for warping study variant
-=======
             # Low-Q2 pion systematic:
             # enabled only for v4.3.0 and v4.3.1 when MENU1PI is active.
             universes.extend(
                 LowQ2PionUniverse.GetSystematicsUniverses(chain)
             )
->>>>>>> copied-quinn-main
 
             # #birk shift universe
             ##universes.extend(BirksShiftUniverse.GetSystematicsUniverses(chain ))
@@ -3325,9 +3234,4 @@ if __name__ == "__main__":
             univ.SetEntry(5)
             weight = univ.GetWeight(False)
             print(weight)
-<<<<<<< HEAD
         print("")
-
-=======
-        print("")
->>>>>>> copied-quinn-main

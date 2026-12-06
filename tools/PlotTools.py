@@ -419,12 +419,8 @@ def RebinPrepareStack(data_hists,mc_hists,Grouping = None):
 
 def CategoryHist(data_hists,mc_hists,category):
     if not(mc_hists.valid):
-<<<<<<< HEAD
-        raise KeyError("No MC histogram to plot category for")
-=======
         raise KeyError("No MC histogram to plot migration")
     print(category)
->>>>>>> copied-quinn-main
     if mc_hists.valid and category:
         hist = mc_hists.GetHist().Clone()
         hist.Reset()
@@ -1003,13 +999,6 @@ def PrepareHist2D(data_hists, mc_hists, Grouping):
         for i in range(1, len(h_list)):
             hnew.Add(h_list[i])
         return hnew
-<<<<<<< HEAD
-    if not(mc_hists.valid):
-        raise KeyError("No MC histogram to plot 2d histogram for {}".format(Grouping.keys()))
-    mc_list,color,title = mc_hists.GetCateList(Grouping)
-    totalHist = ReSumHists(mc_list)
-    totalHist.SetTitle(mc_hists.title)
-=======
 
     if not mc_hists.valid:
         raise KeyError("No MC histogram to plot 2D")
@@ -1018,7 +1007,6 @@ def PrepareHist2D(data_hists, mc_hists, Grouping):
     totalHist = ReSumHists(mc_list)
     totalHist.SetTitle("Combined Signal")
 
->>>>>>> copied-quinn-main
     hists = [totalHist]
 
     def plotfunction(mnvplotter, mc_hist):

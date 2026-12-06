@@ -536,7 +536,6 @@ class PlotProcessor():
     def AddErrorBands(self,universes):
         self.histwrapper.AddUniverses(universes)
 
-<<<<<<< HEAD
     def Process(self,universe):
         if all(cut(universe) for cut in self.cuts[::-1]):
             try:
@@ -546,77 +545,6 @@ class PlotProcessor():
                 print(("Error", e))
                 return None
         else :
-=======
-    def FillHistWithLPDF(self, universe):
-        name = self.histwrapper.name
-
-        if "pionParent" in name and not is_pion_parent(universe):
-            return
-        if "muonParent" in name and not is_muon_parent(universe):
-            return
-        if "kaonParent" in name and not is_kaon_parent(universe):
-            return
-
-        enu_gev = universe.mc_incomingE * 1e-3
-        if enu_gev <= 0:
-            return
-
-        w_base = self.weight_function(universe) if self.weight_function else universe.GetWeight()
-        hL = GetNeutrinoTravelledLengthPDF(enu_gev, universe.mc_incoming)
-
-        if name.startswith("drawnL_EReco_LE"):
-            yval = universe.kin_cal.reco_E_lep + universe.kin_cal.reco_visE
-            if yval is None:
-                return
-
-            for i in range(1, hL.GetNbinsX() + 1):
-                pk = hL.GetBinContent(i)
-                if pk <= 0:
-                    continue
-                Lk = hL.GetXaxis().GetBinCenter(i)
-                loe = Lk / enu_gev
-                self.histwrapper.FillUniverse(universe, loe, yval, w_base * pk)
-
-        elif name.startswith("drawnL_ElepReco_LE"):
-            yval = universe.kin_cal.reco_E_lep
-            if yval is None:
-                return
-
-            for i in range(1, hL.GetNbinsX() + 1):
-                pk = hL.GetBinContent(i)
-                if pk <= 0:
-                    continue
-                Lk = hL.GetXaxis().GetBinCenter(i)
-                loe = Lk / enu_gev
-                self.histwrapper.FillUniverse(universe, loe, yval, w_base * pk)
-
-        elif name.startswith("drawnL_nu_length"):
-            for i in range(1, hL.GetNbinsX() + 1):
-                pk = hL.GetBinContent(i)
-                if pk <= 0:
-                    continue
-                Lk = hL.GetXaxis().GetBinCenter(i)
-                self.histwrapper.FillUniverse(universe, Lk, w_base * pk)
-
-    def Process(self, universe):
-        if not all(cut(universe) for cut in self.cuts[::-1]):
-            return None
-
-        name = self.histwrapper.name
-        if (
-            name.startswith("drawnL_EReco_LE")
-            or name.startswith("drawnL_ElepReco_LE")
-            or name.startswith("drawnL_nu_length")
-        ):
-            self.FillHistWithLPDF(universe)
-            return
-
-        try:
-            value = [_(universe) for _ in self.value_getter]
-        except Exception as e:
-            print(self.histwrapper.name)
-            print(("Error", e))
->>>>>>> copied-quinn-main
             return None
 
         wgt = self.weight_function(universe) if self.weight_function else universe.GetWeight()

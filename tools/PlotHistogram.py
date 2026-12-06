@@ -10,14 +10,10 @@ ccnueroot = os.environ.get('CCNUEROOT')
 plotutils = os.environ.get('PLOTUTILSROOT')
 
 import math
-<<<<<<< HEAD
-import psutil
-=======
 try:
     import psutil
 except ImportError:
     psutil = None
->>>>>>> copied-quinn-main
 import multiprocessing
 import threading
 nthreads = 4
@@ -41,12 +37,6 @@ ROOT.TH1.AddDirectory(False)
 ROOT.SetMemoryPolicy(ROOT.kMemoryStrict)
 legend_text_size = .035
 
-<<<<<<< HEAD
-class PlottingContainer:
-    def __init__(self,tag,histogram):
-        self.tag = tag
-        self.histogram = histogram
-=======
 def GetStitchedSampleLayout(hist_config):
     """
     Read the stitched histogram layout from HIST_CONFIG.
@@ -369,7 +359,6 @@ class PlottingContainer:
         self.tag = tag
         self.histogram = histogram
         self.hist_config = hist_config
->>>>>>> copied-quinn-main
         self.exclude = ""
         self.lam = 1
         self.flux_solution = None
@@ -380,14 +369,11 @@ class PlottingContainer:
         self.titles = ["#nu+e, IMD, CC #nu_{#mu}, CC #nu_{#mu}/#nu_{e} #lambda = 1","#nu+e, IMD, CC #nu_{#mu}, CC #nu_{#mu}/#nu_{e} #lambda = 12", "#nu+e, IMD, CC #nu_{#mu} #lambda = 1"]
         self.colors = [ROOT.kRed,ROOT.kBlue,ROOT.kGreen]
         self.lams = [1,12,1]
-<<<<<<< HEAD
-=======
         self.mask_spec = None
         self.mask_bins = []
         self.profile_only = None
         self.profile_n_universes = None
 
->>>>>>> copied-quinn-main
 
     def SetExclude(self,exclude):
         self.exclude = exclude
@@ -408,8 +394,6 @@ class PlottingContainer:
     def SetInverseCovariance(self,inv):
         self.invCov = inv
 
-<<<<<<< HEAD
-=======
     def SetMaskSpec(self, mask_spec):
         self.mask_spec = mask_spec
         self.mask_bins = self.GetMaskedBinIndicesForPlot(mask_spec)
@@ -523,7 +507,6 @@ class PlottingContainer:
 
         return h_out
 
->>>>>>> copied-quinn-main
     def PlotScatteringIntegrals(self):
         subSample = self.histogram.mc_hists["fhc_elastic"].Clone()
         band = subSample.GetVertErrorBand("Flux")
@@ -577,9 +560,6 @@ class PlottingContainer:
         mg.Add(g4)
 
         histogram = copy.deepcopy(self.histogram)
-<<<<<<< HEAD
-        statistic = Statistics(histogram,exclude=self.exclude,lam=self.lam)
-=======
         statistic = Statistics(
             histogram,
             exclude=self.exclude,
@@ -589,7 +569,6 @@ class PlottingContainer:
             profile_n_universes=self.profile_n_universes,
             hist_config=self.hist_config,
         )      
->>>>>>> copied-quinn-main
         statistic.Chi2DataMC(marginalize=True)
 
         #for i,exclude in enumerate(self.exclude_samples):
@@ -651,13 +630,6 @@ class PlottingContainer:
             pdgPref = ""
             oldNueRatio = [1.16,1.02,.914,.893,.925,.910,.855,.855,.878,.961,.995,.989,1.01,1.08,1.11,1.12,1.08,1.09,1.13,1.18]
             oldNumuRatio = [0.9069767961765031, 0.995348802548998, 0.8953489622339715, 0.8813954763376145, 0.9116278871708561, 0.90232570518215, 0.8488372006372495, 0.851162852591075, 0.893023310280146, 0.972093134663935, 1.0162790313935335, 1.009302288445355, 1.0302325172898905, 1.0906977647829694, 1.130232570518215, 1.1325582224720405, 1.097674507731148, 1.065116232030783, 1.139534965420219, 1.2]
-<<<<<<< HEAD
-
-            # Bugged flux solution from bad matrix inverse in profile
-            oldNumuRatio = [0.869,0.9759,0.8977,0.8823,0.9165,0.9069,0.8542,0.8546,0.8877,0.9695,1.0202,1.0132,1.0245,1.0723,1.1214,1.1227,1.0877,1.0551,1.1326,1.2036,0.8985]
-
-=======
->>>>>>> copied-quinn-main
         elif beam == "RHC":
             fileExt = "minervame6A.root"
             pdgPref = "-"
@@ -665,12 +637,6 @@ class PlottingContainer:
             oldNueRatio = [1.18,.893,1.16,1.05,.993,.984,1.03,1.02,1.06,1.08,1.11,1.08,1.06,1.29,1.31,1.31,1.3,1.3,1.3,1.3]
             oldNumuRatio = [0.8302326237465395, 0.981395316652641, 0.972093134663935, 0.9186046301190345, 0.948837253865574, 0.9604650878081056, 0.9232559340266855, 0.9511629058193996, 1.000000106456649, 1.055814050042077, 1.0674418839846085, 1.0395349121918944, 1.046511655140073, 1.1046512506793265, 1.1279069185643895, 1.0906977647829694, 1.032558169243716, 1.069767535938434, 1.1232558275700364, 1.088372112829144]
 
-<<<<<<< HEAD
-            # Bugged flux solution from bad matrix inverse in profile
-            oldNumuRatio = [0.8496,0.9529,0.9695,0.9206,0.9495,0.9591,0.919,0.9444,0.9974,1.0435,1.0677,1.0375,1.0363,1.0887,1.1246,1.0872,1.0262,1.0827,1.1241,1.108,1.1771]
-
-=======
->>>>>>> copied-quinn-main
         f_numu = ROOT.TFile.Open(plotutils+'/data/flux/flux-g4numiv6-pdg'+pdgPref+"14-"+fileExt)
         numu = f_numu.Get("flux_E_unweighted")
         f_numu.Close()
@@ -682,19 +648,6 @@ class PlottingContainer:
         nue_fluxes = []
 
         histogram = copy.deepcopy(self.histogram)
-<<<<<<< HEAD
-        statistic = Statistics(histogram,exclude=self.exclude,lam=self.lam)
-        statistic.Chi2DataMC(marginalize=True)
-
-        #for i,exclude in enumerate(self.exclude_samples):
-        #    new_numu = numu.Clone()
-        #    new_nue = nue.Clone()
-        #    statistic.GetFluxFitter().ReweightToFluxSolution(new_numu)
-        #    statistic.GetFluxFitter().ReweightToFluxSolution(new_nue)
-
-        #    nue_fluxes.append(new_nue)
-        #    numu_fluxes.append(new_numu)
-=======
         statistic = Statistics(
             histogram,
             exclude=self.exclude,
@@ -706,7 +659,6 @@ class PlottingContainer:
         )    
         statistic.Chi2DataMC(marginalize=True)
 
->>>>>>> copied-quinn-main
         new_numu = numu.Clone()
         new_nue = nue.Clone()
         statistic.GetFluxFitter().ReweightToFluxSolution(new_numu)
@@ -839,135 +791,6 @@ class PlottingContainer:
 
         c1.Print("plots/stitched_flux_marg_effects.png")
 
-<<<<<<< HEAD
-    def PlotFluxMarginalizationEffects(self,parameters,name="",plotSamples=False,usePseudo=False):
-        histogram = copy.deepcopy(self.histogram)
-        histogram.SetPlottingStyle()
-        
-        invCov=histogram.GetInverseCovarianceMatrix(sansFlux=True)
-
-        nullSolution,nullPen = FluxSolution(histogram,invCov=invCov,usePseudo=usePseudo)
-        oscSolution,oscPen   = FluxSolution(histogram,invCov=invCov,useOsc=True,usePseudo=usePseudo)
-
-        nullSols = ROOT.TH1D("null_solutions","Null Solutions",20,-1,1)
-        oscSols = ROOT.TH1D("osc_solutions","Best Fit Solutions",20,-1,1)
-        for i in range(len(nullSolution)):
-            nullSols.Fill(nullSolution[i])
-            oscSols.Fill(oscSolution[i])
-
-        nullSolution = nullSolution/np.max(nullSolution)
-        oscSolution = oscSolution/np.max(oscSolution)
-
-        chi2_null_marg,null_pen = Chi2DataMC(histogram,invCov=invCov,marginalize=True,usePseudo=usePseudo)
-        chi2_model_marg,model_pen = Chi2DataMC(histogram,invCov=invCov,marginalize=True,useOsc=True,usePseudo=usePseudo)
-        chi2_null,_ = Chi2DataMC(histogram,invCov=invCov,marginalize=False,usePseudo=usePseudo)
-        chi2_model,_ = Chi2DataMC(histogram,invCov=invCov,marginalize=False,useOsc=True,usePseudo=usePseudo)
-        h_data = histogram.GetPseudoHistogram() if usePseudo else histogram.GetDataHistogram()
-
-        h_osc = histogram.GetOscillatedHistogram()
-        _,_ = Chi2DataMC(histogram,invCov=invCov,useOsc=True,setHists=True,marginalize=True,usePseudo=usePseudo)
-        h_osc_marg = histogram.GetOscillatedHistogram()
-        h_null = histogram.GetMCHistogram()
-        _,_ = Chi2DataMC(histogram,invCov=invCov,setHists=True,marginalize=True,usePseudo=usePseudo)
-        h_null_marg = histogram.GetMCHistogram()
-
-        c1 = ROOT.TCanvas("CMarg", "canvas", 1024, 640)
-        c1.SetFillStyle(4000)
-
-        lMargin = 0.12
-        rMargin = 0.05
-        bMargin = 0.15
-        tMargin = 0.05
-
-        c1.Divide(1,3)
-
-        # ------------------------------------ First Pad -----------------------------------------
-        c1.cd(1)
-        pad = ROOT.gPad
-        pad.SetMargin(lMargin, rMargin, bMargin, tMargin)
-
-        nullSols.GetYaxis().SetTitle("Frequency")
-        nullSols.GetXaxis().SetTitle("Marginalization Solution Pulls")
-        RatioAxis(nullSols,MNVPLOTTER)
-
-        nullSols.SetLineWidth(2)
-        nullSols.SetLineColor(ROOT.kRed)
-        oscSols.SetLineWidth(2)
-        oscSols.SetLineColor(ROOT.kBlue)
-
-        nullSols.Draw("hist")
-        oscSols.Draw("hist same")
-
-        leg1 = ROOT.TLegend(.3,.2)
-        leg1.AddEntry(nullSols,"Null Hypothesis Pulls","l")
-        leg1.AddEntry(oscSols,"Osc. Model Pulls","l")
-        leg1.Draw()
-
-        # ------------------------------------ Second Pad -----------------------------------------
-        # plot mc - flux universe / mc
-
-        c1.cd(2)
-        pad = ROOT.gPad
-        pad.SetMargin(lMargin, rMargin, bMargin, tMargin)
-
-        straightLine = h_null.Clone()
-        for whichBin in range(0, straightLine.GetXaxis().GetNbins()+1): 
-            straightLine.SetBinContent(whichBin, 0)
-
-        RatioAxis(straightLine,MNVPLOTTER)
-        straightLine.SetMinimum(-.3)
-        straightLine.SetMaximum(.3)
-        straightLine.GetYaxis().SetTitle("#frac{Universe - CV}{CV}")
-
-        straightLine.Draw("hist l")
-
-        cv = h_null.GetCVHistoWithError()
-        h_test = h_null.Clone()
-        errband = h_test.GetVertErrorBand("Flux")
-        for i in range(errband.GetNHists()):
-            universe = errband.GetHist(i)
-            universe.Add(cv,-1)
-            universe.Divide(universe,cv)
-            universe.SetMarkerSize(0)
-            universe.DrawClone("same hist l")
-
-        straightLine.Draw("hist l same")
-
-        leg2 = ROOT.TLegend(.3,.2)
-        leg2.AddEntry(straightLine,"Central Value","l")
-        #leg2.Draw()
-
-        # ------------------------------------ Third Pad -----------------------------------------
-        # plot solution *  [mc - flux universe / mc ]
-
-        c1.cd(3)
-        pad = ROOT.gPad
-        pad.SetMargin(lMargin, rMargin, bMargin, tMargin)
-
-        line = straightLine.Clone()
-        line.GetYaxis().SetTitle("#frac{solution#times(Universe - CV)}{CV}")
-        line.Draw("hist l")
-
-        cv = h_null.GetCVHistoWithError()
-        errband = h_null.GetVertErrorBand("Flux")
-        for i in range(errband.GetNHists()):
-            universe = errband.GetHist(i)
-            universe.Add(cv,-1)
-            universe.Scale(nullSolution[i])
-            universe.Divide(universe,cv)
-            universe.SetMarkerSize(0)
-            universe.DrawClone("same hist l")
-
-        line.Draw("hist l same")
-
-        leg3 = ROOT.TLegend(.3,.2)
-        leg3.AddEntry(straightLine,"Central Value","l")
-        leg3.Draw()
-
-        c1.Print("plots/{}_marg_effects_{:.1f}_{:.3f}_{:.4f}.png".format(name,parameters["m"],parameters['ue4'],parameters['umu4']))
-
-    def PlotFluxProfilingEffects(self,name=""):
-=======
     def PlotOscillationEffects(
         self,
         res,
@@ -977,22 +800,10 @@ class PlottingContainer:
         plot_tag="",
         usePseudo=False,
     ):
->>>>>>> copied-quinn-main
         histogram = copy.deepcopy(self.histogram)
         exclude = self.exclude
         lam = self.lam
 
-<<<<<<< HEAD
-        statistic = Statistics(histogram,exclude=exclude,lam=lam)
-        chi2_model,model_pen = statistic.Chi2DataMC(marginalize=True)
-        chi2_null,null_pen = statistic.Chi2DataMC(marginalize=False)
-
-        h_null = histogram.GetMCHistogram()
-        h_data = histogram.GetDataHistogram()
-
-        h_prof = histogram.GetMCHistogram()
-        statistic.GetFluxFitter(useOsc=False).ReweightToFluxSolution(h_prof)
-=======
         # Get stitched-sample boundaries and labels from HIST_CONFIG.
         stitched_layout = GetStitchedSampleLayout(self.hist_config)
 
@@ -1702,160 +1513,19 @@ class PlottingContainer:
             )
 
 
->>>>>>> copied-quinn-main
 
         c1 = ROOT.TCanvas()
         margin = .12
         bottomFraction = .2
         overall = ROOT.TCanvas("Data/MC")
         top = ROOT.TPad("DATAMC", "DATAMC", 0, bottomFraction, 1, 1)
-<<<<<<< HEAD
-        bottom = ROOT.TPad("Ratio", "Ratio", 0, 0, 1, bottomFraction+margin)
-=======
         bottom = ROOT.TPad("Ratio", "Ratio", 0, 0, 1, bottomFraction + margin)
->>>>>>> copied-quinn-main
 
         top.Draw()
         bottom.Draw()
 
         top.cd()
         top.SetLogy()
-<<<<<<< HEAD
-        
-        h_null.SetTitle(name)
-        h_prof.SetLineColor(ROOT.kBlue)
-        
-        h_null.Draw("hist")
-        h_prof.Draw("hist same")
-        h_data.Draw("same")
-
-        null = h_null.GetCVHistoWithError()
-        null.SetLineColor(ROOT.kRed)
-        null.SetLineWidth(2)
-        null.SetMarkerStyle(0)
-        null.SetFillColorAlpha(ROOT.kPink + 1, 0.3)
-        null.Draw("E2 SAME")
-
-        h_prof.PopVertErrorBand("Flux")
-        prof = h_prof.GetCVHistoWithError()
-        prof.SetLineColor(ROOT.kBlue)
-        prof.SetLineWidth(2)
-        prof.SetMarkerStyle(0)
-        prof.SetFillColorAlpha(ROOT.kBlue + 1, 0.3)
-        prof.Draw("E2 SAME")
-
-        leg = ROOT.TLegend(.28,.35)
-        leg.AddEntry(h_data,"Data","p")
-        top_text = "Null Hypothesis"
-        bot_text = "#chi^{2}="+"{:.2f}".format(chi2_null)
-        leg_text = "#splitline{%s}{%s}" % (top_text,bot_text)
-        leg.AddEntry(h_null,leg_text,"l")
-        top_text = "Profiled Flux"
-        bot_text = "#chi^{2}="+"{:.2f} + {:.2f} penalty".format(chi2_model-model_pen,model_pen)
-        leg_text = "#splitline{%s}{%s}" % (top_text,bot_text)
-        leg.AddEntry(h_prof,leg_text,"l")
-        leg.Draw()
-
-        nullRatio =  h_data.Clone()
-        profRatio =  h_prof.Clone()
-
-        nullRatio.Divide(nullRatio,h_null)
-        profRatio.Divide(profRatio, h_null)
-
-        bottom.cd()
-        bottom.SetTopMargin(0)
-        bottom.SetBottomMargin(0.3)
-
-        nullErrors = h_null.GetTotalError(False, True, False) #The second "true" makes this fractional error, the third "true" makes this cov area normalized
-        for whichBin in range(0, nullErrors.GetXaxis().GetNbins()+1): 
-            nullErrors.SetBinError(whichBin, max(nullErrors.GetBinContent(whichBin), 1e-9))
-            nullErrors.SetBinContent(whichBin, 1)
-        profErrors = h_prof.GetTotalError(False, True, False) #The second "true" makes this fractional error, the third "true" makes this cov area normalized
-        for whichBin in range(0, profErrors.GetXaxis().GetNbins()+1): 
-            profErrors.SetBinError(whichBin, max(profErrors.GetBinContent(whichBin), 1e-9))
-            profErrors.SetBinContent(whichBin,profRatio.GetBinContent(whichBin))
-
-        nullRatio.SetLineColor(ROOT.kBlack)
-        nullRatio.SetLineWidth(3)
-
-        #Error envelope for the MC
-        nullErrors.SetLineWidth(0)
-        nullErrors.SetMarkerStyle(0)
-        nullErrors.SetFillColorAlpha(ROOT.kPink + 1, 0.3)
-        nullErrors.GetYaxis().SetTitle("#splitline{Ratio to Null}{Hypothesis}")
-        RatioAxis(nullErrors,MNVPLOTTER)
-        nullErrors.GetXaxis().SetTitle("Bin Number")
-        nullErrors.SetMinimum(.7)
-        nullErrors.SetMaximum(1.3)
-        profErrors.SetLineWidth(0)
-        profErrors.SetMarkerStyle(0)
-        profErrors.SetFillColorAlpha(ROOT.kBlue + 1, 0.3)
-        nullErrors.Draw("E2")
-        profErrors.Draw("E2 same")
-
-        #Draw the data ratios
-        nullRatio.Draw("same")
-        profRatio.Draw('same hist l')
-
-        #Draw a flat line at 1 for profRatio of MC to itself
-        straightLine = nullErrors.Clone()
-        straightLine.SetLineColor(ROOT.kRed)
-        straightLine.SetLineWidth(2)
-        straightLine.SetFillColor(0)
-        straightLine.Draw("HIST SAME")
-
-        top.cd()
-
-        overall.Print("plots/{}_stitched.png".format(name))
-
-    def PlotOscillationEffects(self,parameters,name="",useMarg=True,plotSamples=False,usePseudo=False):
-        histogram = copy.deepcopy(self.histogram)
-        exclude = self.exclude
-        lam = self.lam
-
-        statistic = Statistics(histogram,exclude=exclude,lam=lam)
-        chi2_model,model_pen = statistic.Chi2DataMC(marginalize=useMarg,useOsc=True,usePseudo=usePseudo)
-        chi2_null,null_pen = statistic.Chi2DataMC(marginalize=useMarg,usePseudo=usePseudo)
-
-        plot_texts = ["Null Hyp. #chi^{2} = "+"{:.2f} + {:.2f}".format(chi2_null-null_pen,null_pen),
-                "Osc. Model #chi^{2} = "+"{:.2f} + {:.2f}".format(chi2_model-model_pen,model_pen),
-                "#Delta m^{2} = "+"{}".format(parameters["m"])+" eV^{2}",
-                "|U_{e4}|^{2} = "+"{}".format(parameters["ue4"]),
-                "|U_{#mu4}|^{2} = "+"{:.6f}".format(parameters["umu4"]),
-                "|U_{#tau4}|^{2} = "+"{}".format(parameters["utau4"])
-                ]
-
-        h_null = histogram.GetMCHistogram()
-        h_osc = histogram.GetOscillatedHistogram()
-        h_data = histogram.GetPseudoHistogram() if usePseudo else histogram.GetDataHistogram()
-        h_prof = h_null.Clone()
-        h_prof.SetLineColor(ROOT.kGreen)
-        statistic.GetFluxFitter(useOsc=False).ReweightToFluxSolution(h_prof)
-        statistic.GetFluxFitter(useOsc=True).ReweightToFluxSolution(h_osc)
-
-        c1 = ROOT.TCanvas()
-        margin = .12
-        bottomFraction = .2
-        overall = ROOT.TCanvas("Data/MC")
-        top = ROOT.TPad("DATAMC", "DATAMC", 0, bottomFraction, 1, 1)
-        bottom = ROOT.TPad("Ratio", "Ratio", 0, 0, 1, bottomFraction+margin)
-
-        top.Draw()
-        bottom.Draw()
-
-        top.cd()
-        top.SetLogy()
-        
-        h_null.SetTitle(name)
-        
-        h_null.Draw("hist")
-        h_prof.Draw("hist")
-        h_osc.Draw("hist same")
-        h_data.Draw("same")
-
-        h_null.PopVertErrorBand("Flux")
-        null = h_null.GetCVHistoWithError()
-=======
 
         h_null.SetTitle(name)
 
@@ -1874,17 +1544,12 @@ class PlottingContainer:
             null,
             ratio_mode=False,
         )
->>>>>>> copied-quinn-main
         null.SetLineColor(ROOT.kRed)
         null.SetLineWidth(2)
         null.SetMarkerStyle(0)
         null.SetFillColorAlpha(ROOT.kPink + 1, 0.3)
         null.Draw("E2 SAME")
 
-<<<<<<< HEAD
-        h_osc.PopVertErrorBand("Flux")
-        osc = h_osc.GetCVHistoWithError()
-=======
         if useMarg and h_osc.HasVertErrorBand("Flux"):
             h_osc.PopVertErrorBand("Flux")
         osc = h_osc.GetCVHistoWithError()
@@ -1892,40 +1557,11 @@ class PlottingContainer:
             osc,
             ratio_mode=False,
         )
->>>>>>> copied-quinn-main
         osc.SetLineColor(ROOT.kBlue)
         osc.SetLineWidth(2)
         osc.SetMarkerStyle(0)
         osc.SetFillColorAlpha(ROOT.kBlue + 1, 0.3)
         osc.Draw("E2 SAME")
-<<<<<<< HEAD
-
-        top_text = "#Delta m^{2}="+"{:.1f}".format(parameters["m"])+" |U_{e4}|^{2}="+"{:.4f}".format(parameters["ue4"])
-        bot_text = "|U_{#mu4}|^{2}="+"{:.5f}".format(parameters["umu4"])+" |U_{#tau4}|^{2}="+"{:.1f}".format(parameters["utau4"])
-        header = "#splitline{%s}{%s}" % (top_text,bot_text)
-        MNVPLOTTER.AddPlotLabel(header,.35,.25)
-
-        leg = ROOT.TLegend(.28,.35)
-
-        leg.AddEntry(h_data,"Data","p")
-        top_text = "Null Hypothesis"
-        bot_text = "#chi^{2}="+"{:.2f} + {:.2f} penalty".format(chi2_null-null_pen,null_pen)
-        leg_text = "#splitline{%s}{%s}" % (top_text,bot_text)
-        leg.AddEntry(h_null,leg_text,"l")
-        top_text = "Best Osc. Fit"
-        bot_text = "#chi^{2}="+"{:.2f} + {:.2f} penalty".format(chi2_model-model_pen,model_pen)
-        leg_text = "#splitline{%s}{%s}" % (top_text,bot_text)
-        leg.AddEntry(h_osc,leg_text,"l")
-        leg.Draw()
-
-        nullRatio =  h_data.Clone()
-        oscRatio =  h_osc.Clone()
-        profRatio = h_prof.Clone()
-
-        nullRatio.Divide(nullRatio,h_null)
-        oscRatio.Divide(oscRatio, h_null)
-        profRatio.Divide(profRatio, h_null)
-=======
         # if useMarg and h_null.HasVertErrorBand("Flux"):
         #     h_null.PopVertErrorBand("Flux")
         # null = h_null.GetCVHistoWithError()
@@ -2041,25 +1677,11 @@ class PlottingContainer:
         if useMarg and h_prof is not None:
             profRatio = h_prof.Clone()
             profRatio.Divide(profRatio, h_null)
->>>>>>> copied-quinn-main
 
         bottom.cd()
         bottom.SetTopMargin(0)
         bottom.SetBottomMargin(0.3)
 
-<<<<<<< HEAD
-        nullErrors = h_null.GetTotalError(False, True, False) #The second "true" makes this fractional error, the third "true" makes this cov area normalized
-        for whichBin in range(0, nullErrors.GetXaxis().GetNbins()+1): 
-            nullErrors.SetBinError(whichBin, max(nullErrors.GetBinContent(whichBin), 1e-9))
-            nullErrors.SetBinContent(whichBin, 1)
-
-        nullRatio.SetLineColor(ROOT.kBlack)
-        nullRatio.SetLineWidth(3)
-
-        profRatio.SetLineWidth(3)
-
-        #Error envelope for the MC
-=======
 
         nullErrors = h_null.GetTotalError(False, True, False)
         for whichBin in range(0, nullErrors.GetXaxis().GetNbins() + 1):
@@ -2083,25 +1705,10 @@ class PlottingContainer:
         oscRatio.SetLineColor(ROOT.kBlue)
         oscRatio.SetLineWidth(3)
 
->>>>>>> copied-quinn-main
         nullErrors.SetLineWidth(0)
         nullErrors.SetMarkerStyle(0)
         nullErrors.SetFillColorAlpha(ROOT.kPink + 1, 0.4)
         nullErrors.GetYaxis().SetTitle("#splitline{Ratio to Null}{Hypothesis}")
-<<<<<<< HEAD
-        RatioAxis(nullErrors,MNVPLOTTER)
-        nullErrors.GetXaxis().SetTitle("Bin Number")
-        nullErrors.SetMinimum(.7)
-        nullErrors.SetMaximum(1.3)
-        nullErrors.Draw("E2")
-
-        #Draw the data ratios
-        nullRatio.Draw("same")
-        oscRatio.Draw('same hist l')
-        profRatio.Draw("same hist l")
-
-        #Draw a flat line at 1 for oscRatio of MC to itself
-=======
         RatioAxis(nullErrors, MNVPLOTTER)
         # nullErrors.GetXaxis().SetTitle("Bin Number")
         nullErrors.GetXaxis().SetTitle("")
@@ -2121,18 +1728,12 @@ class PlottingContainer:
         oscRawRatio.Draw("same hist l")
         oscRatio.Draw("same hist l")
 
->>>>>>> copied-quinn-main
         straightLine = nullErrors.Clone()
         straightLine.SetLineColor(ROOT.kRed)
         straightLine.SetLineWidth(2)
         straightLine.SetFillColor(0)
         straightLine.Draw("HIST SAME")
 
-<<<<<<< HEAD
-        top.cd()
-
-        overall.Print("plots/{}_stitched_{:.1f}_{:.3f}_{:.4f}.png".format(name,parameters["m"],parameters['ue4'],parameters['umu4']))
-=======
         bottom_stitched_objects = DrawStitchedSampleLayout(
             bottom,
             nullErrors,
@@ -2169,21 +1770,10 @@ class PlottingContainer:
                 name, tag, parameters["m"], parameters["ue4"], parameters["umu4"]
             )
         )
->>>>>>> copied-quinn-main
 
         if not plotSamples:
             return
 
-<<<<<<< HEAD
-        plots = histogram.keys
-        histogram = copy.deepcopy(self.histogram)
-        nullSolution = statistic.GetFluxFitter(useOsc=False).GetFluxSolution()
-        oscSolution = statistic.GetFluxFitter(useOsc=True).GetFluxSolution()
-        #plots.append("fhc_ratio")
-        #plots.append("rhc_ratio")
-        #histogram.titles["fhc_ratio"] = "FHC CC #nu_{#mu}/#nu_{e} Ratio"
-        #histogram.titles["rhc_ratio"] = "RHC CC anti #nu_{#mu}/#nu_{e} Ratio"
-=======
         if not useMarg:
             print("WARNING: plotSamples=True currently expects flux fitters. Skipping sample plots because useMarg=False.")
             return
@@ -2193,7 +1783,6 @@ class PlottingContainer:
 
         nullSolution = statistic.GetFluxFitter(useOsc=False).GetFluxSolution()
         oscSolution = statistic.GetFluxFitter(useOsc=True).GetFluxSolution()
->>>>>>> copied-quinn-main
 
         mc_hists = []
         null_hists = []
@@ -2201,44 +1790,6 @@ class PlottingContainer:
         data_hists = []
         titles = []
 
-<<<<<<< HEAD
-        plots = [item for item in plots if "nue" not in item]
-        plots.insert(3, plots.pop(6))
-
-        for i,plot in enumerate(plots):
-            title = histogram.titles[plot]
-            titles.append(title)
-            margin = .12
-            bottomFraction = .2
-            overall = ROOT.TCanvas(plot)
-            top = ROOT.TPad("DATAMC", "DATAMC", 0, bottomFraction, 1, 1)
-            bottom = ROOT.TPad("Ratio", "Ratio", 0, 0, 1, bottomFraction+margin)
-
-            top.Draw()
-            bottom.Draw()
-
-            top.cd()
-
-            hists = []
-            if 'ratio' in plot:
-                numu_hists,numu_total_hist = histogram.OscillateSubHistogram(plot[:3]+'_numu_selection',parameters["m"],parameters['ue4'],parameters['umu4'],parameters['utau4'])
-                nue_hists,nue_total_hist = histogram.OscillateSubHistogram(plot[:3]+'_nue_selection',parameters["m"],parameters['ue4'],parameters['umu4'],parameters['utau4'])
-
-                total_hist = numu_total_hist.Clone()
-                total_hist.Divide(total_hist,nue_total_hist)
-                swap_fraction = total_hist.Clone()
-                norm_fraction = total_hist.Clone()
-                numu_rat_hist = numu_total_hist.Clone()
-                nue_rat_hist = nue_total_hist.Clone()
-
-                for m in range(numu_total_hist.GetNbinsX()+1):
-                    frac = total_hist.GetBinContent(m)/numu_rat_hist.GetBinContent(m) if numu_rat_hist.GetBinContent(m) != 0 else 0
-                    numu_rat_hist.SetBinContent(m,frac*total_hist.GetBinContent(m))
-                    nue_rat_hist.SetBinContent(m,(1-frac)*total_hist.GetBinContent(m))
-                    for u in range(nue_rat_hist.GetVertErrorBand("Flux").GetNHists()):
-                        numu_rat_hist.GetVertErrorBand("Flux").GetHist(u).SetBinContent(m,numu_rat_hist.GetBinContent(m)*frac)
-                        nue_rat_hist.GetVertErrorBand("Flux").GetHist(u).SetBinContent(m,nue_rat_hist.GetBinContent(m)*(1-frac))
-=======
         if "fhc_ratio" in histogram.keys:
             desired_plots = [
                 "fhc_elastic",
@@ -2302,53 +1853,12 @@ class PlottingContainer:
                             nue_rat_hist.GetVertErrorBand("Flux").GetHist(u).SetBinContent(
                                 m, nue_rat_hist.GetBinContent(m) * (1 - frac)
                             )
->>>>>>> copied-quinn-main
 
                 numu_rat_hist.SetTitle("numu")
                 nue_rat_hist.SetTitle("nue")
                 hists.append(numu_rat_hist)
                 hists.append(nue_rat_hist)
 
-<<<<<<< HEAD
-                """
-                for j,nue in enumerate(nue_hists):
-                    if "#mu" in nue.GetTitle():
-                        swap_fraction.Divide(nue,swap_fraction)
-                        norm_fraction.Add(swap_fraction,-1)
-
-                        norm_fraction.SetTitle("#nu_{#mu}/#nu_{e}")
-                        norm_fraction.SetFillStyle(3244)
-                        norm_fraction.SetLineColor(ROOT.kRed)
-                        norm_fraction.SetFillColor(ROOT.kRed)
-
-                        swap_fraction.SetTitle("#nu_{#mu}/"+nue.GetTitle())
-                        swap_fraction.SetFillStyle(3244)
-                        swap_fraction.SetLineColor(ROOT.kBlue)
-                        swap_fraction.SetFillColor(ROOT.kBlue)
-
-                        hists.append(norm_fraction)
-                        hists.append(swap_fraction)
-                """
-                h_data = histogram.data_hists[plot[:3]+'_numu_selection'].Clone()
-                h_data.Divide(h_data,histogram.data_hists[plot[:3]+'_nue_selection'])
-                subSample = histogram.mc_hists[plot[:3]+'_numu_selection'].Clone()
-                subSample.Divide(subSample,histogram.mc_hists[plot[:3]+'_nue_selection'])
-            else:
-                hists,total_hist = histogram.OscillateSubHistogram(plot,parameters["m"],parameters['ue4'],parameters['umu4'],parameters['utau4'])
-                h_data = histogram.data_hists[plot].Clone()
-                subSample = histogram.mc_hists[plot].Clone()
-
-            cv = np.array(subSample)[1:-1]
-            mc = np.array(total_hist)[1:-1]
-
-            null_hist = histogram.mc_hists[plot].Clone()
-
-            statistic.GetFluxFitter(useOsc=False).ReweightToFluxSolution(null_hist)
-            null_hist.PopVertErrorBand("Flux")
-
-            statistic.GetFluxFitter(useOsc=True).ReweightToFluxSolution(total_hist)
-            total_hist.PopVertErrorBand("Flux")
-=======
                 h_data = histogram.data_hists[plot[:3] + '_numu_selection'].Clone()
                 h_data.Divide(h_data, histogram.data_hists[plot[:3] + '_nue_selection'])
 
@@ -2377,20 +1887,12 @@ class PlottingContainer:
             statistic.GetFluxFitter(useOsc=True).ReweightToFluxSolutionStoredA(total_hist)
             if total_hist.HasVertErrorBand("Flux"):
                 total_hist.PopVertErrorBand("Flux")
->>>>>>> copied-quinn-main
             total_hist.AddMissingErrorBandsAndFillWithCV(h_data)
 
             TArray = []
             for hist in hists:
                 if hist.Integral() <= 0:
                     continue
-<<<<<<< HEAD
-                statistic.GetFluxFitter(useOsc=True).ReweightToFluxSolution(hist)
-                if 'elastic' in plot:
-                    hist.Scale(2,'width')
-                elif 'ratio' not in plot:
-                    hist.Scale(1,'width')
-=======
 
                 # statistic.GetFluxFitter(useOsc=True).ReweightToFluxSolution(hist)
                 statistic.GetFluxFitter(useOsc=True).ReweightToFluxSolutionStoredA(hist)
@@ -2399,37 +1901,19 @@ class PlottingContainer:
                     hist.Scale(2, 'width')
                 elif 'ratio' not in plot:
                     hist.Scale(1, 'width')
->>>>>>> copied-quinn-main
 
                 if "tau" in hist.GetTitle():
                     hist.SetFillColorAlpha(ROOT.kGray, 0.6)
                 elif "ratio" in plot:
-<<<<<<< HEAD
-                    hist.SetFillColorAlpha(ROOT.kViolet,0.6)
-=======
                     hist.SetFillColorAlpha(ROOT.kViolet, 0.6)
->>>>>>> copied-quinn-main
                 elif "mu" in hist.GetTitle():
                     hist.SetFillColorAlpha(ROOT.kBlue, 0.6)
                 else:
                     hist.SetFillColorAlpha(ROOT.kRed, 0.6)
-<<<<<<< HEAD
-=======
-
->>>>>>> copied-quinn-main
                 hist.SetLineWidth(0)
                 TArray.append(hist)
 
             if "elastic" in plot:
-<<<<<<< HEAD
-                h_data.Scale(2,'width')
-                total_hist.Scale(2,'width')
-                null_hist.Scale(2,'width')
-            elif 'ratio' not in plot:
-                h_data.Scale(1,'width')
-                total_hist.Scale(1,'width')
-                null_hist.Scale(1,'width')
-=======
                 h_data.Scale(2, 'width')
                 total_hist.Scale(2, 'width')
                 null_hist.Scale(2, 'width')
@@ -2437,7 +1921,6 @@ class PlottingContainer:
                 h_data.Scale(1, 'width')
                 total_hist.Scale(1, 'width')
                 null_hist.Scale(1, 'width')
->>>>>>> copied-quinn-main
 
             if "elastic" in plot:
                 total_hist.SetTitle("#nu+e")
@@ -2459,11 +1942,6 @@ class PlottingContainer:
             osc_hists.append(total_hist)
             null_hists.append(null_hist)
             data_hists.append(h_data)
-<<<<<<< HEAD
-        
-        overall = plot_osc_side_by_side(mc_hists,null_hists,osc_hists,data_hists,titles,plot_texts,MNVPLOTTER,narrow_pads=[1,4])
-        overall.Print("plots/{}_oscillated_{:.1f}_{:.3f}_{:.4f}.png".format(name,parameters["m"],parameters['ue4'],parameters['umu4']))
-=======
 
         overall = plot_osc_side_by_side(
             mc_hists,
@@ -2480,4 +1958,3 @@ class PlottingContainer:
                 name, tag, parameters["m"], parameters["ue4"], parameters["umu4"]
             )
         )
->>>>>>> copied-quinn-main

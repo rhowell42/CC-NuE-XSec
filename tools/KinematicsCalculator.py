@@ -172,9 +172,6 @@ class KinematicsCalculator(object):
             return
 
         event = self.event
-<<<<<<< HEAD
-        #decide if whether it is muon or electron event, and get lepton kinematics
-=======
 
         if event.ShortName() != "cv":
             return
@@ -373,7 +370,6 @@ class KinematicsCalculator(object):
         # Use the established lepton-angle accessor:
         # - CCnu_mu: MAT GetThetamu() (including X/Y resolution shifts)
         # - CCnu_e: ElectronTheta()
->>>>>>> copied-quinn-main
         self.reco_theta_lep_rad = event.LeptonTheta()
         self.reco_theta_lep = math.degrees(self.reco_theta_lep_rad)
         self.reco_cos_theta_lep = math.cos(self.reco_theta_lep_rad)
