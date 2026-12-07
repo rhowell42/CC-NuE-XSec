@@ -6,36 +6,40 @@ import PlotUtils
 import numpy as np
 from scipy import optimize, integrate
 import argparse
-ccnueroot = os.environ.get('CCNUEROOT')
-plotutils = os.environ.get('PLOTUTILSROOT')
+
+ccnueroot = os.environ.get("CCNUEROOT")
+plotutils = os.environ.get("PLOTUTILSROOT")
 
 import math
+
 try:
     import psutil
 except ImportError:
     psutil = None
 import multiprocessing
 import threading
+
 nthreads = 4
 from array import array
 from tools.Fitters import *
 from tools.StitchedHistogram import *
 from tools.Helper import *
 
-#insert path for modules of this package.
+# insert path for modules of this package.
 from tools.PlotLibrary import HistHolder
 
 logging.basicConfig(stream=sys.stderr, level=logging.INFO)
 
 MNVPLOTTER = PlotUtils.MnvPlotter()
-MNVPLOTTER.draw_normalized_to_bin_width=False
+MNVPLOTTER.draw_normalized_to_bin_width = False
 
 # Get This from Rob. Thanks Rob.
 # This helps python and ROOT not fight over deleting something, by stopping ROOT from trying to own the histogram. Thanks, Phil!
 # Specifically, w/o this, this script seg faults in the case where I try to instantiate FluxReweighterWithWiggleFit w/ nuE constraint set to False for more than one playlist
 ROOT.TH1.AddDirectory(False)
 ROOT.SetMemoryPolicy(ROOT.kMemoryStrict)
-legend_text_size = .035
+legend_text_size = 0.035
+
 
 def GetStitchedSampleLayout(hist_config):
     """
@@ -62,13 +66,10 @@ def GetStitchedSampleLayout(hist_config):
 
     SAMPLE_LABELS = {
         "fhc_elastic": "#nue^{-} #rightarrow #nue^{-}",
-
         "fhc_nue_selection": "CC #nu_{e}",
         "rhc_nue_selection": "CC #bar{#nu}_{e}",
-
         "fhc_ratio": "CC #nu_{#mu}/#nu_{e}",
         "rhc_ratio": "CC #bar{#nu}_{#mu}/#bar{#nu}_{e}",
-
         "fhc_numu_selection": "CC #nu_{#mu}",
         "rhc_numu_selection": "CC #bar{#nu}_{#mu}",
     }
@@ -87,15 +88,17 @@ def GetStitchedSampleLayout(hist_config):
         xlow = float(start)
         xhigh = float(end + 1)
 
-        layout.append({
-            "name": sample,
-            "label": SAMPLE_LABELS.get(sample, sample),
-            "start": start,
-            "end": end,
-            "xlow": xlow,
-            "xhigh": xhigh,
-            "center": 0.5 * (xlow + xhigh),
-        })
+        layout.append(
+            {
+                "name": sample,
+                "label": SAMPLE_LABELS.get(sample, sample),
+                "start": start,
+                "end": end,
+                "xlow": xlow,
+                "xhigh": xhigh,
+                "center": 0.5 * (xlow + xhigh),
+            }
+        )
 
     layout.sort(key=lambda x: x["start"])
 
@@ -192,6 +195,7 @@ def DrawStitchedSampleLayout(
 
     return objects
 
+
 def DrawStitchedEnergyAxes(
     pad,
     axis_hist,
@@ -216,14 +220,9 @@ def DrawStitchedEnergyAxes(
 
     objects = []
 
-    NUEEL_EDGES = [
-        0.8, 2.0, 3.0, 5.0, 7.0, 9.0, 100.0
-    ]
+    NUEEL_EDGES = [0.8, 2.0, 3.0, 5.0, 7.0, 9.0, 100.0]
 
-    CC_EDGES = [
-        0.8, 2.0, 2.5, 3.0, 3.8, 4.6, 5.5,
-        6.5, 8.0, 10.0, 12.5, 16.0, 20.0
-    ]
+    CC_EDGES = [0.8, 2.0, 2.5, 3.0, 3.8, 4.6, 5.5, 6.5, 8.0, 10.0, 12.5, 16.0, 20.0]
 
     axis = axis_hist.GetXaxis()
     xmin = axis.GetXmin()
@@ -333,9 +332,7 @@ def DrawStitchedEnergyAxes(
             objects.append(text)
 
         # Observable label centered underneath this sample.
-        center_ndc = x_to_ndc(
-            0.5 * (float(start) + float(end + 1))
-        )
+        center_ndc = x_to_ndc(0.5 * (float(start) + float(end + 1)))
 
         # One common x-axis title
         title = ROOT.TLatex()
@@ -353,7 +350,6 @@ def DrawStitchedEnergyAxes(
     return objects
 
 
-
 class PlottingContainer:
     def __init__(self, tag, histogram, hist_config="HIST_CONFIG.json"):
         self.tag = tag
@@ -362,36 +358,45 @@ class PlottingContainer:
         self.exclude = ""
         self.lam = 1
         self.flux_solution = None
-        self.osc_parameters = {"m":0,"ue4":0,"umu4":0,"utau4":0}
+        self.osc_parameters = {"m": 0, "ue4": 0, "umu4": 0, "utau4": 0}
         self.invCov = histogram.GetInverseCovarianceMatrix(sansFlux=True)
 
         self.exclude_samples = ["", "", "ratio"]
-        self.titles = ["#nu+e, IMD, CC #nu_{#mu}, CC #nu_{#mu}/#nu_{e} #lambda = 1","#nu+e, IMD, CC #nu_{#mu}, CC #nu_{#mu}/#nu_{e} #lambda = 12", "#nu+e, IMD, CC #nu_{#mu} #lambda = 1"]
-        self.colors = [ROOT.kRed,ROOT.kBlue,ROOT.kGreen]
-        self.lams = [1,12,1]
+        self.titles = [
+            "#nu+e, IMD, CC #nu_{#mu}, CC #nu_{#mu}/#nu_{e} #lambda = 1",
+            "#nu+e, IMD, CC #nu_{#mu}, CC #nu_{#mu}/#nu_{e} #lambda = 12",
+            "#nu+e, IMD, CC #nu_{#mu} #lambda = 1",
+        ]
+        self.colors = [ROOT.kRed, ROOT.kBlue, ROOT.kGreen]
+        self.lams = [1, 12, 1]
         self.mask_spec = None
         self.mask_bins = []
         self.profile_only = None
         self.profile_n_universes = None
 
-
-    def SetExclude(self,exclude):
+    def SetExclude(self, exclude):
         self.exclude = exclude
 
-    def SetHistogram(self,histogram):
+    def SetHistogram(self, histogram):
         self.histogram = histogram
 
-    def SetFluxSolution(self,solution):
+    def SetFluxSolution(self, solution):
         self.flux_solution = solution
 
-    def SetOscParameters(self,oscDict):
+    def SetOscParameters(self, oscDict):
         self.osc_parameters = oscDict
-        self.histogram.OscillateHistogram(self.histogram, oscDict['m'], oscDict['ue4'], oscDict['umu4'], oscDict['utau4'])
+        self.histogram.OscillateHistogram(
+            self.histogram,
+            oscDict["m"],
+            oscDict["ue4"],
+            oscDict["umu4"],
+            oscDict["utau4"],
+        )
 
-    def SetLambda(self,lam):
+    def SetLambda(self, lam):
         self.lam = lam
 
-    def SetInverseCovariance(self,inv):
+    def SetInverseCovariance(self, inv):
         self.invCov = inv
 
     def SetMaskSpec(self, mask_spec):
@@ -525,30 +530,36 @@ class PlottingContainer:
         c0 = ROOT.TCanvas()
 
         mg = ROOT.TMultiGraph()
-        mg.SetTitle(";#nu_{#mu}-mode Number of #nue events;#bar{#nu}_{#mu}-mode Number of #nue events")
-        mg.GetHistogram().GetXaxis().SetLimits(1000,1800)
-        mg.GetHistogram().GetYaxis().SetRangeUser(650,1200)
+        mg.SetTitle(
+            ";#nu_{#mu}-mode Number of #nue events;#bar{#nu}_{#mu}-mode Number of #nue events"
+        )
+        mg.GetHistogram().GetXaxis().SetLimits(1000, 1800)
+        mg.GetHistogram().GetYaxis().SetRangeUser(650, 1200)
 
-        g1 = ROOT.TGraph(len(fhc_integrals),fhc_integrals,rhc_integrals)
+        g1 = ROOT.TGraph(len(fhc_integrals), fhc_integrals, rhc_integrals)
         ROOT.SetOwnership(g1, False)
         g1.SetTitle("Flux Universes")
         g1.SetMarkerStyle(4)
-        g1.SetMarkerColorAlpha(ROOT.kBlack,1)
+        g1.SetMarkerColorAlpha(ROOT.kBlack, 1)
         g1.SetLineWidth(0)
         g2 = ROOT.TGraph()
         ROOT.SetOwnership(g2, False)
-        g2.SetPoint(0,old_fhc,old_rhc)
+        g2.SetPoint(0, old_fhc, old_rhc)
         g2.SetTitle("Central Value")
         g2.SetMarkerStyle(41)
         g2.SetMarkerSize(3)
         g2.SetMarkerColor(ROOT.kRed)
         g2.SetLineWidth(0)
-        g3 = ROOT.TGraphErrors(1,np.array([1338.0]),np.array([838.2]),np.array([99.7]),np.array([63.1]))
+        g3 = ROOT.TGraphErrors(
+            1, np.array([1338.0]), np.array([838.2]), np.array([99.7]), np.array([63.1])
+        )
         ROOT.SetOwnership(g3, False)
         g3.SetTitle("Mean/RMS Before Constraint Result")
         g3.SetMarkerStyle(20)
         g3.SetMarkerColor(ROOT.kBlack)
-        g4 = ROOT.TGraphErrors(1,np.array([1239.0]),np.array([778.4]),np.array([41.9]),np.array([31.2]))
+        g4 = ROOT.TGraphErrors(
+            1, np.array([1239.0]), np.array([778.4]), np.array([41.9]), np.array([31.2])
+        )
         ROOT.SetOwnership(g4, False)
         g4.SetTitle("Mean/RMS After Constraint Result")
         g4.SetMarkerStyle(20)
@@ -568,10 +579,10 @@ class PlottingContainer:
             profile_only=self.profile_only,
             profile_n_universes=self.profile_n_universes,
             hist_config=self.hist_config,
-        )      
+        )
         statistic.Chi2DataMC(marginalize=True)
 
-        #for i,exclude in enumerate(self.exclude_samples):
+        # for i,exclude in enumerate(self.exclude_samples):
         #    subSample = self.histogram.mc_hists["fhc_elastic"].Clone()
         #    statistic.GetFluxFitter().ReweightToFluxSolution(subSample)
         #    new_fhc = subSample.Integral()
@@ -599,23 +610,23 @@ class PlottingContainer:
 
         g_ = ROOT.TGraph()
         ROOT.SetOwnership(g_, False)
-        g_.SetPoint(0,new_fhc,new_rhc)
+        g_.SetPoint(0, new_fhc, new_rhc)
         g_.SetTitle("Profiled Flux Solution - New")
         g_.SetMarkerStyle(29)
         g_.SetMarkerSize(3)
         g_.SetLineWidth(0)
-        g_.SetMarkerColorAlpha(ROOT.kRed,0.4)
+        g_.SetMarkerColorAlpha(ROOT.kRed, 0.4)
         mg.Add(g_)
 
         # TODO old sample with just 100 universes
         gOld = ROOT.TGraph()
         ROOT.SetOwnership(gOld, False)
-        gOld.SetPoint(0,1187,780)
+        gOld.SetPoint(0, 1187, 780)
         gOld.SetTitle("Profiled Flux Solution - Old")
         gOld.SetMarkerStyle(29)
         gOld.SetMarkerSize(3)
         gOld.SetLineWidth(0)
-        gOld.SetMarkerColorAlpha(ROOT.kBlue,0.4)
+        gOld.SetMarkerColorAlpha(ROOT.kBlue, 0.4)
         mg.Add(gOld)
 
         mg.Draw("AP")
@@ -623,24 +634,133 @@ class PlottingContainer:
         pad.BuildLegend()
         c0.Print("plots/integrated_elastic_events.png")
 
-    def PlotFluxReweight(self,beam):
+    def PlotFluxReweight(self, beam):
         beam = beam.upper()
         if beam == "FHC":
             fileExt = "minervame1D1M1NWeightedAve.root"
             pdgPref = ""
-            oldNueRatio = [1.16,1.02,.914,.893,.925,.910,.855,.855,.878,.961,.995,.989,1.01,1.08,1.11,1.12,1.08,1.09,1.13,1.18]
-            oldNumuRatio = [0.9069767961765031, 0.995348802548998, 0.8953489622339715, 0.8813954763376145, 0.9116278871708561, 0.90232570518215, 0.8488372006372495, 0.851162852591075, 0.893023310280146, 0.972093134663935, 1.0162790313935335, 1.009302288445355, 1.0302325172898905, 1.0906977647829694, 1.130232570518215, 1.1325582224720405, 1.097674507731148, 1.065116232030783, 1.139534965420219, 1.2]
+            oldNueRatio = [
+                1.16,
+                1.02,
+                0.914,
+                0.893,
+                0.925,
+                0.910,
+                0.855,
+                0.855,
+                0.878,
+                0.961,
+                0.995,
+                0.989,
+                1.01,
+                1.08,
+                1.11,
+                1.12,
+                1.08,
+                1.09,
+                1.13,
+                1.18,
+            ]
+            oldNumuRatio = [
+                0.9069767961765031,
+                0.995348802548998,
+                0.8953489622339715,
+                0.8813954763376145,
+                0.9116278871708561,
+                0.90232570518215,
+                0.8488372006372495,
+                0.851162852591075,
+                0.893023310280146,
+                0.972093134663935,
+                1.0162790313935335,
+                1.009302288445355,
+                1.0302325172898905,
+                1.0906977647829694,
+                1.130232570518215,
+                1.1325582224720405,
+                1.097674507731148,
+                1.065116232030783,
+                1.139534965420219,
+                1.2,
+            ]
         elif beam == "RHC":
             fileExt = "minervame6A.root"
             pdgPref = "-"
-            oldNumuRatio = [1.10,1.02,.999,.918,.947,.954,.907,.941,.981,1.02,1.03,.992,1.01,1.03,1.02,1.03,.954,1.02,1.01,.951]
-            oldNueRatio = [1.18,.893,1.16,1.05,.993,.984,1.03,1.02,1.06,1.08,1.11,1.08,1.06,1.29,1.31,1.31,1.3,1.3,1.3,1.3]
-            oldNumuRatio = [0.8302326237465395, 0.981395316652641, 0.972093134663935, 0.9186046301190345, 0.948837253865574, 0.9604650878081056, 0.9232559340266855, 0.9511629058193996, 1.000000106456649, 1.055814050042077, 1.0674418839846085, 1.0395349121918944, 1.046511655140073, 1.1046512506793265, 1.1279069185643895, 1.0906977647829694, 1.032558169243716, 1.069767535938434, 1.1232558275700364, 1.088372112829144]
+            oldNumuRatio = [
+                1.10,
+                1.02,
+                0.999,
+                0.918,
+                0.947,
+                0.954,
+                0.907,
+                0.941,
+                0.981,
+                1.02,
+                1.03,
+                0.992,
+                1.01,
+                1.03,
+                1.02,
+                1.03,
+                0.954,
+                1.02,
+                1.01,
+                0.951,
+            ]
+            oldNueRatio = [
+                1.18,
+                0.893,
+                1.16,
+                1.05,
+                0.993,
+                0.984,
+                1.03,
+                1.02,
+                1.06,
+                1.08,
+                1.11,
+                1.08,
+                1.06,
+                1.29,
+                1.31,
+                1.31,
+                1.3,
+                1.3,
+                1.3,
+                1.3,
+            ]
+            oldNumuRatio = [
+                0.8302326237465395,
+                0.981395316652641,
+                0.972093134663935,
+                0.9186046301190345,
+                0.948837253865574,
+                0.9604650878081056,
+                0.9232559340266855,
+                0.9511629058193996,
+                1.000000106456649,
+                1.055814050042077,
+                1.0674418839846085,
+                1.0395349121918944,
+                1.046511655140073,
+                1.1046512506793265,
+                1.1279069185643895,
+                1.0906977647829694,
+                1.032558169243716,
+                1.069767535938434,
+                1.1232558275700364,
+                1.088372112829144,
+            ]
 
-        f_numu = ROOT.TFile.Open(plotutils+'/data/flux/flux-g4numiv6-pdg'+pdgPref+"14-"+fileExt)
+        f_numu = ROOT.TFile.Open(
+            plotutils + "/data/flux/flux-g4numiv6-pdg" + pdgPref + "14-" + fileExt
+        )
         numu = f_numu.Get("flux_E_unweighted")
         f_numu.Close()
-        f_nue = ROOT.TFile.Open(plotutils+'/data/flux/flux-g4numiv6-pdg'+pdgPref+"12-"+fileExt)
+        f_nue = ROOT.TFile.Open(
+            plotutils + "/data/flux/flux-g4numiv6-pdg" + pdgPref + "12-" + fileExt
+        )
         nue = f_nue.Get("flux_E_unweighted")
         f_nue.Close()
 
@@ -656,7 +776,7 @@ class PlottingContainer:
             profile_only=self.profile_only,
             profile_n_universes=self.profile_n_universes,
             hist_config=self.hist_config,
-        )    
+        )
         statistic.Chi2DataMC(marginalize=True)
 
         new_numu = numu.Clone()
@@ -668,53 +788,71 @@ class PlottingContainer:
         numu_fluxes.append(new_numu)
         titles = ["Profiled Flux Solution - New"]
 
-        new_bins = array('d',list(range(0,21)))
+        new_bins = array("d", list(range(0, 21)))
         UndoBinWidthNorm(nue)
         UndoBinWidthNorm(numu)
 
-        numu = numu.Rebin(20,"hnew",new_bins)
-        numu.Scale(1,"width")
-        nue = nue.Rebin(20,"hnew",new_bins)
-        nue.Scale(1,"width")
+        numu = numu.Rebin(20, "hnew", new_bins)
+        numu.Scale(1, "width")
+        nue = nue.Rebin(20, "hnew", new_bins)
+        nue.Scale(1, "width")
 
-        colors = [ROOT.kBlue,ROOT.kRed]
+        colors = [ROOT.kBlue, ROOT.kRed]
 
         for i in range(len(numu_fluxes)):
             UndoBinWidthNorm(numu_fluxes[i])
-            numu_fluxes[i] = numu_fluxes[i].Rebin(20,str(i),new_bins)
-            numu_fluxes[i].Scale(1,'width')
+            numu_fluxes[i] = numu_fluxes[i].Rebin(20, str(i), new_bins)
+            numu_fluxes[i].Scale(1, "width")
 
             UndoBinWidthNorm(nue_fluxes[i])
-            nue_fluxes[i] = nue_fluxes[i].Rebin(20,str(i),new_bins)
-            nue_fluxes[i].Scale(1,'width')
+            nue_fluxes[i] = nue_fluxes[i].Rebin(20, str(i), new_bins)
+            nue_fluxes[i].Scale(1, "width")
 
         oldNumuFlux = numu_fluxes[0].Clone()
-        for i in range(oldNumuFlux.GetNbinsX()+1):
+        for i in range(oldNumuFlux.GetNbinsX() + 1):
             if i < len(oldNumuRatio):
-                oldNumuFlux.SetBinContent(i+1,numu.GetBinContent(i+1)*oldNumuRatio[i])
+                oldNumuFlux.SetBinContent(
+                    i + 1, numu.GetBinContent(i + 1) * oldNumuRatio[i]
+                )
         oldNueFlux = nue_fluxes[0].Clone()
-        for i in range(oldNueFlux.GetNbinsX()+1):
+        for i in range(oldNueFlux.GetNbinsX() + 1):
             if i < len(oldNueRatio):
-                oldNueFlux.SetBinContent(i+1,nue.GetBinContent(i+1)*oldNueRatio[i])
+                oldNueFlux.SetBinContent(
+                    i + 1, nue.GetBinContent(i + 1) * oldNueRatio[i]
+                )
 
         numu_fluxes.append(oldNumuFlux)
         nue_fluxes.append(oldNueFlux)
         titles.append("Profiled Flux Solution - Old")
-        
+
         for i in range(len(numu_fluxes)):
             print(titles[i], np.array(numu_fluxes[i]) / np.array(numu))
-            #print(np.array(nue_fluxes[i]) / np.array(nue))
+            # print(np.array(nue_fluxes[i]) / np.array(nue))
 
-        numu.GetXaxis().SetRangeUser(0,20)
+        numu.GetXaxis().SetRangeUser(0, 20)
         numu.GetXaxis().SetTitle("Neutrino Energy")
-        numu.SetTitle(beam+" #nu_{#mu} Flux Prediction")
+        numu.SetTitle(beam + " #nu_{#mu} Flux Prediction")
 
-        nue.GetXaxis().SetRangeUser(0,20)
+        nue.GetXaxis().SetRangeUser(0, 20)
         nue.GetXaxis().SetTitle("Neutrino Energy")
-        nue.SetTitle(beam+" #nu_{e} Flux Prediction")
+        nue.SetTitle(beam + " #nu_{e} Flux Prediction")
 
-        PlotWithRatio(MNVPLOTTER,"plots/"+beam+"_NuMuFlux_Reweight.png",numu,hists=numu_fluxes,titles=titles,colors=colors)
-        PlotWithRatio(MNVPLOTTER,"plots/"+beam+"_NuEFlux_Reweight.png",nue,hists=nue_fluxes,titles=titles,colors=colors)
+        PlotWithRatio(
+            MNVPLOTTER,
+            "plots/" + beam + "_NuMuFlux_Reweight.png",
+            numu,
+            hists=numu_fluxes,
+            titles=titles,
+            colors=colors,
+        )
+        PlotWithRatio(
+            MNVPLOTTER,
+            "plots/" + beam + "_NuEFlux_Reweight.png",
+            nue,
+            hists=nue_fluxes,
+            titles=titles,
+            colors=colors,
+        )
 
     def PlotProfileEffects(self):
         c1 = ROOT.TCanvas("C2", "canvas2", 1024, 640)
@@ -723,70 +861,89 @@ class PlottingContainer:
 
         histogram = copy.deepcopy(self.histogram)
 
-        h_null =  histogram.GetMCHistogram()
+        h_null = histogram.GetMCHistogram()
         h_data = histogram.GetDataHistogram()
         invCov = self.invCov
-        chi2,pen = Chi2DataMC(histogram,invCov=histogram.GetInverseCovarianceMatrix(sansFlux=False))
+        chi2, pen = Chi2DataMC(
+            histogram, invCov=histogram.GetInverseCovarianceMatrix(sansFlux=False)
+        )
 
         nullRatio = h_data.Clone()
-        nullRatio.Divide(nullRatio,h_null)
+        nullRatio.Divide(nullRatio, h_null)
 
-        nullErrors = h_null.GetTotalError(False, True, False) #The second "true" makes this fractional error, the third "true" makes this cov area normalized
-        for whichBin in range(0, nullErrors.GetXaxis().GetNbins()+1): 
-            nullErrors.SetBinError(whichBin, max(nullErrors.GetBinContent(whichBin), 1e-9))
+        nullErrors = h_null.GetTotalError(
+            False, True, False
+        )  # The second "true" makes this fractional error, the third "true" makes this cov area normalized
+        for whichBin in range(0, nullErrors.GetXaxis().GetNbins() + 1):
+            nullErrors.SetBinError(
+                whichBin, max(nullErrors.GetBinContent(whichBin), 1e-9)
+            )
             nullErrors.SetBinContent(whichBin, 1)
         nullErrors.SetFillColorAlpha(ROOT.kPink + 1, 0.4)
 
         straightLine = nullErrors.Clone()
         straightLine.SetFillStyle(0)
 
-        RatioAxis(nullErrors,MNVPLOTTER)
-        nullErrors.SetMinimum(.7)
+        RatioAxis(nullErrors, MNVPLOTTER)
+        nullErrors.SetMinimum(0.7)
         nullErrors.SetMaximum(1.3)
         nullErrors.GetYaxis().SetTitle("#splitline{Ratio to Null}{Hypothesis}")
         nullErrors.GetXaxis().SetTitleOffset(1.5)
         nullErrors.Draw("E2")
         nullRatio.Draw("SAME")
 
-        leg = ROOT.TLegend(0.15, 0.675, 0.95, .975)
-        leg.SetTextSize(legend_text_size);
-        #leg.SetNColumns(len(self.titles)//2) # // median N number of rows per column
-        leg.SetNColumns(2) # // median N number of rows per column
+        leg = ROOT.TLegend(0.15, 0.675, 0.95, 0.975)
+        leg.SetTextSize(legend_text_size)
+        # leg.SetNColumns(len(self.titles)//2) # // median N number of rows per column
+        leg.SetNColumns(2)  # // median N number of rows per column
 
         top = "Data w/o Profiling"
-        bottom = "#chi^{2}="+"{:.2f}".format(chi2)
-        legend = "#splitline{%s}{%s}" % (top,bottom)
+        bottom = "#chi^{2}=" + "{:.2f}".format(chi2)
+        legend = "#splitline{%s}{%s}" % (top, bottom)
 
-        leg.AddEntry(nullRatio,legend,"p")
+        leg.AddEntry(nullRatio, legend, "p")
 
         hists = []
-        for i,exclude in enumerate(self.exclude_samples):
-            fluxSolution,nullPen = FluxSolution(histogram,invCov=self.invCov,exclude=exclude,lam=self.lams[i])
-            chi2,penalty = Chi2DataMC(histogram,fluxSolution=fluxSolution,invCov=self.invCov,exclude=exclude,lam=self.lams[i],marginalize=True)
+        for i, exclude in enumerate(self.exclude_samples):
+            fluxSolution, nullPen = FluxSolution(
+                histogram, invCov=self.invCov, exclude=exclude, lam=self.lams[i]
+            )
+            chi2, penalty = Chi2DataMC(
+                histogram,
+                fluxSolution=fluxSolution,
+                invCov=self.invCov,
+                exclude=exclude,
+                lam=self.lams[i],
+                marginalize=True,
+            )
 
             hist = histogram.GetMCHistogram()
-            weights = ReweightCV(hist,fluxSolution=fluxSolution)
+            weights = ReweightCV(hist, fluxSolution=fluxSolution)
 
-            hist.SetName(exclude+"_{}".format(i))
+            hist.SetName(exclude + "_{}".format(i))
             hist.SetTitle(self.titles[i])
 
-            hist.Divide(hist,h_null)
+            hist.Divide(hist, h_null)
             hist.SetFillStyle(0)
             if i == 0:
                 hist.SetLineStyle(2)
 
             top = self.titles[i]
-            bottom = "#chi^{2}="+"{:.2f}+".format(chi2-penalty)+"{:.2f} pen.".format(penalty)
-            legend = "#splitline{%s}{%s}" % (top,bottom)
+            bottom = (
+                "#chi^{2}="
+                + "{:.2f}+".format(chi2 - penalty)
+                + "{:.2f} pen.".format(penalty)
+            )
+            legend = "#splitline{%s}{%s}" % (top, bottom)
             hist.SetLineColor(self.colors[i])
             hist.SetTitle(legend)
             hists.append(hist)
 
         for hist in hists:
             hist.Draw("hist same l")
-            leg.AddEntry(hist,hist.GetTitle(),"l")
+            leg.AddEntry(hist, hist.GetTitle(), "l")
 
-        straightLine.Draw("same hist") 
+        straightLine.Draw("same hist")
         leg.Draw()
 
         c1.Print("plots/stitched_flux_marg_effects.png")
@@ -825,7 +982,6 @@ class PlottingContainer:
             safe = str(exclude).replace(",", "-").replace(" ", "")
             return "_profiledFlux_exclude{}".format(safe)
 
-
         import json
 
         def print_sample_ratio(label, h_ref, h_test):
@@ -836,20 +992,22 @@ class PlottingContainer:
 
             for sample, info in cfg.items():
                 start = info["start"] + 1  # ROOT bin index
-                end   = info["end"] + 1
+                end = info["end"] + 1
 
                 ref_sum = 0.0
                 test_sum = 0.0
 
                 for ibin in range(start, end + 1):
-                    ref_sum  += h_ref.GetBinContent(ibin)
+                    ref_sum += h_ref.GetBinContent(ibin)
                     test_sum += h_test.GetBinContent(ibin)
 
                 ratio = test_sum / ref_sum if ref_sum != 0 else 0.0
 
-                print("{:25s} ref={:14.6g} test={:14.6g} test/ref={:12.6f}".format(
-                    sample, ref_sum, test_sum, ratio
-                ))
+                print(
+                    "{:25s} ref={:14.6g} test={:14.6g} test/ref={:12.6f}".format(
+                        sample, ref_sum, test_sum, ratio
+                    )
+                )
 
         def print_flux_shift_by_sample(label, h_before, h_after):
             print("\n===== {} =====".format(label))
@@ -859,21 +1017,23 @@ class PlottingContainer:
 
             for sample, info in cfg.items():
                 start = info["start"] + 1  # ROOT bin index
-                end   = info["end"] + 1
+                end = info["end"] + 1
 
                 before_sum = 0.0
                 after_sum = 0.0
 
                 for ibin in range(start, end + 1):
                     before_sum += h_before.GetBinContent(ibin)
-                    after_sum  += h_after.GetBinContent(ibin)
+                    after_sum += h_after.GetBinContent(ibin)
 
                 shift = after_sum - before_sum
                 frac = shift / before_sum if before_sum != 0 else 0.0
 
-                print("{:25s} before={:14.6g} after={:14.6g} shift={:14.6g} frac={:12.6f}".format(
-                    sample, before_sum, after_sum, shift, frac
-                ))
+                print(
+                    "{:25s} before={:14.6g} after={:14.6g} shift={:14.6g} frac={:12.6f}".format(
+                        sample, before_sum, after_sum, shift, frac
+                    )
+                )
 
         def draw_masked_bin_lines(mask_bins, ymin=0.5, ymax=1.5):
             lines = []
@@ -907,11 +1067,8 @@ class PlottingContainer:
 
             return boxes
 
-
-
         parameters = res
         name = ntuple_tag
-
 
         h_stored_before_reset = histogram.GetOscillatedHistogram().Clone(
             "h_stored_before_reset"
@@ -942,7 +1099,6 @@ class PlottingContainer:
         print("max |stored/recomputed - 1| =", np.max(np.abs(ratio - 1.0)))
         print("mean |stored/recomputed - 1| =", np.mean(np.abs(ratio - 1.0)))
 
-
         statistic = Statistics(
             histogram,
             exclude=self.exclude,
@@ -953,30 +1109,23 @@ class PlottingContainer:
             hist_config=self.hist_config,
         )
 
-
         # Raw/unprofiled chi2 values.
         # These correspond to the unprofiled red null curve and raw oscillated model.
         chi2_null_raw, null_pen_raw = statistic.Chi2DataMC(
-            marginalize=False,
-            usePseudo=usePseudo
+            marginalize=False, usePseudo=usePseudo
         )
         chi2_model_raw, model_pen_raw = statistic.Chi2DataMC(
-            marginalize=False,
-            useOsc=True,
-            usePseudo=usePseudo
+            marginalize=False, useOsc=True, usePseudo=usePseudo
         )
 
         # Profiled chi2 values.
         # These correspond to the green profiled null curve and profiled oscillated model.
         if useMarg:
             chi2_null, null_pen = statistic.Chi2DataMC(
-                marginalize=True,
-                usePseudo=usePseudo
+                marginalize=True, usePseudo=usePseudo
             )
             chi2_model, model_pen = statistic.Chi2DataMC(
-                marginalize=True,
-                useOsc=True,
-                usePseudo=usePseudo
+                marginalize=True, useOsc=True, usePseudo=usePseudo
             )
         else:
             chi2_null, null_pen = chi2_null_raw, null_pen_raw
@@ -1019,37 +1168,43 @@ class PlottingContainer:
 
         h_null = histogram.GetMCHistogram()
         h_osc = histogram.GetOscillatedHistogram()
-        h_data = histogram.GetPseudoHistogram() if usePseudo else histogram.GetDataHistogram()
-
+        h_data = (
+            histogram.GetPseudoHistogram()
+            if usePseudo
+            else histogram.GetDataHistogram()
+        )
 
         h_osc_raw = h_osc.Clone("h_osc_raw_before_flux_profile")
         h_osc_raw.SetLineColor(ROOT.kOrange + 7)
         h_osc_raw.SetLineStyle(2)
         h_osc_raw.SetLineWidth(3)
 
-
         def build_A_from_hist_flux_band(hist, band_name="Flux"):
             if not hist.HasVertErrorBand(band_name):
-                raise RuntimeError("hist has no {} band: {}".format(band_name, hist.GetName()))
+                raise RuntimeError(
+                    "hist has no {} band: {}".format(band_name, hist.GetName())
+                )
 
             band = hist.GetVertErrorBand(band_name)
             nhists = band.GetNHists()
 
             cv = np.array(hist)[1:-1]
-            universes = np.array([
-                np.array(band.GetHist(i))[1:-1]
-                for i in range(nhists)
-            ])
+            universes = np.array(
+                [np.array(band.GetHist(i))[1:-1] for i in range(nhists)]
+            )
 
             return universes - cv[None, :]
 
         def print_direct_Aa_bins(label, Aa_null, Aa_bf, sliceInds, bins_to_print):
             print("\n===== {} =====".format(label))
-            print("{:>20s} {:>6s} {:>6s} {:>12s} {:>12s} {:>12s}".format(
-                "sample", "gbin", "lbin", "Aa_null", "Aa_BF", "diff"
-            ))
+            print(
+                "{:>20s} {:>6s} {:>6s} {:>12s} {:>12s} {:>12s}".format(
+                    "sample", "gbin", "lbin", "Aa_null", "Aa_BF", "diff"
+                )
+            )
 
             import json
+
             with open(self.hist_config, "r") as f:
                 cfg = json.load(f)
 
@@ -1066,22 +1221,30 @@ class PlottingContainer:
                     idx0 = start + lbin - 1
 
                     if idx0 not in pos:
-                        print("{:>20s} {:6d} {:6d} {:>12s} {:>12s} {:>12s}".format(
-                            sample, idx0 + 1, lbin, "excluded", "excluded", "excluded"
-                        ))
+                        print(
+                            "{:>20s} {:6d} {:6d} {:>12s} {:>12s} {:>12s}".format(
+                                sample,
+                                idx0 + 1,
+                                lbin,
+                                "excluded",
+                                "excluded",
+                                "excluded",
+                            )
+                        )
                         continue
 
                     j = pos[idx0]
 
-                    print("{:>20s} {:6d} {:6d} {:12.6g} {:12.6g} {:12.6g}".format(
-                        sample,
-                        idx0 + 1,
-                        lbin,
-                        Aa_null[j],
-                        Aa_bf[j],
-                        Aa_bf[j] - Aa_null[j]
-                    ))
-
+                    print(
+                        "{:>20s} {:6d} {:6d} {:12.6g} {:12.6g} {:12.6g}".format(
+                            sample,
+                            idx0 + 1,
+                            lbin,
+                            Aa_null[j],
+                            Aa_bf[j],
+                            Aa_bf[j] - Aa_null[j],
+                        )
+                    )
 
         h_prof = None
         if useMarg:
@@ -1094,13 +1257,11 @@ class PlottingContainer:
             statistic.GetFluxFitter(useOsc=False).ReweightToFluxSolutionStoredA(h_prof)
             statistic.GetFluxFitter(useOsc=True).ReweightToFluxSolutionStoredA(h_osc)
 
-
             null_fitter = statistic.GetFluxFitter(useOsc=False)
-            bf_fitter   = statistic.GetFluxFitter(useOsc=True)
+            bf_fitter = statistic.GetFluxFitter(useOsc=True)
 
             a_null = null_fitter.GetFluxSolution()
-            a_bf   = bf_fitter.GetFluxSolution()
-
+            a_bf = bf_fitter.GetFluxSolution()
 
             # Need same bin selection used inside the flux solve.
             # If your FluxFitter has a getter for sliceInds, use that.
@@ -1116,13 +1277,13 @@ class PlottingContainer:
             A_stored = histogram.GetAMatrix()
 
             if self.profile_n_universes is not None:
-                A_stored = A_stored[:self.profile_n_universes, :]
+                A_stored = A_stored[: self.profile_n_universes, :]
 
             A_slice = A_stored[:, sliceInds]
 
             Aa_null = A_slice.T @ a_null
-            Aa_bf   = A_slice.T @ a_bf
-            dAa     = Aa_bf - Aa_null
+            Aa_bf = A_slice.T @ a_bf
+            dAa = Aa_bf - Aa_null
 
             print("\n===== A source comparison =====")
             print("Using stored A matrix for both null and BF plotting.")
@@ -1144,14 +1305,14 @@ class PlottingContainer:
             print("|A(a_BF-a_null)|=", np.linalg.norm(dAa))
             print("max |A(a_BF-a_null)| =", np.max(np.abs(dAa)))
 
-            raw_null_arr  = np.array(h_null)[1:-1]
+            raw_null_arr = np.array(h_null)[1:-1]
             prof_null_arr = np.array(h_prof)[1:-1]
 
-            raw_bf_arr  = np.array(h_osc_raw)[1:-1]
+            raw_bf_arr = np.array(h_osc_raw)[1:-1]
             prof_bf_arr = np.array(h_osc)[1:-1]
 
             hist_Aa_null = prof_null_arr[sliceInds] - raw_null_arr[sliceInds]
-            hist_Aa_bf   = prof_bf_arr[sliceInds] - raw_bf_arr[sliceInds]
+            hist_Aa_bf = prof_bf_arr[sliceInds] - raw_bf_arr[sliceInds]
 
             print("\n===== A@a vs histogram shift sanity check =====")
             print("max diff null =", np.max(np.abs(Aa_null - hist_Aa_null)))
@@ -1167,10 +1328,12 @@ class PlottingContainer:
                     "rhc_numu_selection": [9, 10],
                     "fhc_ratio": [9, 10],
                     "rhc_ratio": [9, 10],
-                }
+                },
             )
 
-        def print_bf_pull_bins(label, h_data, h_null_model, h_bf_model, invCov, max_bins=20):
+        def print_bf_pull_bins(
+            label, h_data, h_null_model, h_bf_model, invCov, max_bins=20
+        ):
             data = np.array(h_data)[1:-1]
             mc_null = np.array(h_null_model)[1:-1]
             mc_bf = np.array(h_bf_model)[1:-1]
@@ -1183,6 +1346,7 @@ class PlottingContainer:
             dq = q_null - q_bf
 
             import json
+
             sample_ranges = []
             try:
                 with open(self.hist_config, "r") as f:
@@ -1206,38 +1370,46 @@ class PlottingContainer:
             order = np.argsort(dq)[::-1]
 
             print("\nTop bins where BF improves over null:")
-            print("{:>5s} {:>25s} {:>12s} {:>12s} {:>12s} {:>12s} {:>12s} {:>12s}".format(
-                "bin", "sample", "data", "null", "BF", "dq", "q_null", "q_BF"
-            ))
+            print(
+                "{:>5s} {:>25s} {:>12s} {:>12s} {:>12s} {:>12s} {:>12s} {:>12s}".format(
+                    "bin", "sample", "data", "null", "BF", "dq", "q_null", "q_BF"
+                )
+            )
 
             for idx0 in order[:max_bins]:
-                print("{:5d} {:>25s} {:12.6g} {:12.6g} {:12.6g} {:12.6g} {:12.6g} {:12.6g}".format(
-                    idx0 + 1,
-                    sample_name(idx0),
-                    data[idx0],
-                    mc_null[idx0],
-                    mc_bf[idx0],
-                    dq[idx0],
-                    q_null[idx0],
-                    q_bf[idx0],
-                ))
+                print(
+                    "{:5d} {:>25s} {:12.6g} {:12.6g} {:12.6g} {:12.6g} {:12.6g} {:12.6g}".format(
+                        idx0 + 1,
+                        sample_name(idx0),
+                        data[idx0],
+                        mc_null[idx0],
+                        mc_bf[idx0],
+                        dq[idx0],
+                        q_null[idx0],
+                        q_bf[idx0],
+                    )
+                )
 
             print("\nTop bins where BF worsens relative to null:")
             order_bad = np.argsort(dq)
 
             for idx0 in order_bad[:max_bins]:
-                print("{:5d} {:>25s} {:12.6g} {:12.6g} {:12.6g} {:12.6g} {:12.6g} {:12.6g}".format(
-                    idx0 + 1,
-                    sample_name(idx0),
-                    data[idx0],
-                    mc_null[idx0],
-                    mc_bf[idx0],
-                    dq[idx0],
-                    q_null[idx0],
-                    q_bf[idx0],
-                ))
+                print(
+                    "{:5d} {:>25s} {:12.6g} {:12.6g} {:12.6g} {:12.6g} {:12.6g} {:12.6g}".format(
+                        idx0 + 1,
+                        sample_name(idx0),
+                        data[idx0],
+                        mc_null[idx0],
+                        mc_bf[idx0],
+                        dq[idx0],
+                        q_null[idx0],
+                        q_bf[idx0],
+                    )
+                )
 
-        def print_ratio_bins_table(label, h_data, h_raw_null, h_prof_null, h_raw_bf, h_prof_bf):
+        def print_ratio_bins_table(
+            label, h_data, h_raw_null, h_prof_null, h_raw_bf, h_prof_bf
+        ):
             print("\n===== {} =====".format(label))
 
             with open(self.hist_config, "r") as f:
@@ -1249,15 +1421,23 @@ class PlottingContainer:
                 "{:>12s} {:>6s} {:>6s} "
                 "{:>12s} {:>12s} {:>12s} {:>12s} {:>12s} "
                 "{:>12s} {:>12s} {:>12s}".format(
-                    "sample", "gbin", "lbin",
-                    "data", "rawNull", "green", "rawBF", "blue",
-                    "data/green", "blue/green", "rawBF/rawNull"
+                    "sample",
+                    "gbin",
+                    "lbin",
+                    "data",
+                    "rawNull",
+                    "green",
+                    "rawBF",
+                    "blue",
+                    "data/green",
+                    "blue/green",
+                    "rawBF/rawNull",
                 )
             )
 
             for sample in ratio_samples:
                 start = cfg[sample]["start"] + 1  # ROOT bin index
-                end   = cfg[sample]["end"] + 1
+                end = cfg[sample]["end"] + 1
 
                 for ibin in range(start, end + 1):
                     local_bin = ibin - start + 1
@@ -1296,17 +1476,17 @@ class PlottingContainer:
             for sample, local_bins in ratio_bins_to_check.items():
                 beam = sample[:3]
                 numu_name = beam + "_numu_selection"
-                nue_name  = beam + "_nue_selection"
+                nue_name = beam + "_nue_selection"
 
                 print("\n--- {} from {} / {} ---".format(sample, numu_name, nue_name))
 
                 # Raw null numerator/denominator
                 raw_numu_null = histogram.mc_hists[numu_name].Clone()
-                raw_nue_null  = histogram.mc_hists[nue_name].Clone()
+                raw_nue_null = histogram.mc_hists[nue_name].Clone()
 
                 # Data numerator/denominator
                 data_numu = histogram.data_hists[numu_name].Clone()
-                data_nue  = histogram.data_hists[nue_name].Clone()
+                data_nue = histogram.data_hists[nue_name].Clone()
 
                 # Raw BF numerator/denominator from subhist oscillation
                 _, raw_numu_bf = histogram.OscillateSubHistogram(
@@ -1314,7 +1494,7 @@ class PlottingContainer:
                     parameters["m"],
                     parameters["ue4"],
                     parameters["umu4"],
-                    parameters["utau4"]
+                    parameters["utau4"],
                 )
 
                 _, raw_nue_bf = histogram.OscillateSubHistogram(
@@ -1322,7 +1502,7 @@ class PlottingContainer:
                     parameters["m"],
                     parameters["ue4"],
                     parameters["umu4"],
-                    parameters["utau4"]
+                    parameters["utau4"],
                 )
 
                 print(
@@ -1331,23 +1511,29 @@ class PlottingContainer:
                     "{:>12s} {:>12s} {:>12s} "
                     "{:>12s} {:>12s} {:>12s}".format(
                         "lbin",
-                        "dataNmu", "dataNe", "dataR",
-                        "nullNmu", "nullNe", "nullR",
-                        "bfNmu", "bfNe", "bfR"
+                        "dataNmu",
+                        "dataNe",
+                        "dataR",
+                        "nullNmu",
+                        "nullNe",
+                        "nullR",
+                        "bfNmu",
+                        "bfNe",
+                        "bfR",
                     )
                 )
 
                 for ibin in local_bins:
                     d_numu = data_numu.GetBinContent(ibin)
-                    d_nue  = data_nue.GetBinContent(ibin)
+                    d_nue = data_nue.GetBinContent(ibin)
                     d_ratio = d_numu / d_nue if d_nue != 0 else 0.0
 
                     n_numu = raw_numu_null.GetBinContent(ibin)
-                    n_nue  = raw_nue_null.GetBinContent(ibin)
+                    n_nue = raw_nue_null.GetBinContent(ibin)
                     n_ratio = n_numu / n_nue if n_nue != 0 else 0.0
 
                     b_numu = raw_numu_bf.GetBinContent(ibin)
-                    b_nue  = raw_nue_bf.GetBinContent(ibin)
+                    b_nue = raw_nue_bf.GetBinContent(ibin)
                     b_ratio = b_numu / b_nue if b_nue != 0 else 0.0
 
                     print(
@@ -1356,9 +1542,15 @@ class PlottingContainer:
                         "{:12.6g} {:12.6g} {:12.6g} "
                         "{:12.6g} {:12.6g} {:12.6g}".format(
                             ibin,
-                            d_numu, d_nue, d_ratio,
-                            n_numu, n_nue, n_ratio,
-                            b_numu, b_nue, b_ratio,
+                            d_numu,
+                            d_nue,
+                            d_ratio,
+                            n_numu,
+                            n_nue,
+                            n_ratio,
+                            b_numu,
+                            b_nue,
+                            b_ratio,
                         )
                     )
 
@@ -1379,9 +1571,18 @@ class PlottingContainer:
                 end = cfg[sample]["end"] + 1
 
                 print("\n--- {} ---".format(sample))
-                print("{:>6s} {:>6s} {:>12s} {:>12s} {:>12s} {:>12s} {:>12s} {:>12s}".format(
-                    "gbin", "lbin", "data", "green", "blue", "sigma", "pull_g", "pull_b"
-                ))
+                print(
+                    "{:>6s} {:>6s} {:>12s} {:>12s} {:>12s} {:>12s} {:>12s} {:>12s}".format(
+                        "gbin",
+                        "lbin",
+                        "data",
+                        "green",
+                        "blue",
+                        "sigma",
+                        "pull_g",
+                        "pull_b",
+                    )
+                )
 
                 for ibin in range(start, end + 1):
                     idx0 = ibin - 1
@@ -1395,11 +1596,22 @@ class PlottingContainer:
                     pull_g = (data - green) / sig if sig != 0 else 0.0
                     pull_b = (data - blue) / sig if sig != 0 else 0.0
 
-                    print("{:6d} {:6d} {:12.6g} {:12.6g} {:12.6g} {:12.6g} {:12.6f} {:12.6f}".format(
-                        ibin, local, data, green, blue, sig, pull_g, pull_b
-                    ))
+                    print(
+                        "{:6d} {:6d} {:12.6g} {:12.6g} {:12.6g} {:12.6g} {:12.6f} {:12.6f}".format(
+                            ibin, local, data, green, blue, sig, pull_g, pull_b
+                        )
+                    )
 
-        def print_direct_sample_bins_table(label, h_data, h_raw_null, h_prof_null, h_raw_bf, h_prof_bf, invCov, samples_to_print):
+        def print_direct_sample_bins_table(
+            label,
+            h_data,
+            h_raw_null,
+            h_prof_null,
+            h_raw_bf,
+            h_prof_bf,
+            invCov,
+            samples_to_print,
+        ):
             print("\n===== {} =====".format(label))
 
             import json
@@ -1417,10 +1629,19 @@ class PlottingContainer:
                 "{:>12s} {:>12s} {:>12s} {:>12s} {:>12s} "
                 "{:>12s} {:>12s} {:>12s} "
                 "{:>12s} {:>12s}".format(
-                    "sample", "gbin", "lbin",
-                    "data", "rawNull", "green", "rawBF", "blue",
-                    "data/green", "blue/green", "rawBF/rawNull",
-                    "pull_g", "pull_b"
+                    "sample",
+                    "gbin",
+                    "lbin",
+                    "data",
+                    "rawNull",
+                    "green",
+                    "rawBF",
+                    "blue",
+                    "data/green",
+                    "blue/green",
+                    "rawBF/rawNull",
+                    "pull_g",
+                    "pull_b",
                 )
             )
 
@@ -1435,7 +1656,7 @@ class PlottingContainer:
                     continue
 
                 start = cfg[sample]["start"] + 1  # ROOT bin index
-                end   = cfg[sample]["end"] + 1
+                end = cfg[sample]["end"] + 1
 
                 for ibin in range(start, end + 1):
                     idx0 = ibin - 1
@@ -1483,7 +1704,7 @@ class PlottingContainer:
                 h_null,
                 h_prof,
                 h_osc_raw,
-                h_osc
+                h_osc,
             )
             print_ratio_num_den_bins(
                 "ratio numerator/denominator check for high-pull bins",
@@ -1492,14 +1713,14 @@ class PlottingContainer:
                 {
                     "fhc_ratio": [1, 5, 6, 7, 8, 9, 10],
                     "rhc_ratio": [1, 4, 11, 12],
-                }
+                },
             )
             print_ratio_bin_errors(
                 "ratio bin diagonal pulls using sansFlux covariance",
                 h_data,
                 h_prof,
                 h_osc,
-                histogram.GetInverseCovarianceMatrix(sansFlux=True)
+                histogram.GetInverseCovarianceMatrix(sansFlux=True),
             )
             print_direct_sample_bins_table(
                 "direct CCnue samples: data, raw null, green profiled null, raw BF, blue profiled BF",
@@ -1509,14 +1730,12 @@ class PlottingContainer:
                 h_osc_raw,
                 h_osc,
                 histogram.GetInverseCovarianceMatrix(sansFlux=True),
-                ["fhc_nue_selection", "rhc_nue_selection"]
+                ["fhc_nue_selection", "rhc_nue_selection"],
             )
 
-
-
         c1 = ROOT.TCanvas()
-        margin = .12
-        bottomFraction = .2
+        margin = 0.12
+        bottomFraction = 0.2
         overall = ROOT.TCanvas("Data/MC")
         top = ROOT.TPad("DATAMC", "DATAMC", 0, bottomFraction, 1, 1)
         bottom = ROOT.TPad("Ratio", "Ratio", 0, 0, 1, bottomFraction + margin)
@@ -1588,7 +1807,6 @@ class PlottingContainer:
         h_osc.Draw("hist same")
         h_data.Draw("same")
 
-
         # ------------------------------------------------------------
         # Stitched-sample boundaries and labels
         # ------------------------------------------------------------
@@ -1612,9 +1830,7 @@ class PlottingContainer:
             parameters["utau4"],
         )
 
-        MNVPLOTTER.AddPlotLabel(bf_label, .53, .18, 0.04)
-
-
+        MNVPLOTTER.AddPlotLabel(bf_label, 0.53, 0.18, 0.04)
 
         # # Legend in top-right corner of the top pad.
         # # Coordinates are x1, y1, x2, y2 in normalized pad coordinates.
@@ -1622,7 +1838,7 @@ class PlottingContainer:
         # leg.SetBorderSize(0)
         # leg.SetFillStyle(0)
         # leg.SetTextSize(0.022)
-        leg = ROOT.TLegend(.28, .35)
+        leg = ROOT.TLegend(0.28, 0.35)
 
         leg.AddEntry(h_data, "Data", "p")
 
@@ -1672,7 +1888,6 @@ class PlottingContainer:
         oscRawRatio.SetLineStyle(2)
         oscRawRatio.SetLineWidth(3)
 
-
         profRatio = None
         if useMarg and h_prof is not None:
             profRatio = h_prof.Clone()
@@ -1682,10 +1897,11 @@ class PlottingContainer:
         bottom.SetTopMargin(0)
         bottom.SetBottomMargin(0.3)
 
-
         nullErrors = h_null.GetTotalError(False, True, False)
         for whichBin in range(0, nullErrors.GetXaxis().GetNbins() + 1):
-            nullErrors.SetBinError(whichBin, max(nullErrors.GetBinContent(whichBin), 1e-9))
+            nullErrors.SetBinError(
+                whichBin, max(nullErrors.GetBinContent(whichBin), 1e-9)
+            )
             nullErrors.SetBinContent(whichBin, 1)
 
         nullErrors = self.ApplyExternalCovarianceErrorsForPlot(
@@ -1714,7 +1930,7 @@ class PlottingContainer:
         nullErrors.GetXaxis().SetTitle("")
         nullErrors.GetXaxis().SetLabelSize(0)
         nullErrors.GetXaxis().SetTickLength(0)
-        nullErrors.SetMinimum(.5)
+        nullErrors.SetMinimum(0.5)
         nullErrors.SetMaximum(1.5)
         nullErrors.Draw("E2")
 
@@ -1775,9 +1991,10 @@ class PlottingContainer:
             return
 
         if not useMarg:
-            print("WARNING: plotSamples=True currently expects flux fitters. Skipping sample plots because useMarg=False.")
+            print(
+                "WARNING: plotSamples=True currently expects flux fitters. Skipping sample plots because useMarg=False."
+            )
             return
-
 
         histogram = copy.deepcopy(self.histogram)
 
@@ -1807,10 +2024,7 @@ class PlottingContainer:
                 "rhc_numu_selection",
             ]
 
-        plots = [
-            plot for plot in desired_plots
-            if plot in histogram.keys
-        ]
+        plots = [plot for plot in desired_plots if plot in histogram.keys]
 
         for i, plot in enumerate(plots):
             title = histogram.titles[plot]
@@ -1818,20 +2032,20 @@ class PlottingContainer:
 
             hists = []
 
-            if 'ratio' in plot:
+            if "ratio" in plot:
                 numu_hists, numu_total_hist = histogram.OscillateSubHistogram(
-                    plot[:3] + '_numu_selection',
+                    plot[:3] + "_numu_selection",
                     parameters["m"],
-                    parameters['ue4'],
-                    parameters['umu4'],
-                    parameters['utau4']
+                    parameters["ue4"],
+                    parameters["umu4"],
+                    parameters["utau4"],
                 )
                 nue_hists, nue_total_hist = histogram.OscillateSubHistogram(
-                    plot[:3] + '_nue_selection',
+                    plot[:3] + "_nue_selection",
                     parameters["m"],
-                    parameters['ue4'],
-                    parameters['umu4'],
-                    parameters['utau4']
+                    parameters["ue4"],
+                    parameters["umu4"],
+                    parameters["utau4"],
                 )
 
                 total_hist = numu_total_hist.Clone()
@@ -1841,16 +2055,26 @@ class PlottingContainer:
                 nue_rat_hist = nue_total_hist.Clone()
 
                 for m in range(numu_total_hist.GetNbinsX() + 1):
-                    frac = total_hist.GetBinContent(m) / numu_rat_hist.GetBinContent(m) if numu_rat_hist.GetBinContent(m) != 0 else 0
+                    frac = (
+                        total_hist.GetBinContent(m) / numu_rat_hist.GetBinContent(m)
+                        if numu_rat_hist.GetBinContent(m) != 0
+                        else 0
+                    )
                     numu_rat_hist.SetBinContent(m, frac * total_hist.GetBinContent(m))
-                    nue_rat_hist.SetBinContent(m, (1 - frac) * total_hist.GetBinContent(m))
+                    nue_rat_hist.SetBinContent(
+                        m, (1 - frac) * total_hist.GetBinContent(m)
+                    )
 
                     if nue_rat_hist.HasVertErrorBand("Flux"):
-                        for u in range(nue_rat_hist.GetVertErrorBand("Flux").GetNHists()):
-                            numu_rat_hist.GetVertErrorBand("Flux").GetHist(u).SetBinContent(
-                                m, numu_rat_hist.GetBinContent(m) * frac
-                            )
-                            nue_rat_hist.GetVertErrorBand("Flux").GetHist(u).SetBinContent(
+                        for u in range(
+                            nue_rat_hist.GetVertErrorBand("Flux").GetNHists()
+                        ):
+                            numu_rat_hist.GetVertErrorBand("Flux").GetHist(
+                                u
+                            ).SetBinContent(m, numu_rat_hist.GetBinContent(m) * frac)
+                            nue_rat_hist.GetVertErrorBand("Flux").GetHist(
+                                u
+                            ).SetBinContent(
                                 m, nue_rat_hist.GetBinContent(m) * (1 - frac)
                             )
 
@@ -1859,19 +2083,21 @@ class PlottingContainer:
                 hists.append(numu_rat_hist)
                 hists.append(nue_rat_hist)
 
-                h_data = histogram.data_hists[plot[:3] + '_numu_selection'].Clone()
-                h_data.Divide(h_data, histogram.data_hists[plot[:3] + '_nue_selection'])
+                h_data = histogram.data_hists[plot[:3] + "_numu_selection"].Clone()
+                h_data.Divide(h_data, histogram.data_hists[plot[:3] + "_nue_selection"])
 
-                subSample = histogram.mc_hists[plot[:3] + '_numu_selection'].Clone()
-                subSample.Divide(subSample, histogram.mc_hists[plot[:3] + '_nue_selection'])
+                subSample = histogram.mc_hists[plot[:3] + "_numu_selection"].Clone()
+                subSample.Divide(
+                    subSample, histogram.mc_hists[plot[:3] + "_nue_selection"]
+                )
 
             else:
                 hists, total_hist = histogram.OscillateSubHistogram(
                     plot,
                     parameters["m"],
-                    parameters['ue4'],
-                    parameters['umu4'],
-                    parameters['utau4']
+                    parameters["ue4"],
+                    parameters["umu4"],
+                    parameters["utau4"],
                 )
                 h_data = histogram.data_hists[plot].Clone()
                 subSample = histogram.mc_hists[plot].Clone()
@@ -1879,12 +2105,16 @@ class PlottingContainer:
             null_hist = histogram.mc_hists[plot].Clone()
 
             # statistic.GetFluxFitter(useOsc=False).ReweightToFluxSolution(null_hist)
-            statistic.GetFluxFitter(useOsc=False).ReweightToFluxSolutionStoredA(null_hist)
+            statistic.GetFluxFitter(useOsc=False).ReweightToFluxSolutionStoredA(
+                null_hist
+            )
             if null_hist.HasVertErrorBand("Flux"):
                 null_hist.PopVertErrorBand("Flux")
 
             # statistic.GetFluxFitter(useOsc=True).ReweightToFluxSolution(total_hist)
-            statistic.GetFluxFitter(useOsc=True).ReweightToFluxSolutionStoredA(total_hist)
+            statistic.GetFluxFitter(useOsc=True).ReweightToFluxSolutionStoredA(
+                total_hist
+            )
             if total_hist.HasVertErrorBand("Flux"):
                 total_hist.PopVertErrorBand("Flux")
             total_hist.AddMissingErrorBandsAndFillWithCV(h_data)
@@ -1897,10 +2127,10 @@ class PlottingContainer:
                 # statistic.GetFluxFitter(useOsc=True).ReweightToFluxSolution(hist)
                 statistic.GetFluxFitter(useOsc=True).ReweightToFluxSolutionStoredA(hist)
 
-                if 'elastic' in plot:
-                    hist.Scale(2, 'width')
-                elif 'ratio' not in plot:
-                    hist.Scale(1, 'width')
+                if "elastic" in plot:
+                    hist.Scale(2, "width")
+                elif "ratio" not in plot:
+                    hist.Scale(1, "width")
 
                 if "tau" in hist.GetTitle():
                     hist.SetFillColorAlpha(ROOT.kGray, 0.6)
@@ -1914,13 +2144,13 @@ class PlottingContainer:
                 TArray.append(hist)
 
             if "elastic" in plot:
-                h_data.Scale(2, 'width')
-                total_hist.Scale(2, 'width')
-                null_hist.Scale(2, 'width')
-            elif 'ratio' not in plot:
-                h_data.Scale(1, 'width')
-                total_hist.Scale(1, 'width')
-                null_hist.Scale(1, 'width')
+                h_data.Scale(2, "width")
+                total_hist.Scale(2, "width")
+                null_hist.Scale(2, "width")
+            elif "ratio" not in plot:
+                h_data.Scale(1, "width")
+                total_hist.Scale(1, "width")
+                null_hist.Scale(1, "width")
 
             if "elastic" in plot:
                 total_hist.SetTitle("#nu+e")
@@ -1951,7 +2181,7 @@ class PlottingContainer:
             titles,
             plot_texts,
             MNVPLOTTER,
-            narrow_pads=[1, 4]
+            narrow_pads=[1, 4],
         )
         overall.Print(
             "plots/{}_oscillated{}_{:.1f}_{:.3f}_{:.4f}.png".format(

@@ -287,17 +287,10 @@ CMD=(
     --n_universes "${NUNIV}"
     --beam_universe_offset "${OFFSET}"
     --output_file "${OUTPUT}"
+    --source-pot-csv "${LE_BEAMFOCUS_WEIGHTS}"
+    --common-me-pot-csv "${ME_BEAMFOCUS_WEIGHTS}"
+    --source-pot-response 0.02 --target-pot-response 0.02
 )
-
-if [ "${ERA}" = "ME" ]; then
-    CMD+=(
-        --beamfocus_weights_csv "${ME_BEAMFOCUS_WEIGHTS}"
-    )
-else
-    CMD+=(
-        --beamfocus_weights_csv "${LE_BEAMFOCUS_WEIGHTS}"
-        )
-fi
 
 # LE BeamFocus:
 #   right-sign muon     -> native tuple

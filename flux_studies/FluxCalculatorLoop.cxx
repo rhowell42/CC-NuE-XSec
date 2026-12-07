@@ -57,7 +57,7 @@ void FluxCalculatorLoop::EventLoop(
   const std::vector<double>& flatBeamFocusWeights,
   const std::vector<double>& beamFocusEnergyEdges,
   const std::vector<double>& beamFocusResponseWeights,
-  const std::vector<double>& potCountingWeights
+  const std::vector<double>& potCorrections
 )
 {
   double cvVal;
@@ -517,25 +517,24 @@ void FluxCalculatorLoop::EventLoop(
      *     Externally supplied energy-dependent relative weight for
      *     LE right-sign electron species. Use directly.
      */
-    const auto getBeamFocusRelative =
+    const auto getOriginalBeamFocusRelative =
       [&](unsigned int outputUniverse, double energyGeV) -> double
       {
         const unsigned int sourceUniverse =
           (outputUniverse + normalizedBeamOffset) %
           nCombinedUniv;
 
-        double relativeWeight = 1.0;
 
         /*
          * Flat LE wrong-sign BeamFocus.
          */
         if (beamFocusMode == kBeamFocusFlat) {
-          relativeWeight = flatBeamFocusWeights[sourceUniverse];
+          return flatBeamFocusWeights[sourceUniverse];
         }
         /*
          * Energy-dependent LE right-sign electron BeamFocus.
          */
-        else if (beamFocusMode == kBeamFocusResponse) {
+        if (beamFocusMode == kBeamFocusResponse) {
 
           const int energyBin =
             getBeamFocusEnergyBin(energyGeV);
@@ -551,7 +550,7 @@ void FluxCalculatorLoop::EventLoop(
               static_cast<unsigned long long>(nCombinedUniv) +
               sourceUniverse;
 
-            relativeWeight = beamFocusResponseWeights[responseIndex];
+          return beamFocusResponseWeights[responseIndex];
           }
         }
         /*
@@ -561,19 +560,14 @@ void FluxCalculatorLoop::EventLoop(
          * Convert them to relative weights using the corresponding
          * BeamFocus CV component.
          */
-        else {
-          relativeWeight =
-            universeWeights["Flux_BeamFocus"][sourceUniverse] /
-            beamCVContr;
-        }
+        return
+          universeWeights["Flux_BeamFocus"][sourceUniverse] /
+          beamCVContr;
 
-        const double potCountingCorrection =
-          normalizedBeamOffset == 0
-            ? 1.0
-            : potCountingWeights[outputUniverse] /
-              potCountingWeights[sourceUniverse];
-
-        return relativeWeight * potCountingCorrection;
+    const auto getBeamFocusRelative =
+      [&](unsigned int outputUniverse, double energyGeV) -> double {
+        return getOriginalBeamFocusRelative(outputUniverse, energyGeV)
+             * potCorrections[outputUniverse];
       };
 
     /*

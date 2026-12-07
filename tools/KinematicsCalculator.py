@@ -1,9 +1,9 @@
 """
-  KinematicsCalculator.py:
-   Tools for calculating derived kinematics quantities.
-  
-   Original author: J. Wolcott (jwolcott@fnal.gov)
-                    January 2015
+KinematicsCalculator.py:
+ Tools for calculating derived kinematics quantities.
+
+ Original author: J. Wolcott (jwolcott@fnal.gov)
+                  January 2015
 """
 
 import math
@@ -14,33 +14,29 @@ from numpy import interp
 from config import SystematicsConfig
 
 # constants needed in calculations.
-M_e = 0.511 # MeV
-M_p = 938.272 # MeV
-M_n = 939.565 # MeV
-M_pion = 139.5701 # MeV
-M_mu =  105.658 #MeV
-QE_binding_E = 34 # MeV  (same as nu_mu PRL for FHC)
+M_e = 0.511  # MeV
+M_p = 938.272  # MeV
+M_n = 939.565  # MeV
+M_pion = 139.5701  # MeV
+M_mu = 105.658  # MeV
+QE_binding_E = 34  # MeV  (same as nu_mu PRL for FHC)
 
 # these will be used repeatedly in calculations.
 # better just do the arithmetic once here.
-M_n_star = (M_n - QE_binding_E)
+M_n_star = M_n - QE_binding_E
 M_e_sqr = M_e**2
 M_mu_sqr = M_mu**2
 M_n_star_sqr = M_n_star**2
 M_p_sqr = M_p**2
 # BEAM_ANGLE = math.radians(-3.3)
 BEAM_ANGLE = -0.05887
- 
+
 sin_ee_sqr = 0.4
 sin_ue_sqr = 0.002
-delta_m_sqr = 7.34 # eV^2
+delta_m_sqr = 7.34  # eV^2
 
 L = 1
 E = 1
-
-
-
-
 
 
 class KinematicsCalculator(object):
@@ -49,8 +45,9 @@ class KinematicsCalculator(object):
         "calc_reco": True,
         "calc_true": True,
         "include_hadron_momenta": False,
-        "is_pc" : False
+        "is_pc": False,
     }
+
     def __init__(self, **args):
         # copy any user-specified values out of the args.
         # use defaults if any are not specified.
@@ -67,25 +64,29 @@ class KinematicsCalculator(object):
         if self.calc_reco:
             self.Cals.append(self.CalculateRecoKinematics)
         if self.calc_true:
-            self.Cals.append(self.CalculatePCTrueKinematics if self.is_pc else self.CalculateTrueKinematics)
+            self.Cals.append(
+                self.CalculatePCTrueKinematics
+                if self.is_pc
+                else self.CalculateTrueKinematics
+            )
         self.spliner = NuMuSpline()
 
     @staticmethod
     def calcq3(Q2, Enu, Elep):
-        return math.sqrt(Q2+(Enu-Elep)**2)
+        return math.sqrt(Q2 + (Enu - Elep) ** 2)
 
     def AngleBetween(self, v1, v2):
         dotprod = v1.Dot(v2)
         mag = v1.Mag() * v2.Mag()
         if mag > 0:
             dotprod /= mag
-#       print dotprod
+        #       print dotprod
         return math.degrees(math.acos(dotprod))
 
     def Clear(self):
         if self._clear:
             return
-#       print "clearing kinematics"
+        #       print "clearing kinematics"
         self.reco_q2_cal = None
         self.reco_theta_lep = None
         self.reco_theta_lep_rad_det = None
@@ -113,7 +114,7 @@ class KinematicsCalculator(object):
         self.Euv = None
         self.Exuv = None
         self.reco_Etheta2 = None
-        if self.new_truth :
+        if self.new_truth:
             self.true_theta_lep_rad_det = None
             self.true_theta_lep_rad = None
             self.true_thetaX_lep_rad_det = None
@@ -146,7 +147,7 @@ class KinematicsCalculator(object):
 
         return True
 
-    def CalculateKinematics(self,event):
+    def CalculateKinematics(self, event):
         self.event = event
         self.new_truth = event.ShortName() == "cv"
         sc = True
@@ -155,11 +156,9 @@ class KinematicsCalculator(object):
                 sc = _() and sc
             except Exception as e:
                 print(e)
-                #raise(e)
+                # raise(e)
                 sc = False
         return sc
-
-
 
     def DebugMuonCoordinates(self):
         """Temporary read-only diagnostic for muon coordinate conventions."""
@@ -182,9 +181,7 @@ class KinematicsCalculator(object):
             if len(raw) < 3:
                 return
 
-            p_raw = ROOT.TVector3(
-                float(raw[0]), float(raw[1]), float(raw[2])
-            )
+            p_raw = ROOT.TVector3(float(raw[0]), float(raw[1]), float(raw[2]))
 
             if p_raw.Mag() <= 0:
                 return
@@ -199,9 +196,7 @@ class KinematicsCalculator(object):
                 return
 
             # Reconstruct the forward-going direction from projected angles.
-            p_mat = ROOT.TVector3(
-                math.tan(tx), math.tan(ty), 1.0
-            ).Unit()
+            p_mat = ROOT.TVector3(math.tan(tx), math.tan(ty), 1.0).Unit()
 
             # Compare both nominal rotation signs.
             # MAT nominal angle, NOT the uncertainty.
@@ -243,9 +238,12 @@ class KinematicsCalculator(object):
                 print(
                     "  {:22s}: ({:10.3f}, {:10.3f}, {:10.3f}) "
                     "theta={:9.5f} phi={:9.5f}".format(
-                        label, p.X(), p.Y(), p.Z(),
+                        label,
+                        p.X(),
+                        p.Y(),
+                        p.Z(),
                         math.degrees(p.Theta()),
-                        math.degrees(p.Phi())
+                        math.degrees(p.Phi()),
                     )
                 )
 
@@ -285,9 +283,7 @@ class KinematicsCalculator(object):
                 ("LeptonP3D_det", p_analysis_det),
             ]:
                 print(
-                    "  {:18s} vs raw: {:10.6f} deg".format(
-                        label, separation(p, p_raw)
-                    )
+                    "  {:18s} vs raw: {:10.6f} deg".format(label, separation(p, p_raw))
                 )
                 print(
                     "  {:18s} vs thetaX/Y: {:10.6f} deg".format(
@@ -306,39 +302,19 @@ class KinematicsCalculator(object):
                     math.degrees(self.reco_theta_lep_rad_det)
                 )
             )
-            print(
-                "  thetaX/Y theta = {:.8f} deg".format(
-                    math.degrees(p_mat.Theta())
-                )
-            )
+            print("  thetaX/Y theta = {:.8f} deg".format(math.degrees(p_mat.Theta())))
 
             for method in ("GetThetamu", "GetPhimu"):
                 try:
                     value = float(getattr(event, method)())
-                    print(
-                        "  {:14s} = {:.8f} deg".format(
-                            method, math.degrees(value)
-                        )
-                    )
+                    print("  {:14s} = {:.8f} deg".format(method, math.degrees(value)))
                 except (AttributeError, RuntimeError):
                     print("  {} unavailable".format(method))
 
             print("\n[6] Azimuth comparison")
-            print(
-                "  Our beam phi = {:.8f} deg".format(
-                    self.reco_phi_lep
-                )
-            )
-            print(
-                "  Our det phi  = {:.8f} deg".format(
-                    self.reco_phi_lep_det
-                )
-            )
-            print(
-                "  thetaX/Y phi = {:.8f} deg".format(
-                    math.degrees(p_mat.Phi())
-                )
-            )
+            print("  Our beam phi = {:.8f} deg".format(self.reco_phi_lep))
+            print("  Our det phi  = {:.8f} deg".format(self.reco_phi_lep_det))
+            print("  thetaX/Y phi = {:.8f} deg".format(math.degrees(p_mat.Phi())))
 
             print("=" * 85)
 
@@ -346,8 +322,6 @@ class KinematicsCalculator(object):
             if self._coord_debug_errors < 3:
                 print("[MUON COORD DEBUG ERROR]", repr(exc))
             self._coord_debug_errors += 1
-
-
 
     def CalculateRecoKinematics(self):
         self._clear = False
@@ -397,13 +371,9 @@ class KinematicsCalculator(object):
         self.reco_E_lep = event.LeptonEnergy() / 1e3
         self.M_lep_sqr = event.M_lep_sqr / 1e6
 
-        self.reco_P_lep = math.sqrt(
-            max(0.0, self.reco_E_lep**2 - self.M_lep_sqr)
-        )
+        self.reco_P_lep = math.sqrt(max(0.0, self.reco_E_lep**2 - self.M_lep_sqr))
 
-        self.reco_Pt_lep = (
-            self.reco_P_lep * math.sin(self.reco_theta_lep_rad)
-        )
+        self.reco_Pt_lep = self.reco_P_lep * math.sin(self.reco_theta_lep_rad)
 
         # ============================================================
         # Reconstructed MINOS entrance-face projection
@@ -431,9 +401,7 @@ class KinematicsCalculator(object):
         # ============================================================
         # Hadronic calorimetry (GeV)
         # ============================================================
-        self.reco_q0 = self.spliner.get_q0(
-            event.RecoilEnergy() / 1e3
-        )
+        self.reco_q0 = self.spliner.get_q0(event.RecoilEnergy() / 1e3)
         self.reco_visE = event.AvailableEnergy() / 1e3
 
         # ============================================================
@@ -462,26 +430,13 @@ class KinematicsCalculator(object):
             self.reco_E_lep,
         )
 
-        self.pseudo_q3 = (
-            self.reco_E_nu_cal
-            - self.reco_P_lep * self.reco_cos_theta_lep
-        )
+        self.pseudo_q3 = self.reco_E_nu_cal - self.reco_P_lep * self.reco_cos_theta_lep
 
         Mn_GeV = M_n / 1e3
-        self.reco_W2 = (
-            Mn_GeV**2
-            + 2.0 * Mn_GeV * self.reco_q0
-            - self.reco_q2_cal
-        )
-        self.reco_W = (
-            math.sqrt(self.reco_W2)
-            if self.reco_W2 >= 0.0
-            else -1
-        )
+        self.reco_W2 = Mn_GeV**2 + 2.0 * Mn_GeV * self.reco_q0 - self.reco_q2_cal
+        self.reco_W = math.sqrt(self.reco_W2) if self.reco_W2 >= 0.0 else -1
 
-        self.reco_Etheta2 = (
-            self.reco_E_lep * self.reco_theta_lep_rad**2
-        )
+        self.reco_Etheta2 = self.reco_E_lep * self.reco_theta_lep_rad**2
 
         # ============================================================
         # Calorimetric energy fractions by view
@@ -591,7 +546,7 @@ class KinematicsCalculator(object):
     #     #now hadronic calorimetry
     #     self.reco_q0 = self.spliner.get_q0(self.event.RecoilEnergy()/1e3)
     #     self.reco_visE = self.event.AvailableEnergy()/1e3
-        
+
     #     # calc q2, q3
     #     self.reco_E_nu_cal = self.reco_E_lep + self.reco_q0
     #     self.reco_E_nu_QE = KinematicsCalculator.Enu_QE(self.reco_E_lep, self.reco_P_lep, self.reco_theta_lep_rad, self.M_lep_sqr)
@@ -618,21 +573,24 @@ class KinematicsCalculator(object):
         self._clear = False
         # type 5 is mc
 
-        #find electron index. 0 if not found for any reason.
-        e_index = [i for i,x in enumerate(self.event.mc_FSPartPDG) if abs(x) == 11]
-        e_index = e_index[0] if len(e_index)>0 else 0
-        mom = ROOT.Math.XYZTVector(self.event.mc_FSPartPx[e_index], self.event.mc_FSPartPy[e_index], self.event.mc_FSPartPz[e_index], self.event.mc_FSPartE[e_index])
+        # find electron index. 0 if not found for any reason.
+        e_index = [i for i, x in enumerate(self.event.mc_FSPartPDG) if abs(x) == 11]
+        e_index = e_index[0] if len(e_index) > 0 else 0
+        mom = ROOT.Math.XYZTVector(
+            self.event.mc_FSPartPx[e_index],
+            self.event.mc_FSPartPy[e_index],
+            self.event.mc_FSPartPz[e_index],
+            self.event.mc_FSPartE[e_index],
+        )
         # if self.correct_beam_angle:
         #     mom = ROOT.Math.RotationX(BEAM_ANGLE)*mom
 
         self.true_theta_lep = math.degrees(mom.Theta())
         self.true_E_lep = self.event.mc_FSPartE[0] / 1e3
-        #self.true_lep_momentum = mom.Vect()
-        self.true_visE = self.CalculateVisibleE(True,11)
+        # self.true_lep_momentum = mom.Vect()
+        self.true_visE = self.CalculateVisibleE(True, 11)
 
         return True
-
-
 
     def CalculateTrueKinematics(self):
         assert self.event.mc_processType >= 0 and self.event.mc_processType != 5
@@ -674,17 +632,9 @@ class KinematicsCalculator(object):
 
         # Expected W assuming scattering from one stationary nucleon:
         # W_exp^2 = M_n^2 + 2*M_n*q0 - Q^2
-        true_W_exp2 = (
-            Mn_GeV**2
-            + 2.0 * Mn_GeV * self.true_q0
-            - self.true_q2
-        )
+        true_W_exp2 = Mn_GeV**2 + 2.0 * Mn_GeV * self.true_q0 - self.true_q2
 
-        self.true_W_exp = (
-            math.sqrt(true_W_exp2)
-            if true_W_exp2 >= 0.0
-            else -1
-        )
+        self.true_W_exp = math.sqrt(true_W_exp2) if true_W_exp2 >= 0.0 else -1
 
         # ============================================================
         # True lepton momentum: detector -> beam coordinates
@@ -758,170 +708,171 @@ class KinematicsCalculator(object):
 
         return True
 
-#     def CalculateTrueKinematics(self):
-#         assert self.event.mc_processType >= 0 and self.event.mc_processType != 5
-#         if not self.new_truth:
-#             return True
-#         self._clear = False
+    #     def CalculateTrueKinematics(self):
+    #         assert self.event.mc_processType >= 0 and self.event.mc_processType != 5
+    #         if not self.new_truth:
+    #             return True
+    #         self._clear = False
 
-#         self.true_enu_genie = self.event.GetEnuTrue()/1e3
-#         self.true_E_lep = self.event.GetElepTrue()/1e3
-#         self.true_P_lep = self.event.GetPlepTrue()/1e3
-#         self.true_q0 = self.event.Getq0True()/1e3
-#         self.true_q3 = self.event.Getq3True()/1e3
-#         self.true_q2 = self.event.GetQ2True()/1e6
-#         self.true_theta_lep_rad = self.event.GetThetalepTrue()
-#         self.true_theta_lep = math.degrees(self.true_theta_lep_rad)
-#         self.true_visE = self.CalculateVisibleE()
-#         self.true_Pt_lep = self.true_P_lep*math.sin(self.true_theta_lep_rad)
+    #         self.true_enu_genie = self.event.GetEnuTrue()/1e3
+    #         self.true_E_lep = self.event.GetElepTrue()/1e3
+    #         self.true_P_lep = self.event.GetPlepTrue()/1e3
+    #         self.true_q0 = self.event.Getq0True()/1e3
+    #         self.true_q3 = self.event.Getq3True()/1e3
+    #         self.true_q2 = self.event.GetQ2True()/1e6
+    #         self.true_theta_lep_rad = self.event.GetThetalepTrue()
+    #         self.true_theta_lep = math.degrees(self.true_theta_lep_rad)
+    #         self.true_visE = self.CalculateVisibleE()
+    #         self.true_Pt_lep = self.true_P_lep*math.sin(self.true_theta_lep_rad)
 
-#         Mn_GeV = M_n / 1e3
+    #         Mn_GeV = M_n / 1e3
 
-#         # ---------------------------------------------------------
-#         # Generator true W
-#         #
-#         # For ordinary interactions, use GENIE mc_w directly.
-#         # For 2p2h (mc_intType == 8), mc_w corresponds to the
-#         # invariant mass of the two-nucleon system, so subtract
-#         # one nucleon mass for comparison with the 1N W scale.
-#         # ---------------------------------------------------------
-#         self.true_W = self.event.mc_w / 1e3
+    #         # ---------------------------------------------------------
+    #         # Generator true W
+    #         #
+    #         # For ordinary interactions, use GENIE mc_w directly.
+    #         # For 2p2h (mc_intType == 8), mc_w corresponds to the
+    #         # invariant mass of the two-nucleon system, so subtract
+    #         # one nucleon mass for comparison with the 1N W scale.
+    #         # ---------------------------------------------------------
+    #         self.true_W = self.event.mc_w / 1e3
 
-#         if self.event.mc_intType == 8:
-#             self.true_W -= Mn_GeV
+    #         if self.event.mc_intType == 8:
+    #             self.true_W -= Mn_GeV
 
+    #         # ---------------------------------------------------------
+    #         # W_exp from true leptonic kinematics
+    #         #
+    #         # Defined assuming scattering from one stationary nucleon:
+    #         #   W_exp^2 = M_N^2 + 2 M_N nu - Q^2
+    #         # with nu = q0.
+    #         # ---------------------------------------------------------
+    #         true_W_exp2 = (
+    #             Mn_GeV**2
+    #             + 2.0 * Mn_GeV * self.true_q0
+    #             - self.true_q2
+    #         )
 
-#         # ---------------------------------------------------------
-#         # W_exp from true leptonic kinematics
-#         #
-#         # Defined assuming scattering from one stationary nucleon:
-#         #   W_exp^2 = M_N^2 + 2 M_N nu - Q^2
-#         # with nu = q0.
-#         # ---------------------------------------------------------
-#         true_W_exp2 = (
-#             Mn_GeV**2
-#             + 2.0 * Mn_GeV * self.true_q0
-#             - self.true_q2
-#         )
+    #         self.true_W_exp = (
+    #             math.sqrt(true_W_exp2)
+    #             if true_W_exp2 >= 0
+    #             else -1
+    #         )
 
-#         self.true_W_exp = (
-#             math.sqrt(true_W_exp2)
-#             if true_W_exp2 >= 0
-#             else -1
-#         )
+    #         px = self.event.GetVecElem("mc_primFSLepton", 0)
+    #         py = self.event.GetVecElem("mc_primFSLepton", 1)
+    #         pz = self.event.GetVecElem("mc_primFSLepton", 2)
 
-#         px = self.event.GetVecElem("mc_primFSLepton", 0)
-#         py = self.event.GetVecElem("mc_primFSLepton", 1)
-#         pz = self.event.GetVecElem("mc_primFSLepton", 2)
+    #         # Truth momentum is stored in detector coordinates.
+    #         p_det = ROOT.TVector3(px, py, pz)
 
-#         # Truth momentum is stored in detector coordinates.
-#         p_det = ROOT.TVector3(px, py, pz)
+    #         # Convert detector -> beam coordinates.
+    #         p_beam = ROOT.TVector3(p_det)
+    #         p_beam.RotateX(SystematicsConfig.BEAM_ANGLE)
 
-#         # Convert detector -> beam coordinates.
-#         p_beam = ROOT.TVector3(p_det)
-#         p_beam.RotateX(SystematicsConfig.BEAM_ANGLE)
+    #         self.true_LeptonP3D_det = ROOT.TVector3(p_det)
+    #         self.true_LeptonP3D     = ROOT.TVector3(p_beam)
 
-#         self.true_LeptonP3D_det = ROOT.TVector3(p_det)
-#         self.true_LeptonP3D     = ROOT.TVector3(p_beam)
+    #         self.true_LeptonP3D_det = ROOT.TVector3(p_det)
+    #         self.true_LeptonP3D     = ROOT.TVector3(p_beam)
 
-#         self.true_LeptonP3D_det = ROOT.TVector3(p_det)
-#         self.true_LeptonP3D     = ROOT.TVector3(p_beam)
+    #         # Use the SAME convention as TruthFunctions.h:
+    #         # p3lep.RotateX(MinervaUnits::numi_beam_angle_rad);
+    #         # p_beam.RotateX(ROOT.PlotUtils.MinervaUnits.numi_beam_angle_rad)
+    #         # det angles
+    #         self.true_theta_lep_rad_det  = p_det.Theta()
+    #         self.true_thetaX_lep_rad_det = math.atan2(p_det.X(), p_det.Z())
+    #         self.true_thetaY_lep_rad_det = math.atan2(p_det.Y(), p_det.Z())
 
-#         # Use the SAME convention as TruthFunctions.h:
-#         # p3lep.RotateX(MinervaUnits::numi_beam_angle_rad);
-#         # p_beam.RotateX(ROOT.PlotUtils.MinervaUnits.numi_beam_angle_rad)
-#         # det angles
-#         self.true_theta_lep_rad_det  = p_det.Theta()
-#         self.true_thetaX_lep_rad_det = math.atan2(p_det.X(), p_det.Z())
-#         self.true_thetaY_lep_rad_det = math.atan2(p_det.Y(), p_det.Z())
+    #         # beam angles
+    #         self.true_thetaX_lep_rad = math.atan2(p_beam.X(), p_beam.Z())
+    #         self.true_thetaY_lep_rad = math.atan2(p_beam.Y(), p_beam.Z())
+    #         self.true_thetaX_lep = math.degrees(self.true_thetaX_lep_rad)
+    #         self.true_thetaY_lep = math.degrees(self.true_thetaY_lep_rad)
+    #         self.true_theta2D_lep_rad = math.sqrt(self.true_thetaX_lep_rad**2 + self.true_thetaY_lep_rad**2)
+    #         self.true_phi_lep_rad = math.atan2(p_beam.Y(), p_beam.X())
 
-#         # beam angles
-#         self.true_thetaX_lep_rad = math.atan2(p_beam.X(), p_beam.Z())
-#         self.true_thetaY_lep_rad = math.atan2(p_beam.Y(), p_beam.Z())
-#         self.true_thetaX_lep = math.degrees(self.true_thetaX_lep_rad)
-#         self.true_thetaY_lep = math.degrees(self.true_thetaY_lep_rad)
-#         self.true_theta2D_lep_rad = math.sqrt(self.true_thetaX_lep_rad**2 + self.true_thetaY_lep_rad**2)
-#         self.true_phi_lep_rad = math.atan2(p_beam.Y(), p_beam.X())
+    #         # print("existing true theta = ", self.true_theta_lep_rad, "\t my true theta = ", p_beam.Theta())
 
-#         # print("existing true theta = ", self.true_theta_lep_rad, "\t my true theta = ", p_beam.Theta())
-    
-#         vtxX = self.event.GetVecElem("mc_vtx", 0)
-#         vtxY = self.event.GetVecElem("mc_vtx", 1)
-#         vtxZ = self.event.GetVecElem("mc_vtx", 2)
-#         vtx3D = ROOT.TVector3(vtxX, vtxY, vtxZ)
-#         vtx3D.RotateX(SystematicsConfig.BEAM_ANGLE)
-#         self.true_vertex3D_beam = vtx3D
-#         # -----------------------------------------------
+    #         vtxX = self.event.GetVecElem("mc_vtx", 0)
+    #         vtxY = self.event.GetVecElem("mc_vtx", 1)
+    #         vtxZ = self.event.GetVecElem("mc_vtx", 2)
+    #         vtx3D = ROOT.TVector3(vtxX, vtxY, vtxZ)
+    #         vtx3D.RotateX(SystematicsConfig.BEAM_ANGLE)
+    #         self.true_vertex3D_beam = vtx3D
+    #         # -----------------------------------------------
 
-#         if self.include_hadron_momenta:
-#             for part_idx in range(len(self.event.mc_FSPartPDG)):
-#                 pdg = abs(self.event.mc_FSPartPDG[part_idx])
-#                 if pdg not in (111, 211, 2212):
-#                     continue
+    #         if self.include_hadron_momenta:
+    #             for part_idx in range(len(self.event.mc_FSPartPDG)):
+    #                 pdg = abs(self.event.mc_FSPartPDG[part_idx])
+    #                 if pdg not in (111, 211, 2212):
+    #                     continue
 
-#                 mom = ROOT.TVector3(self.event.mc_FSPartPx[part_idx], self.event.mc_FSPartPy[part_idx], self.event.mc_FSPartPz[part_idx])
-#                 mom_mag = mom.Mag()/1e3
-#                 theta = math.degrees(mom.Theta())
-# #               print pdg, mom_mag, theta
+    #                 mom = ROOT.TVector3(self.event.mc_FSPartPx[part_idx], self.event.mc_FSPartPy[part_idx], self.event.mc_FSPartPz[part_idx])
+    #                 mom_mag = mom.Mag()/1e3
+    #                 theta = math.degrees(mom.Theta())
+    # #               print pdg, mom_mag, theta
 
-#                 if pdg == 2212:
-#                     self.proton_momenta.append(mom_mag)
-#                     self.proton_thetas.append(theta)
-#                 elif pdg == 111:
-#                     self.pi0_momenta.append(mom_mag)
-#                     self.pi0_thetas.append(theta)
-#                 else:
-#                     self.pion_momenta.append(mom_mag)
-#                     self.pion_thetas.append(theta)
+    #                 if pdg == 2212:
+    #                     self.proton_momenta.append(mom_mag)
+    #                     self.proton_thetas.append(theta)
+    #                 elif pdg == 111:
+    #                     self.pi0_momenta.append(mom_mag)
+    #                     self.pi0_thetas.append(theta)
+    #                 else:
+    #                     self.pion_momenta.append(mom_mag)
+    #                     self.pion_thetas.append(theta)
 
-#         return True
+    #         return True
 
     @staticmethod
-    def Enu_QE(E_lep, p_lep, theta_lep,m_lep_sqr):
-        numerator = M_p_sqr/1e6 - M_n_star_sqr/1e6 - m_lep_sqr + 2 * M_n_star/1e3 * E_lep
-        denominator = 2 * (M_n_star/1e3 - E_lep + p_lep * math.cos(theta_lep))
-        
+    def Enu_QE(E_lep, p_lep, theta_lep, m_lep_sqr):
+        numerator = (
+            M_p_sqr / 1e6 - M_n_star_sqr / 1e6 - m_lep_sqr + 2 * M_n_star / 1e3 * E_lep
+        )
+        denominator = 2 * (M_n_star / 1e3 - E_lep + p_lep * math.cos(theta_lep))
+
         if denominator == 0:
             return None
-    
-        return numerator/denominator
+
+        return numerator / denominator
 
     @staticmethod
     def Q2_cal(E_lep, theta_lep, p_lep, M_lep_sqr, Enu):
         return max(0, 2 * Enu * (E_lep - p_lep * math.cos(theta_lep)) - M_lep_sqr)
 
     def CalculateVisibleE(self):
-        totalE = lambda E:E
-        PDG_energy_map ={
-            2212: (lambda E: E-M_p),
+        totalE = lambda E: E
+        PDG_energy_map = {
+            2212: (lambda E: E - M_p),
             2112: (lambda E: 0),
-            211: (lambda E: E-M_pion),
-            -211: (lambda E: E-M_pion),
-            111 : totalE,
-            22 : totalE,
-            11 : (lambda E:0),
-            -11: (lambda E:0),
-            13:  (lambda E:0),
-            -13: (lambda E:0),
+            211: (lambda E: E - M_pion),
+            -211: (lambda E: E - M_pion),
+            111: totalE,
+            22: totalE,
+            11: (lambda E: 0),
+            -11: (lambda E: 0),
+            13: (lambda E: 0),
+            -13: (lambda E: 0),
         }
         Eavail = 0.0
         for i in range(len(self.event.mc_FSPartPDG)):
             E = self.event.mc_FSPartE[i]
-            pdg  = self.event.mc_FSPartPDG[i]
-            #print (pdg,E)
+            pdg = self.event.mc_FSPartPDG[i]
+            # print (pdg,E)
             if PDG_energy_map.get(pdg) is not None:
                 Eavail += PDG_energy_map.get(pdg)(E)
-            elif pdg>1000000000 :
+            elif pdg > 1000000000:
                 continue
-            elif pdg>=2000:
-                Eavail+=E-M_p
-            elif pdg<=-2000:
-                Eavail+=E+M_p
+            elif pdg >= 2000:
+                Eavail += E - M_p
+            elif pdg <= -2000:
+                Eavail += E + M_p
             else:
-                Eavail+=E
+                Eavail += E
 
-        #a = max(0,Eavail - E_primary_lepton)
-        return max(0,Eavail)/1000
+        # a = max(0,Eavail - E_primary_lepton)
+        return max(0, Eavail) / 1000
 
         # protonE = 0.0
         # neutronE = 0.0
@@ -988,61 +939,76 @@ class KinematicsCalculator(object):
         #             otherN += 1
         #             #primarily kaons and eta mesons.
 
-                # True visible energy is the kinetic energy of protons and pions, plus the total energies of everything else
+        # True visible energy is the kinetic energy of protons and pions, plus the total energies of everything else
 
-        visibleE = protonE + pionE - pionN*M_pion + pizeroE + muonE + gammaE + otherE
-        return max(0,visibleE)/1000.0
+        visibleE = protonE + pionE - pionN * M_pion + pizeroE + muonE + gammaE + otherE
+        return max(0, visibleE) / 1000.0
         # else :
         #     return max(0,self.event.recoile_passive)/1e3
 
+
 class q3_spline(object):
-    def __init__(self,s,xp,fp):
+    def __init__(self, s, xp, fp):
         self.xp = xp
         self.fp = fp
         self.s = s
 
     @staticmethod
-    def initByFile(path,name):
+    def initByFile(path, name):
         scale = 1.0
-        x =[]
-        y =[]
+        x = []
+        y = []
         reading = False
         with open(path) as f:
             lines = f.readlines()
             for line in lines:
-                line = line.split();
-                if len(line)==0:
+                line = line.split()
+                if len(line) == 0:
                     continue
-                if line[0]=="BEGIN" and line[1] == name:
+                if line[0] == "BEGIN" and line[1] == name:
                     reading = True
                     continue
                 if not reading:
                     continue
                 if line[0] == "END":
                     break
-                if line[0]=="SCALE":
+                if line[0] == "SCALE":
                     scale = float(line[1])
                     continue
-                if line[0]=="POLYPOINT":
+                if line[0] == "POLYPOINT":
                     x.append(float(line[1]))
                     y.append(float(line[2]))
                     continue
-        return scale,x,y
+        return scale, x, y
 
+    def get_q0(self, eavail):
+        return self.s * interp(eavail, self.xp, self.fp)
 
-    def get_q0(self,eavail):
-        return self.s * interp(eavail,self.xp,self.fp)
-       
 
 class DefaultSpline(q3_spline):
     def __init__(self):
-        super(DefaultSpline,self).__init__(1,[0,50],[0.50])
+        super(DefaultSpline, self).__init__(1, [0, 50], [0.50])
 
 
 class NuESpline(q3_spline):
     def __init__(self):
-        super(NuESpline, self).__init__(*q3_spline.initByFile( "{}/Calibrations/energy_calib/CCNueCalorimetryTunning.txt".format(os.environ["MPARAMFILES"]),"CCNuE_Nu_Tracker"))
+        super(NuESpline, self).__init__(
+            *q3_spline.initByFile(
+                "{}/Calibrations/energy_calib/CCNueCalorimetryTunning.txt".format(
+                    os.environ["MPARAMFILES"]
+                ),
+                "CCNuE_Nu_Tracker",
+            )
+        )
+
 
 class NuMuSpline(q3_spline):
     def __init__(self):
-         super(NuMuSpline, self).__init__(*q3_spline.initByFile( "{}/Calibrations/energy_calib/NukeCCInclusiveTunings.txt".format(os.environ["MPARAMFILES"]),"NukeCC_Nu_Tracker"))
+        super(NuMuSpline, self).__init__(
+            *q3_spline.initByFile(
+                "{}/Calibrations/energy_calib/NukeCCInclusiveTunings.txt".format(
+                    os.environ["MPARAMFILES"]
+                ),
+                "NukeCC_Nu_Tracker",
+            )
+        )

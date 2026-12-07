@@ -6,12 +6,13 @@ from PlotUtils.HistWrapper import HistWrapper
 from array import array
 from functools import partial
 import copy
-from tools.PlotLibrary import TranslateSettings,VariantPlotsNamingScheme
-from config.SignalDef import TRUTH_CATEGORIES,EXTRA_OTHER
-from config.CutConfig import SAMPLE_CUTS,KINEMATICS_CUTS
+from tools.PlotLibrary import TranslateSettings, VariantPlotsNamingScheme
+from config.SignalDef import TRUTH_CATEGORIES, EXTRA_OTHER
+from config.CutConfig import SAMPLE_CUTS, KINEMATICS_CUTS
 from tools.CutLibrary import CUTS
 from tools.SystematicsUniverse import GetNeutrinoTravelledLengthPDF
 from tools.PlotLibrary import is_pion_parent, is_muon_parent, is_kaon_parent
+
 
 def DebugFluxBandCV(hist, label="", max_bins=20, max_univ=5):
     if hist is None:
@@ -26,7 +27,10 @@ def DebugFluxBandCV(hist, label="", max_bins=20, max_univ=5):
     print("  title =", hist.GetTitle())
     print("  MAIN CV integral =", hist.Integral())
     print("  FLUX BAND CV integral =", band.Integral())
-    print("  bandCV/main integral ratio =", band.Integral() / hist.Integral() if hist.Integral() else "NA")
+    print(
+        "  bandCV/main integral ratio =",
+        band.Integral() / hist.Integral() if hist.Integral() else "NA",
+    )
 
     print("  bin-by-bin main CV vs Flux band CV:")
     nprinted = 0
@@ -52,7 +56,7 @@ def DebugFluxBandCV(hist, label="", max_bins=20, max_univ=5):
             "    universe {:3d} integral={:.12g} univ/main={}".format(
                 i,
                 hu.Integral(),
-                hu.Integral() / hist.Integral() if hist.Integral() else "NA"
+                hu.Integral() / hist.Integral() if hist.Integral() else "NA",
             )
         )
 
@@ -72,6 +76,7 @@ def DebugFluxBandCV(hist, label="", max_bins=20, max_univ=5):
                 nprinted += 1
                 if nprinted >= max_bins:
                     break
+
 
 def PlotBandCVAndUniverses(hist, bandname="Flux", tag="", sync_first=False):
     """
@@ -106,7 +111,7 @@ def PlotBandCVAndUniverses(hist, bandname="Flux", tag="", sync_first=False):
     h_main.SetStats(0)
     h_main.SetLineColor(ROOT.kBlack)
     h_main.SetLineWidth(4)
-    h_main.SetLineStyle(2)   # dashed
+    h_main.SetLineStyle(2)  # dashed
 
     # band CV
     h_bandcv = ROOT.TH1D(band)
@@ -164,6 +169,7 @@ def PlotBandCVAndUniverses(hist, bandname="Flux", tag="", sync_first=False):
     outname = f"{hist.GetName()}_{bandname}_{tag}.png"
     print("[PlotBandCVAndUniverses] saving", outname)
     c.SaveAs(outname)
+
 
 def CheckBadBins1D(hist, label="", check_all_universes=True, max_bad=100):
     if hist is None:
@@ -247,17 +253,18 @@ def CheckBadBins1D(hist, label="", check_all_universes=True, max_bad=100):
 
     return found_bad
 
+
 class HistWrapper1D(HistWrapper):
-    def __init__(self,title,bins):
+    def __init__(self, title, bins):
         # Note: bins is an array of lower edges of each bin
-        super(HistWrapper1D,self).__init__(title,len(bins)-1,array('d',bins),{})
+        super(HistWrapper1D, self).__init__(title, len(bins) - 1, array("d", bins), {})
 
     @property
     def name(self):
         return self.hist.GetName()
 
     @name.setter
-    def name(self,name):
+    def name(self, name):
         self.hist.SetName(name)
 
     # def AddErrorBands(self,cv_universes):
@@ -265,7 +272,7 @@ class HistWrapper1D(HistWrapper):
 
     # def Fill(self, value, wgt, universe):
     #     self.FillUniverse(universe,value,wgt)
-    def Clone(self,name):
+    def Clone(self, name):
         clone = copy.copy(self)
         clone.hist = self.hist.Clone(name)
         clone.eventToUnivMap = {}
@@ -292,22 +299,30 @@ class HistWrapper1D(HistWrapper):
             return
         self.SyncCVHistos()
         self.hist.Write()
-        del self.hist   # keep disabled for diagnostic
+        del self.hist  # keep disabled for diagnostic
+
 
 class HistWrapper2D(HistWrapper):
-    def __init__(self,title,Xbins,Ybins):
+    def __init__(self, title, Xbins, Ybins):
         # Note: bins is an array of lower edges of each bin
-        super(HistWrapper2D,self).__init__(title,len(Xbins)-1,array('d',Xbins),len(Ybins)-1,array('d',Ybins),{})
+        super(HistWrapper2D, self).__init__(
+            title,
+            len(Xbins) - 1,
+            array("d", Xbins),
+            len(Ybins) - 1,
+            array("d", Ybins),
+            {},
+        )
 
     @property
     def name(self):
         return self.hist.GetName()
 
     @name.setter
-    def name(self,name):
+    def name(self, name):
         self.hist.SetName(name)
 
-    def Clone(self,name):
+    def Clone(self, name):
         clone = copy.copy(self)
         clone.hist = self.hist.Clone(name)
         clone.eventToUnivMap = {}
@@ -331,6 +346,7 @@ class HistWrapper2D(HistWrapper):
         self.hist.Write()
         del self.hist
 
+
 class HistWrapper3D:
     """
     CV-only 3D histogram.
@@ -343,9 +359,12 @@ class HistWrapper3D:
         self.hist = ROOT.TH3D(
             "temporary_3d",
             title,
-            len(Xbins) - 1, array("d", Xbins),
-            len(Ybins) - 1, array("d", Ybins),
-            len(Zbins) - 1, array("d", Zbins),
+            len(Xbins) - 1,
+            array("d", Xbins),
+            len(Ybins) - 1,
+            array("d", Ybins),
+            len(Zbins) - 1,
+            array("d", Zbins),
         )
 
         self.hist.Sumw2()
@@ -384,10 +403,7 @@ class HistWrapper3D:
                 break
 
         if self.cv_universe is None:
-            raise RuntimeError(
-                "HistWrapper3D: CV universe not found"
-            )
-
+            raise RuntimeError("HistWrapper3D: CV universe not found")
 
     def FillUniverse(self, universe, x, y, z, weight):
         """
@@ -406,46 +422,55 @@ class HistWrapper3D:
 
 
 class MnvResponseWrapper(object):
-    def __init__(self,title, bins):
-        self.reco_hist = HistWrapper2D(title,bins[0],bins[1])
-        self.truth_hist = HistWrapper2D(title,bins[2],bins[3])
+    def __init__(self, title, bins):
+        self.reco_hist = HistWrapper2D(title, bins[0], bins[1])
+        self.truth_hist = HistWrapper2D(title, bins[2], bins[3])
 
         # +2 for overflow/underflow bins of reco/truth histogram
-        migrationNbinsX = (self.reco_hist.hist.GetNbinsX()+2)*(self.reco_hist.hist.GetNbinsY()+2)
-        migrationNbinsY = (self.truth_hist.hist.GetNbinsX()+2)*(self.truth_hist.hist.GetNbinsY()+2)
-        self.migration_hist = HistWrapper2D(title, list(range(migrationNbinsX+1)),list(range(migrationNbinsY+1)))
+        migrationNbinsX = (self.reco_hist.hist.GetNbinsX() + 2) * (
+            self.reco_hist.hist.GetNbinsY() + 2
+        )
+        migrationNbinsY = (self.truth_hist.hist.GetNbinsX() + 2) * (
+            self.truth_hist.hist.GetNbinsY() + 2
+        )
+        self.migration_hist = HistWrapper2D(
+            title, list(range(migrationNbinsX + 1)), list(range(migrationNbinsY + 1))
+        )
 
     @property
     def name(self):
         return self.migration_hist.name
 
     @name.setter
-    def name(self,name):
-        self.reco_hist.name = name+"_reco"
-        self.truth_hist.name = name+"_truth"
+    def name(self, name):
+        self.reco_hist.name = name + "_reco"
+        self.truth_hist.name = name + "_truth"
         self.migration_hist.name = name
 
-    def AddUniverses(self,cv_universes):
+    def AddUniverses(self, cv_universes):
         self.reco_hist.AddUniverses(cv_universes)
         self.truth_hist.AddUniverses(cv_universes)
         self.migration_hist.AddUniverses(cv_universes)
 
-    def FillUniverse(self,universe, reco_x,reco_y,truth_x,truth_y, wgt):
+    def FillUniverse(self, universe, reco_x, reco_y, truth_x, truth_y, wgt):
 
-        mig_x = self.migration_hist.hist.GetXaxis().GetBinCenter(super(PlotUtils.MnvH2D, self.reco_hist.hist).FindBin(reco_x,reco_y))
-        mig_y = self.migration_hist.hist.GetYaxis().GetBinCenter(super(PlotUtils.MnvH2D, self.truth_hist.hist).FindBin(truth_x,truth_y))
+        mig_x = self.migration_hist.hist.GetXaxis().GetBinCenter(
+            super(PlotUtils.MnvH2D, self.reco_hist.hist).FindBin(reco_x, reco_y)
+        )
+        mig_y = self.migration_hist.hist.GetYaxis().GetBinCenter(
+            super(PlotUtils.MnvH2D, self.truth_hist.hist).FindBin(truth_x, truth_y)
+        )
 
-        #print(mig_x,mig_y)
+        # print(mig_x,mig_y)
 
-        self.reco_hist.FillUniverse(universe,reco_x,reco_y,wgt)
-        self.truth_hist.FillUniverse(universe,truth_x,truth_y,wgt)
-        self.migration_hist.FillUniverse(universe,mig_x,mig_y,wgt)
+        self.reco_hist.FillUniverse(universe, reco_x, reco_y, wgt)
+        self.truth_hist.FillUniverse(universe, truth_x, truth_y, wgt)
+        self.migration_hist.FillUniverse(universe, mig_x, mig_y, wgt)
 
     def Write(self):
         self.reco_hist.Write()
         self.truth_hist.Write()
         self.migration_hist.Write()
-
 
 
 def _is_bad_number(x):
@@ -486,34 +511,45 @@ def _debug_universe_context(universe):
         print("  reco_visE     =", _safe_existing_attr(kc, "reco_visE"))
         print("  reco_E_nu_cal =", _safe_existing_attr(kc, "reco_E_nu_cal"))
 
+
 EN4_BAD_FILL_PRINT_LIMIT = 20
 EN4_BAD_FILL_PRINT_COUNT = 0
 
-class PlotProcessor():
-    def __init__(self,name,title,binning,value_getter = None, cuts = None, weight_function = None,**kwargs):
-        
+
+class PlotProcessor:
+    def __init__(
+        self,
+        name,
+        title,
+        binning,
+        value_getter=None,
+        cuts=None,
+        weight_function=None,
+        **kwargs,
+    ):
+
         if value_getter is None:
             print("You didn't tell me what to fill for plot: " + name)
             exit(1)
-        
-        if len(binning)!=len(value_getter):
+
+        if len(binning) != len(value_getter):
             print("inconsistent number of binning and value getter.")
             exit(1)
 
         for l in binning:
-            if len(l)<3 or l[-1]<=l[0]:
-                print("wrong binning of plot {}: {}".format(name,l))
+            if len(l) < 3 or l[-1] <= l[0]:
+                print("wrong binning of plot {}: {}".format(name, l))
                 exit(1)
 
         if len(value_getter) == 1:
-            self.histwrapper = HistWrapper1D(title,binning[0])
-        elif len (value_getter) == 2:
-            self.histwrapper = HistWrapper2D(title,binning[0],binning[1])
+            self.histwrapper = HistWrapper1D(title, binning[0])
+        elif len(value_getter) == 2:
+            self.histwrapper = HistWrapper2D(title, binning[0], binning[1])
         elif len(value_getter) == 3:
             self.histwrapper = HistWrapper3D(title, binning[0], binning[1], binning[2])
         elif len(value_getter) == 4:
             self.histwrapper = MnvResponseWrapper(title, binning)
-        else :
+        else:
             print("Do not support more than 2D histograms yet.")
             exit(1)
         self.value_getter = value_getter
@@ -522,21 +558,21 @@ class PlotProcessor():
             for i in cuts:
                 self.AddCut(i)
 
-        self.weight_function =  weight_function
+        self.weight_function = weight_function
         self.histwrapper.name = name
 
     def Clone(self, name):
-        #shalow copy of attrs
+        # shalow copy of attrs
         clone = copy.copy(self)
-        #deep copy of histwrapper and cuts.
+        # deep copy of histwrapper and cuts.
         clone.histwrapper = self.histwrapper.Clone(name)
         clone.cuts = list(self.cuts)
         return clone
 
-    def AddErrorBands(self,universes):
+    def AddErrorBands(self, universes):
         self.histwrapper.AddUniverses(universes)
 
-    def Process(self,universe):
+    def Process(self, universe):
         if all(cut(universe) for cut in self.cuts[::-1]):
             try:
                 value = [_(universe) for _ in self.value_getter]
@@ -544,15 +580,19 @@ class PlotProcessor():
                 print(self.histwrapper.name)
                 print(("Error", e))
                 return None
-        else :
+        else:
             return None
 
-        wgt = self.weight_function(universe) if self.weight_function else universe.GetWeight()
+        wgt = (
+            self.weight_function(universe)
+            if self.weight_function
+            else universe.GetWeight()
+        )
 
         if isinstance(value[0], list):
             if not isinstance(wgt, list):
                 wgt = len(value[0]) * [wgt]
-            for v in map(lambda wgt,*args: (list(args),wgt), wgt, *value):
+            for v in map(lambda wgt, *args: (list(args), wgt), wgt, *value):
                 self.FillHist(universe, *v)
         else:
             self.FillHist(universe, value, wgt)
@@ -581,7 +621,6 @@ class PlotProcessor():
     #             self.FillHist(universe,*v)
     #     else:
     #         self.FillHist(universe,value,wgt)
-
 
     # def FillHist(self, universe, value, wgt):
     #     global EN4_BAD_FILL_PRINT_COUNT
@@ -724,8 +763,6 @@ class PlotProcessor():
     #             flush=True,
     #         )
 
-
-
     # def FillHist(self, universe, value, wgt):
     #     import math
 
@@ -752,9 +789,9 @@ class PlotProcessor():
     #         # raise RuntimeError("Nonfinite histogram fill detected")
 
     #     self.histwrapper.FillUniverse(universe, *values)
-    def FillHist(self,universe,value,wgt):
+    def FillHist(self, universe, value, wgt):
         if value.count(None) == 0:
-            args = value+[wgt]
+            args = value + [wgt]
             self.histwrapper.FillUniverse(universe, *args)
             # if self.histwrapper.name in ["nu_length", "drawnL_nu_length", "Eel"]:
             #     print("FILL", self.histwrapper.name, value, wgt)
@@ -772,14 +809,14 @@ class PlotProcessor():
     def AddCut(self, func):
         self.cuts.append(func)
 
-    
 
 def PlotProcessorProliferater(plot, name_func):
     plots = []
-    for k,v  in name_func.items():
-        plots.append(plot.Clone(VariantPlotsNamingScheme(plot.histwrapper.name,k)))
+    for k, v in name_func.items():
+        plots.append(plot.Clone(VariantPlotsNamingScheme(plot.histwrapper.name, k)))
         plots[-1].AddCut(v)
     return plots
+
 
 # complecated function for interpret tags of a plot. Got to revisit after sometime and find out how to organize multiple tags.
 def MakePlotProcessors(**kwargs):
@@ -788,37 +825,48 @@ def MakePlotProcessors(**kwargs):
     # print("TranslateSettings object:", TranslateSettings)
     # print("kwargs['key'] =", repr(kwargs["key"]), type(kwargs["key"]))
     settings = TranslateSettings(kwargs["key"])
-    #print settings
+    # print settings
     plots = []
     tags = settings["tags"]
     settings.pop("tags")
 
-    
     if "suffix" in kwargs["key"]:
-        settings["name"]+=kwargs["key"]["suffix"]
+        settings["name"] += kwargs["key"]["suffix"]
 
     if "mc_only" in tags and not kwargs["mc"]:
         return plots
     else:
-        plots.append( PlotProcessor(**settings))
+        plots.append(PlotProcessor(**settings))
 
     if "ignore_selection" not in tags:
         name_func = {}
         if "sideband" in tags:
             for region in kwargs["region"]:
-                name_func[VariantPlotsNamingScheme(region)] = MakePlotProcessors.func.setdefault(region,partial(lambda universe,_: universe.classifier.side_band == _, _=region))
+                name_func[VariantPlotsNamingScheme(region)] = (
+                    MakePlotProcessors.func.setdefault(
+                        region,
+                        partial(
+                            lambda universe, _: universe.classifier.side_band == _,
+                            _=region,
+                        ),
+                    )
+                )
 
         tmp = []
         for plot in plots:
-            tmp.extend(PlotProcessorProliferater(plot,name_func))
-            plot.AddCut(MakePlotProcessors.func.setdefault("Signal",lambda universe: universe.classifier.side_band =="Signal"))
+            tmp.extend(PlotProcessorProliferater(plot, name_func))
+            plot.AddCut(
+                MakePlotProcessors.func.setdefault(
+                    "Signal", lambda universe: universe.classifier.side_band == "Signal"
+                )
+            )
         plots.extend(tmp)
 
     if "signal_only" in tags:
         if kwargs["mc"]:
             for plot in plots:
                 plot.AddCut(lambda universe: universe.classifier.is_true_signal)
-                plot.weight_function = lambda event:event.GetWeight(False)
+                plot.weight_function = lambda event: event.GetWeight(False)
         else:
             print("cant't make signal only plots for data")
             return plots
@@ -829,7 +877,6 @@ def MakePlotProcessors(**kwargs):
     #         if cate in EXTRA_OTHER:
     #             continue
     #         name_func[cate] = MakePlotProcessors.func.setdefault(cate,partial(lambda universe,_: universe.classifier.truth_class == _, _=cate))
-
 
     #     tmp = []
     #     for plot in plots:
@@ -845,25 +892,17 @@ def MakePlotProcessors(**kwargs):
             name_func[cate] = MakePlotProcessors.func.setdefault(
                 cate,
                 partial(
-                    lambda universe, _:
-                        universe.classifier.truth_class == _,
-                    _=cate
-                )
+                    lambda universe, _: universe.classifier.truth_class == _, _=cate
+                ),
             )
 
         tmp = []
 
         # Make the normal truth-category histograms.
         for plot in plots:
-            tmp.extend(
-                PlotProcessorProliferater(
-                    plot,
-                    name_func
-                )
-            )
+            tmp.extend(PlotProcessorProliferater(plot, name_func))
 
         plots.extend(tmp)
-
 
         # ------------------------------------------------------------
         # TEMPORARY DIAGNOSTIC:
@@ -871,9 +910,9 @@ def MakePlotProcessors(**kwargs):
         # ------------------------------------------------------------
 
         pdg_map = {
-            "PDG12":   12,
+            "PDG12": 12,
             "PDGm12": -12,
-            "PDG14":   14,
+            "PDG14": 14,
             "PDGm14": -14,
         }
 
@@ -887,70 +926,92 @@ def MakePlotProcessors(**kwargs):
 
             for pdg_name, pdg in pdg_map.items():
 
-                new_name = "{}_{}".format(
-                    plot.histwrapper.name,
-                    pdg_name
-                )
+                new_name = "{}_{}".format(plot.histwrapper.name, pdg_name)
 
                 p = plot.Clone(new_name)
 
                 # plot already carries the CCNuEQE cut.
                 # Add true incoming-PDG requirement.
-                p.AddCut(
-                    lambda universe, pdg=pdg:
-                        universe.mc_incoming == pdg
-                )
+                p.AddCut(lambda universe, pdg=pdg: universe.mc_incoming == pdg)
 
                 pdg_plots.append(p)
 
         plots.extend(pdg_plots)
 
-
     return plots
 
+
 MakePlotProcessors.func = {}
+
 
 def MakeSelectionPlotsByCut(**kwargs):
     settings = TranslateSettings(kwargs["key"])
     plots = []
-    cuts = [ partial(lambda event, cut : event.classifier.reco_cuts_passed[cut] , cut = _ ) for _ in SAMPLE_CUTS["Signal"]]
-    cuts.extend( [ partial(lambda event, cut : event.classifier.reco_cuts_passed[cut] , cut = "Reco{}".format(_) ) for _ in KINEMATICS_CUTS] )
+    cuts = [
+        partial(lambda event, cut: event.classifier.reco_cuts_passed[cut], cut=_)
+        for _ in SAMPLE_CUTS["Signal"]
+    ]
+    cuts.extend(
+        [
+            partial(
+                lambda event, cut: event.classifier.reco_cuts_passed[cut],
+                cut="Reco{}".format(_),
+            )
+            for _ in KINEMATICS_CUTS
+        ]
+    )
 
     for i in range(len(cuts)):
         local_settings = settings.copy()
-        local_settings["name"] = "{}_{}{}".format(settings["name"],i,"cut")
-        local_settings["cuts"] = cuts[:i+1]
+        local_settings["name"] = "{}_{}{}".format(settings["name"], i, "cut")
+        local_settings["cuts"] = cuts[: i + 1]
         plots.append(PlotProcessor(**local_settings))
-        local_settings["name"] = "{}_{}{}".format(settings["name"],i,"cut_signal")
-        local_settings["cuts"] = [lambda event:event.classifier.is_true_signal]+cuts[:i+1]
+        local_settings["name"] = "{}_{}{}".format(settings["name"], i, "cut_signal")
+        local_settings["cuts"] = [lambda event: event.classifier.is_true_signal] + cuts[
+            : i + 1
+        ]
         plots.append(PlotProcessor(**local_settings))
 
     return plots
 
 
-def MakeCutVariablePlot(cutname,value_getter=None):
+def MakeCutVariablePlot(cutname, value_getter=None):
     plots = []
-    settings={
+    settings = {
         "name": cutname,
-        "title":";{};NEvents".format(cutname),
+        "title": ";{};NEvents".format(cutname),
     }
 
     # print (binning,value_getter,name)
 
     if value_getter is None:
-        settings["value_getter"]=[CUTS[cutname].Values]
-    else :
-        settings["value_getter"]=[value_getter]
+        settings["value_getter"] = [CUTS[cutname].Values]
+    else:
+        settings["value_getter"] = [value_getter]
 
-    settings["binning"]=[CUTS[cutname]._variable_range]
+    settings["binning"] = [CUTS[cutname]._variable_range]
 
-    settings["cuts"] = [lambda event: all(event.classifier.reco_cuts_passed[_] for _ in SAMPLE_CUTS["Signal"] if _ != cutname)]
-    settings["cuts"].extend([lambda event: all(event.classifier.reco_cuts_passed["Reco{}".format(_)] for _ in KINEMATICS_CUTS)])
+    settings["cuts"] = [
+        lambda event: all(
+            event.classifier.reco_cuts_passed[_]
+            for _ in SAMPLE_CUTS["Signal"]
+            if _ != cutname
+        )
+    ]
+    settings["cuts"].extend(
+        [
+            lambda event: all(
+                event.classifier.reco_cuts_passed["Reco{}".format(_)]
+                for _ in KINEMATICS_CUTS
+            )
+        ]
+    )
 
     plots.append(PlotProcessor(**settings))
-    settings["cuts"] = settings["cuts"]+[lambda event: event.classifier.is_true_signal]
+    settings["cuts"] = settings["cuts"] + [
+        lambda event: event.classifier.is_true_signal
+    ]
     settings["name"] = "{}_signal".format(cutname)
     plots.append(PlotProcessor(**settings))
 
     return plots
-

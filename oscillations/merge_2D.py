@@ -1,9 +1,12 @@
 import os
 import numpy as np
 
+
 def MergeAsimovs():
     while True:
-        print("Type the path of the directory that contains the Asimov delta chi2 files")
+        print(
+            "Type the path of the directory that contains the Asimov delta chi2 files"
+        )
         path = input()
         if len(path) == 0:
             print("Type a valid path")
@@ -12,47 +15,53 @@ def MergeAsimovs():
         if os.path.isdir(path):
             results = []
             for f in os.listdir(path):
-                f_path = path+'/'+f
+                f_path = path + "/" + f
                 if os.path.isdir(f_path):
                     for f_ in os.listdir(f_path):
-                        file = f_path+'/'+f_
-                        res = np.loadtxt(file,delimiter=',')
+                        file = f_path + "/" + f_
+                        res = np.loadtxt(file, delimiter=",")
                         if np.isnan(res).any() or np.isinf(res).any():
                             print("Bad delta chi2 computed in {}".format(file))
                             continue
                         results.append(res)
                 else:
-                    res = np.loadtxt(f_path,delimiter=',')
+                    res = np.loadtxt(f_path, delimiter=",")
                     if np.isnan(res).any() or np.isinf(res).any():
                         print("Bad delta chi2 computed in {}".format(f_path))
                         continue
                     results.append(res)
             results = np.array(results).flatten()
-            print('saving asimov_deltachi2s.npy with {} entries'.format(results.shape[0]))
-            np.save("asimov_deltachi2s",results)
+            print(
+                "saving asimov_deltachi2s.npy with {} entries".format(results.shape[0])
+            )
+            np.save("asimov_deltachi2s", results)
             break
         else:
             print("Not a valid path")
             break
 
+
 def MergeChi2s():
     while True:
-        print("Type the path of the directory that contains the chi2 contours you want to merge")
+        print(
+            "Type the path of the directory that contains the chi2 contours you want to merge"
+        )
         path = input().strip()
 
         if len(path) == 0:
             print("Enter a valid path")
             break
 
-        if path[-1] != '/':
-            path = path + '/'
+        if path[-1] != "/":
+            path = path + "/"
 
         if not os.path.isdir(path):
             print("directory does not exist")
             break
 
         data_files = [
-            f for f in os.listdir(path)
+            f
+            for f in os.listdir(path)
             if f.startswith("chi2_surface_data_") and f.endswith(".npy")
         ]
 
@@ -73,7 +82,8 @@ def MergeChi2s():
 
         for mode in modes:
             mode_data_files = [
-                f for f in data_files
+                f
+                for f in data_files
                 if f.startswith("chi2_surface_data_{}_m_".format(mode))
             ]
 
@@ -93,10 +103,16 @@ def MergeChi2s():
 
             for m in m_names:
                 data_file = path + "chi2_surface_data_{}_m_{}.npy".format(mode, m)
-                data_penalty_file = path + "chi2_penalty_data_{}_m_{}.npy".format(mode, m)
+                data_penalty_file = path + "chi2_penalty_data_{}_m_{}.npy".format(
+                    mode, m
+                )
 
-                asimov_file = path + "chi2_surface_pseudodata_{}_m_{}.npy".format(mode, m)
-                asimov_penalty_file = path + "chi2_penalty_pseudodata_{}_m_{}.npy".format(mode, m)
+                asimov_file = path + "chi2_surface_pseudodata_{}_m_{}.npy".format(
+                    mode, m
+                )
+                asimov_penalty_file = (
+                    path + "chi2_penalty_pseudodata_{}_m_{}.npy".format(mode, m)
+                )
 
                 files = [
                     data_file,
@@ -118,10 +134,14 @@ def MergeChi2s():
                 asimov_penalty = np.load(asimov_penalty_file)
 
                 bad = (
-                    np.isnan(data).any() or np.isinf(data).any() or
-                    np.isnan(asimov).any() or np.isinf(asimov).any() or
-                    np.isnan(data_penalty).any() or np.isinf(data_penalty).any() or
-                    np.isnan(asimov_penalty).any() or np.isinf(asimov_penalty).any()
+                    np.isnan(data).any()
+                    or np.isinf(data).any()
+                    or np.isnan(asimov).any()
+                    or np.isinf(asimov).any()
+                    or np.isnan(data_penalty).any()
+                    or np.isinf(data_penalty).any()
+                    or np.isnan(asimov_penalty).any()
+                    or np.isinf(asimov_penalty).any()
                 )
 
                 if bad:
@@ -162,13 +182,14 @@ def MergeChi2s():
         print("Done saving files")
         break
 
+
 if __name__ == "__main__":
     print("Do you want to merge the chi2 contour files? (y/n)")
     ans = input().lower()
-    if ans == 'y':
+    if ans == "y":
         MergeChi2s()
 
     print("Do you want to merge asimov delta chi2 files? (y/n)")
     ans = input().lower()
-    if ans == 'y':
+    if ans == "y":
         MergeAsimovs()
