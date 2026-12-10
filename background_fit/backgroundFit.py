@@ -23,9 +23,9 @@ from config.DrawingConfig import (
 )
 
 # NOTE:
-# For recipe-driven matrix-fit, you should NOT rely on SIGNAL_DEFINATION inside fit/subtraction logic.
+# For recipe-driven matrix-fit, you should NOT rely on SIGNAL_DEFINITION inside fit/subtraction logic.
 # Keep the import only if other plotting utilities still depend on it.
-# from config.SignalDef import SIGNAL_DEFINATION
+# from config.SignalDef import SIGNAL_DEFINITION
 
 mnvplotter = PlotUtils.MnvPlotter()
 

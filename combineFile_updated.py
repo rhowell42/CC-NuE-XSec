@@ -7,7 +7,7 @@ import ROOT
 import PlotUtils
 from itertools import chain
 from config.AnalysisConfig import AnalysisConfig
-from config.SignalDef import SIGNAL_DEFINATION
+from config.SignalDef import SIGNAL_DEFINITION
 from tools import Utilities
 
 # Get This from Rob. Thanks Rob.
@@ -65,7 +65,7 @@ def AddOneFile(input_string, output_string, pot_scale, bigGenie=False):
         elif (
             output_hist
             and bigGenie
-            and any(signal in key.GetName() for signal in SIGNAL_DEFINATION)
+            and any(signal in key.GetName() for signal in SIGNAL_DEFINITION)
         ):
             print("cloning {} from BigGenie selection".format(key.GetName()))
             output_hist = hist.Clone()

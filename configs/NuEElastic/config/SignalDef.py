@@ -188,6 +188,6 @@ TRUTH_CATEGORIES["anue"] = lambda event: IsElastic(event) and IsNueBar(event)
 TRUTH_CATEGORIES["anumu"] = lambda event: IsElastic(event) and IsNumuBar(event)
 
 # My signal is one or more of the listed categories.
-SIGNAL_DEFINATION = ["nue", "numu", "anue", "anumu"]
+SIGNAL_DEFINITION = ["nue", "numu", "anue", "anumu"]
 
 EXTRA_OTHER = []

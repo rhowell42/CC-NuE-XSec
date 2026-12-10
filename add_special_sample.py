@@ -7,7 +7,7 @@ import ROOT
 import PlotUtils
 from itertools import chain
 from config.AnalysisConfig import AnalysisConfig
-from config.SignalDef import SIGNAL_DEFINATION
+from config.SignalDef import SIGNAL_DEFINITION
 from tools import Utilities
 
 # Get This from Rob. Thanks Rob.
@@ -43,7 +43,7 @@ def AddOneFile(selection_string, special_string, bigGenie=False):
             if (
                 special_hist
                 and bigGenie
-                and any(signal in key.GetName() for signal in SIGNAL_DEFINATION)
+                and any(signal in key.GetName() for signal in SIGNAL_DEFINITION)
             ):
                 print(
                     "scaling {} integral from {} to {}".format(

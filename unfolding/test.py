@@ -8,7 +8,7 @@ import re
 from tools.PlotLibrary import PLOT_SETTINGS, HistHolder
 from config.AnalysisConfig import AnalysisConfig
 from config.BackgroundFitConfig import CATEGORY_FACTORS
-from config.SignalDef import SIGNAL_DEFINATION
+from config.SignalDef import SIGNAL_DEFINITION
 from config import DrawingConfig
 from tools import Utilities, PlotTools
 from config.UnfoldingConfig import HISTOGRAMS_TO_UNFOLD, REGULATION_PARAMETERS

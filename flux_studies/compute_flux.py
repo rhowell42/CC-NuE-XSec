@@ -30,13 +30,13 @@ def read_pulls(path, column, n_universes):
     if n_universes <= 0:
         raise ValueError("n_universes must be positive")
     result = [None] * n_universes
-    data = np.genfromtxt(path, delimiter=',', names=True)
+    data = np.genfromtxt(path, delimiter=",", names=True)
     for row in data:
         u = int(row["universe"])
         if not 0 <= u < n_universes:
             raise ValueError(f"{path}: universe {u} outside requested range")
         if result[u] is not None:
-                raise ValueError(f"{path}: duplicate universe {u}")
+            raise ValueError(f"{path}: duplicate universe {u}")
         value = float(row[column])
         if not math.isfinite(value):
             raise ValueError(f"{path}: nonfinite pull at universe {u}")
@@ -73,6 +73,7 @@ def replacement_factors(
     source = pot_factors(source_pulls, source_response)
     target = pot_factors(target_pulls, target_response)
     return [target[u] / source[(u + offset) % n] for u in range(n)]
+
 
 class EnumeratorType(object):
     """A helper class that makes closed enumerations easy"""

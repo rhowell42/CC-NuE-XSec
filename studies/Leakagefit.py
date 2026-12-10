@@ -6,7 +6,7 @@ import PlotUtils
 from tools.PlotLibrary import HistHolder
 from config.AnalysisConfig import AnalysisConfig
 from config.BackgroundFitConfig import CATEGORY_FACTORS
-from config.SignalDef import SIGNAL_DEFINATION
+from config.SignalDef import SIGNAL_DEFINITION
 from config.DrawingConfig import NuEElasticCategory
 from tools import Utilities, PlotTools
 
