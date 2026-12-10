@@ -185,7 +185,6 @@ TRUTH_CATEGORIES["NonPhaseSpace"] = (
     and (IsNuE(event) or IsNueBar(event))
     and not IsInKinematicPhaseSpace(event)
 )
-
 TRUTH_CATEGORIES["CCNuEWrongSign"] = lambda event: IsCC(event) and IsNueBar(event)
 TRUTH_CATEGORIES["CCNuEQE"] = lambda event: IsCC(event) and IsNue(event) and IsQE(event)
 TRUTH_CATEGORIES["CCNuEDelta"] = (
@@ -198,15 +197,12 @@ TRUTH_CATEGORIES["CCNuE2p2h"] = (
     lambda event: IsCC(event) and IsNue(event) and Is2p2h(event)
 )
 TRUTH_CATEGORIES["CCNuE"] = lambda event: IsCC(event) and IsNue(event)
-
-# TRUTH_CATEGORIES["CCPi0Proton"] = lambda event: IsCC(event) and IsPi0InFinalState(event) and IsNotNue(event) and IsProtonInFinalState(event)
 TRUTH_CATEGORIES["CCPi0"] = (
     lambda event: IsCC(event) and IsPi0InFinalState(event) and IsNotNue(event)
 )
 TRUTH_CATEGORIES["NCCohPi0"] = (
     lambda event: IsCoherent(event) and IsNC(event) and IsPi0InFinalState(event)
 )
-# TRUTH_CATEGORIES["NCPi0Proton"] = lambda event: IsNC(event) and IsPi0InFinalState(event) and IsProtonInFinalState(event)
 TRUTH_CATEGORIES["NCPi0"] = lambda event: IsNC(event) and IsPi0InFinalState(event)
 TRUTH_CATEGORIES["CCPi"] = lambda event: IsCC(event) and IsChargedPionInFinalState(
     event
@@ -218,13 +214,4 @@ TRUTH_CATEGORIES["CCOther"] = lambda event: IsCC(event)
 TRUTH_CATEGORIES["NCOther"] = lambda event: IsNC(event)
 
 # My signal is one or more of the listed categories.
-SIGNAL_DEFINITION = [
-    "CCNuEQE",
-    "CCNuEDelta",
-    "CCNuEDIS",
-    "CCNuE",
-    "CCNuE2p2h",
-    "CCNuEWrongSign",
-]
-
-EXTRA_OTHER = []
+SIGNAL_DEFINITION = ["CCNuEQE", "CCNuEDelta", "CCNuEDIS", "CCNuE", "CCNuE2p2h"]

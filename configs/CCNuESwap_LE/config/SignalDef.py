@@ -253,7 +253,7 @@ SWAP_SIGNAL_DEFINITION = [
     # "CCNuEAntiNu",
     "CCNuEWrongSign",
 ]
-# SIGNAL_DEFINATION = [
+# SIGNAL_DEFINITION = [
 #    "CCQE",
 #    "SinglePion"
 # ]

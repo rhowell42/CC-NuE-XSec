@@ -241,7 +241,7 @@ SWAP_SIGNAL_DEFINITION = [
     # "CCNuEAntiNu",
 ]
 
-# SIGNAL_DEFINATION = [
+# SIGNAL_DEFINITION = [
 #    "CCQE",
 #    "SinglePion"
 # ]
