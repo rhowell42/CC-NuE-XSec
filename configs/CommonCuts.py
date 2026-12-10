@@ -1,0 +1,30 @@
+ME_ELECTRON_NEUTRINO_CUTS = [
+    "NoCut",
+    "HasNoBackExitingTracks",
+    "HasTracks",
+    "Vertex_Z",
+    "Vertex_Apothem",
+    "EMLikeTrackScore",
+    "DSCalVisE",
+    "ODCalVisE",
+    "DeadTime",
+    "Afterpulsing",
+    "NonMIPClusFrac",
+    "TransverseGapScore",
+    "HasNoVertexMismatch",
+    "StartPointVertexMultiplicity",
+    "VertexTrackMultiplicity",
+    "Etheta",
+    "Eavail",
+    "Pt",
+]
+
+ME_MUON_NEUTRINO_CUTS = [
+    "InverseHasNoBackExitingTracks",
+    "Vertex_Z",
+    "Vertex_Apothem",
+    "Neutrino Helicity",
+    "Etheta",
+    "Eavail",
+    "Pt",
+]
