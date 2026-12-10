@@ -64,8 +64,7 @@ SIGNAL_DEFINITION = [
     "CCNuEDelta",
     "CCNuEDIS",
     "CCNuE",
-    "CCNuE2p2h",
-    "CCNuEWrongSign",
+    "CCNuE2p2h"
 ]
 
 EXTRA_OTHER = []

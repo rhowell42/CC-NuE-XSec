@@ -231,19 +231,5 @@ SIGNAL_DEFINITION = [
     "CCNuE2p2h",
     "CCNuEWrongSign",
 ]
-SWAP_SIGNAL_DEFINITION = [
-    "CCNu",
-    "CCNuEQE",
-    "CCNuEDelta",
-    "CCNuEDIS",
-    "CCNuE",
-    "CCNuE2p2h",
-    # "CCNuEAntiNu",
-]
-
-# SIGNAL_DEFINITION = [
-#    "CCQE",
-#    "SinglePion"
-# ]
 
 EXTRA_OTHER = []

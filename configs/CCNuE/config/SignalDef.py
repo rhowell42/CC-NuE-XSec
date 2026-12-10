@@ -63,10 +63,3 @@ TRUTH_CATEGORIES["NCOther"] = lambda event: IsNC(event)
 
 # My signal is one or more of the listed categories.
 SIGNAL_DEFINITION = ["CCNuEQE", "CCNuEDelta", "CCNuEDIS", "CCNuE", "CCNuE2p2h"]
-SWAP_SIGNAL_DEFINITION = [
-    "CCNuEQE",
-    "CCNuEDelta",
-    "CCNuEDIS",
-    "CCNuE",
-    "CCNuE2p2h",
-]

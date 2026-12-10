@@ -12,7 +12,7 @@ import numpy as np
 import math
 from array import array
 
-from config.SignalDef import SWAP_SIGNAL_DEFINITION, SIGNAL_DEFINITION
+from config.SignalDef import SIGNAL_DEFINITION
 from config.SystematicsConfig import CONSOLIDATED_ERROR_GROUPS
 from config.AnalysisConfig import AnalysisConfig
 from tools import Utilities

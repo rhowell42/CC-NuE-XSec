@@ -23,7 +23,7 @@ from array import array
 # from config import PlotConfig
 # from config.AnalysisConfig import AnalysisConfig
 # from config.DrawingConfig import PLOTS_TO_MAKE,Default_Plot_Type,Default_Scale,DefaultPlotters,DefaultSlicer
-from config.SignalDef import SWAP_SIGNAL_DEFINITION, SIGNAL_DEFINITION
+from config.SignalDef import SIGNAL_DEFINITION
 from config.SystematicsConfig import CONSOLIDATED_ERROR_GROUPS
 from tools import Utilities
 from tools.PlotLibrary import HistHolder
