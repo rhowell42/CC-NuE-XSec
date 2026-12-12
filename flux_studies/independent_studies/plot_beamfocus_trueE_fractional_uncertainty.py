@@ -98,13 +98,21 @@ def load_definition(data, key, definition):
     if sigma_key in data:
         sigma_species = data[sigma_key]
 
-        sigma_numu = sigma_species[SPECIES_INDEX["numu"]]
+        sigma_numu = sigma_species[
+            SPECIES_INDEX["numu"]
+        ]
 
-        sigma_nue = sigma_species[SPECIES_INDEX["nue"]]
+        sigma_nue = sigma_species[
+            SPECIES_INDEX["nue"]
+        ]
 
-        sigma_numubar = sigma_species[SPECIES_INDEX["numubar"]]
+        sigma_numubar = sigma_species[
+            SPECIES_INDEX["numubar"]
+        ]
 
-        sigma_nuebar = sigma_species[SPECIES_INDEX["nuebar"]]
+        sigma_nuebar = sigma_species[
+            SPECIES_INDEX["nuebar"]
+        ]
 
         sigma_numu_over_nue = require_key(
             data,
@@ -229,7 +237,11 @@ def load_definition(data, key, definition):
                     sigma_species[
                         ispecies,
                         ibin,
-                    ] = np.sqrt(np.mean(delta * delta))
+                    ] = np.sqrt(
+                        np.mean(
+                            delta * delta
+                        )
+                    )
 
                 elif definition == "centered":
                     if len(w) > 1:
@@ -241,13 +253,21 @@ def load_definition(data, key, definition):
                             ddof=1,
                         )
 
-        sigma_numu = sigma_species[SPECIES_INDEX["numu"]]
+        sigma_numu = sigma_species[
+            SPECIES_INDEX["numu"]
+        ]
 
-        sigma_nue = sigma_species[SPECIES_INDEX["nue"]]
+        sigma_nue = sigma_species[
+            SPECIES_INDEX["nue"]
+        ]
 
-        sigma_numubar = sigma_species[SPECIES_INDEX["numubar"]]
+        sigma_numubar = sigma_species[
+            SPECIES_INDEX["numubar"]
+        ]
 
-        sigma_nuebar = sigma_species[SPECIES_INDEX["nuebar"]]
+        sigma_nuebar = sigma_species[
+            SPECIES_INDEX["nuebar"]
+        ]
 
         # --------------------------------------------------------
         # Same-sign ratio diagnostics
@@ -283,7 +303,11 @@ def load_definition(data, key, definition):
                     :,
                 ]
 
-                valid = np.isfinite(num) & np.isfinite(den) & (np.abs(den) > 1.0e-12)
+                valid = (
+                    np.isfinite(num)
+                    & np.isfinite(den)
+                    & (np.abs(den) > 1.0e-12)
+                )
 
                 if not np.any(valid):
                     continue
@@ -296,17 +320,41 @@ def load_definition(data, key, definition):
                 if definition == "cv":
                     delta_ratio = ratio - 1.0
 
-                    sigma_ratio[ibin] = np.sqrt(np.mean(delta_ratio * delta_ratio))
+                    sigma_ratio[ibin] = np.sqrt(
+                        np.mean(
+                            delta_ratio
+                            * delta_ratio
+                        )
+                    )
 
                     dnum = num - 1.0
                     dden = den - 1.0
 
-                    snum = np.sqrt(np.mean(dnum * dnum))
+                    snum = np.sqrt(
+                        np.mean(
+                            dnum * dnum
+                        )
+                    )
 
-                    sden = np.sqrt(np.mean(dden * dden))
+                    sden = np.sqrt(
+                        np.mean(
+                            dden * dden
+                        )
+                    )
 
-                    if snum > 0.0 and sden > 0.0:
-                        rho[ibin] = np.mean(dnum * dden) / (snum * sden)
+                    if (
+                        snum > 0.0
+                        and sden > 0.0
+                    ):
+                        rho[ibin] = (
+                            np.mean(
+                                dnum * dden
+                            )
+                            / (
+                                snum
+                                * sden
+                            )
+                        )
 
                 elif definition == "centered":
                     if len(ratio) > 1:
@@ -315,7 +363,11 @@ def load_definition(data, key, definition):
                             ddof=1,
                         )
 
-                        if np.std(num, ddof=1) > 0.0 and np.std(den, ddof=1) > 0.0:
+                        if (
+                            np.std(num, ddof=1) > 0.0
+                            and
+                            np.std(den, ddof=1) > 0.0
+                        ):
                             rho[ibin] = np.corrcoef(
                                 num,
                                 den,
@@ -348,10 +400,24 @@ def load_definition(data, key, definition):
         "nue": 100.0 * sigma_nue,
         "numubar": 100.0 * sigma_numubar,
         "nuebar": 100.0 * sigma_nuebar,
-        "numu_over_nue": (100.0 * sigma_numu_over_nue),
-        "numubar_over_nuebar": (100.0 * sigma_numubar_over_nuebar),
-        "rho_numu_nue": (rho_numu_nue),
-        "rho_numubar_nuebar": (rho_numubar_nuebar),
+
+        "numu_over_nue": (
+            100.0
+            * sigma_numu_over_nue
+        ),
+
+        "numubar_over_nuebar": (
+            100.0
+            * sigma_numubar_over_nuebar
+        ),
+
+        "rho_numu_nue": (
+            rho_numu_nue
+        ),
+
+        "rho_numubar_nuebar": (
+            rho_numubar_nuebar
+        ),
     }
 
 
@@ -362,7 +428,11 @@ def print_definition_table(
     values,
 ):
     print()
-    print("Definition : {}".format(definition))
+    print(
+        "Definition : {}".format(
+            definition
+        )
+    )
 
     print()
     print(
@@ -394,10 +464,12 @@ def print_definition_table(
             "{:9.4f}".format(
                 edges[i],
                 edges[i + 1],
+
                 values["numu"][i],
                 values["nue"][i],
                 values["numu_over_nue"][i],
                 values["rho_numu_nue"][i],
+
                 values["numubar"][i],
                 values["nuebar"][i],
                 values["numubar_over_nuebar"][i],
@@ -422,7 +494,10 @@ def main():
         "{}_bin_edges".format(key),
     )
 
-    centers = 0.5 * (edges[:-1] + edges[1:])
+    centers = 0.5 * (
+        edges[:-1]
+        + edges[1:]
+    )
 
     # ------------------------------------------------------------
     # Load requested definitions
@@ -450,9 +525,17 @@ def main():
     # ------------------------------------------------------------
 
     print()
-    print("Input      : {}".format(args.input))
+    print(
+        "Input      : {}".format(
+            args.input
+        )
+    )
 
-    print("Binning    : {}".format(args.binning.upper()))
+    print(
+        "Binning    : {}".format(
+            args.binning.upper()
+        )
+    )
 
     for definition in definitions:
         print_definition_table(
@@ -494,6 +577,7 @@ def main():
     else:
         definition_label = "mean-centered standard deviation"
 
+
     # ------------------------------------------------------------
     # Build separate output filenames
     # ------------------------------------------------------------
@@ -505,6 +589,7 @@ def main():
 
     output_nu = output_base + "_numu_nue.png"
     output_nubar = output_base + "_numubar_nuebar.png"
+
 
     # ============================================================
     # Plot 1: numu / nue
@@ -542,9 +627,13 @@ def main():
             label=r"$\nu_\mu/\nu_e$",
         )
 
-    ax.set_xlabel(r"True $E_\nu$ [GeV]")
+    ax.set_xlabel(
+        r"True $E_\nu$ [GeV]"
+    )
 
-    ax.set_ylabel("BeamFocus fractional uncertainty [%]")
+    ax.set_ylabel(
+        "BeamFocus fractional uncertainty [%]"
+    )
 
     ax.set_title(
         "ME BeamFocus uncertainty vs true neutrino energy\n"
@@ -590,6 +679,7 @@ def main():
         output_nu,
     )
 
+
     # ============================================================
     # Plot 2: numubar / nuebar
     # ============================================================
@@ -626,9 +716,13 @@ def main():
             label=r"$\bar{\nu}_\mu/\bar{\nu}_e$",
         )
 
-    ax.set_xlabel(r"True $E_\nu$ [GeV]")
+    ax.set_xlabel(
+        r"True $E_\nu$ [GeV]"
+    )
 
-    ax.set_ylabel("BeamFocus fractional uncertainty [%]")
+    ax.set_ylabel(
+        "BeamFocus fractional uncertainty [%]"
+    )
 
     ax.set_title(
         "ME BeamFocus uncertainty vs true neutrino energy\n"

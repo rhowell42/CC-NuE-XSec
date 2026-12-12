@@ -1,12 +1,7 @@
 import ROOT
 
-normal = ROOT.TFile.Open(
-    "/exp/minerva/data/users/qvuong/flux_studies/producedFluxes_p8_ME/ME5A_numubar.root"
-)
-offset = ROOT.TFile.Open(
-    "/exp/minerva/data/users/qvuong/flux_studies/producedFluxes_p8_ME_offsetPPFX/ME5A_numubar.root"
-)
-
+normal = ROOT.TFile.Open("/exp/minerva/data/users/qvuong/flux_studies/producedFluxes_p8_ME/ME5A_numubar.root")
+offset = ROOT.TFile.Open("/exp/minerva/data/users/qvuong/flux_studies/producedFluxes_p8_ME_offsetPPFX/ME5A_numubar.root")
 
 # Find the first MnvH1D
 def find_hist(directory):
@@ -20,7 +15,6 @@ def find_hist(directory):
                 return h
     return None
 
-
 hn = find_hist(normal)
 ho = find_hist(offset)
 
@@ -32,13 +26,13 @@ for band in ["ppfx1_Total", "Flux_BeamFocus", "Flux"]:
     bn = hn.GetVertErrorBand(band)
     bo = ho.GetVertErrorBand(band)
 
-    for u in [0, 1, 2, 36, 37, 38]:
+    for u in [0,1,2,36,37,38]:
         h1 = bn.GetHist(u)
         h2 = bo.GetHist(u)
 
-        diff = 0.0
-        for b in range(h1.GetNbinsX() + 2):
-            diff = max(diff, abs(h1.GetBinContent(b) - h2.GetBinContent(b)))
+        diff = 0.
+        for b in range(h1.GetNbinsX()+2):
+            diff = max(diff, abs(h1.GetBinContent(b)-h2.GetBinContent(b)))
 
         print(
             f"u={u:3d}"

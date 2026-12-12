@@ -2,7 +2,9 @@
 
 set -euo pipefail
 
-COMPUTE_FLUX="compute_flux.py"
+SCRIPT_DIR="$(cd -- "$(dirname -- "${BASH_SOURCE[0]}")" && pwd)"
+ASSET_DIR="$SCRIPT_DIR/assets"
+COMPUTE_FLUX="$SCRIPT_DIR/compute_flux.py"
 NUNIV=1000
 
 FHC_OFFSET=509
@@ -11,19 +13,16 @@ RHC_OFFSET=811
 ME_FHC_OFFSET=0
 ME_RHC_OFFSET=677
 
-FHC_FLAT="flat_beamfocus_outputs_FV/FHC/flat_beamfocus_FHC.csv"
-RHC_FLAT="flat_beamfocus_outputs_FV/RHC/flat_beamfocus_RHC.csv"
+FHC_FLAT="${ASSET_DIR}/flat_beamfocus_FHC.csv"
+RHC_FLAT="${ASSET_DIR}/flat_beamfocus_RHC.csv"
 
-BEAMFOCUS_RESPONSE="LE_BeamFocus_universes_nue.root"
+BEAMFOCUS_RESPONSE="${ASSET_DIR}/LE_BeamFocus_universes_nue.root"
 
-ME_BEAMFOCUS_WEIGHTS="ME_BeamFocus_dial_pulls_1000.csv"
-LE_BEAMFOCUS_WEIGHTS="LE_BeamFocus_dial_pulls_1000.csv"
-
-FILEDIR="../file_option"
+FILEDIR="$SCRIPT_DIR/../file_option"
 
 usage() {
     echo "Usage:"
-    echo "  $0 PLAYLIST FLAVOR HELICITY OUTDIR"
+    echo "  $0 PLAYLIST FLAVOR HELICITY"
     echo
     echo "PLAYLIST: LE1, LE5, LE13C, ME1*, ME5*, ME6*"
     echo "FLAVOR  : mu, e"
@@ -31,14 +30,13 @@ usage() {
     exit 1
 }
 
-if [ "$#" -ne 4 ]; then
+if [ "$#" -ne 3 ]; then
     usage
 fi
 
 PLAYLIST="$1"
 FLAVOR="$2"
 HELICITY="$3"
-OUTDIR="$4"
 
 # ============================================================
 # Playlist configuration
@@ -55,6 +53,7 @@ case "${PLAYLIST}" in
         MODE_FLAG="--FHC"
         OFFSET="${FHC_OFFSET}"
         FLAT_CSV="${FHC_FLAT}"
+        OUTDIR="${FLUX_OUTPUT_DIR:?Set FLUX_OUTPUT_DIR to the intended output directory}"
         ;;
 
     # -------------------------
@@ -66,6 +65,7 @@ case "${PLAYLIST}" in
         MODE_FLAG="--RHC"
         OFFSET="${RHC_OFFSET}"
         FLAT_CSV="${RHC_FLAT}"
+        OUTDIR="${FLUX_OUTPUT_DIR:?Set FLUX_OUTPUT_DIR to the intended output directory}"
         ;;
 
     # -------------------------
@@ -77,6 +77,7 @@ case "${PLAYLIST}" in
         MODE_FLAG="--FHC"
         OFFSET="${ME_FHC_OFFSET}"
         FLAT_CSV=""
+        OUTDIR="${FLUX_OUTPUT_DIR:?Set FLUX_OUTPUT_DIR to the intended output directory}"
         ;;
 
     ME5*|ME6*)
@@ -85,6 +86,7 @@ case "${PLAYLIST}" in
         MODE_FLAG="--RHC"
         OFFSET="${ME_RHC_OFFSET}"
         FLAT_CSV=""
+        OUTDIR="${FLUX_OUTPUT_DIR:?Set FLUX_OUTPUT_DIR to the intended output directory}"
         ;;
 
     *)
@@ -92,6 +94,26 @@ case "${PLAYLIST}" in
         exit 1
         ;;
 esac
+
+mkdir -p "${OUTDIR}"
+
+
+# ============================================================
+# Filelist
+# ============================================================
+
+FILELIST=$(find "${FILEDIR}" \
+    -maxdepth 1 \
+    -type f \
+    -iname "playlist_mc${PLAYLIST}p8.txt" \
+    -print -quit)
+
+if [ -z "${FILELIST}" ]; then
+    echo "ERROR: could not find filelist for ${PLAYLIST}"
+    exit 1
+fi
+
+
 
 # ============================================================
 # Flavor/helicity -> PDG
@@ -116,29 +138,6 @@ elif [ "${HELICITY}" -eq 1 ]; then
     PDG="-$ABS_PDG"
 else
     echo "ERROR: HELICITY must be -1 or +1"
-    exit 1
-fi
-
-# ============================================================
-# Filelist
-# ============================================================
-
-if [ "${ERA}" = "ME" ] && [ "${ABS_PDG}" = 12 ]; then
-    FILELIST=$(find "${FILEDIR}" \
-        -maxdepth 1 \
-        -type f \
-        -iname "playlist_mc${PLAYLIST}_BigGeniep8.txt" \
-        -print -quit)
-else
-    FILELIST=$(find "${FILEDIR}" \
-        -maxdepth 1 \
-        -type f \
-        -iname "playlist_mc${PLAYLIST}p8.txt" \
-        -print -quit)
-fi  
-
-if [ -z "${FILELIST}" ]; then
-    echo "ERROR: could not find filelist for ${PLAYLIST}"
     exit 1
 fi
 
@@ -276,6 +275,11 @@ echo
 # Build compute_flux command
 # ============================================================
 
+SOURCE_POT_CSV="$ASSET_DIR/ME_pulls.csv"
+if [ "$ERA" = "LE" ] && [ "$BEAMFOCUS_SOURCE" != "flat" ]; then
+    SOURCE_POT_CSV="$ASSET_DIR/LE_pulls.csv"
+fi
+
 CMD=(
     python -u "${COMPUTE_FLUX}"
     "${MODE_FLAG}"
@@ -285,11 +289,12 @@ CMD=(
     --use_meta_tree
     --calc_errors
     --n_universes "${NUNIV}"
+    --source-pot-csv "${SOURCE_POT_CSV}"
+    --common-me-pot-csv "${ASSET_DIR}/ME_pulls.csv"
+    --source-pot-response 0.02
+    --target-pot-response 0.02
     --beam_universe_offset "${OFFSET}"
     --output_file "${OUTPUT}"
-    --source-pot-csv "${LE_BEAMFOCUS_WEIGHTS}"
-    --common-me-pot-csv "${ME_BEAMFOCUS_WEIGHTS}"
-    --source-pot-response 0.02 --target-pot-response 0.02
 )
 
 # LE BeamFocus:
@@ -353,7 +358,10 @@ printf ' %q' "${CMD[@]}"
 echo
 echo
 
-LOG="${OUTDIR}/${PLAYLIST}_${SPECIES}.log"
+LOGDIR="${OUTDIR}/logs"
+mkdir -p "${LOGDIR}"
+
+LOG="${LOGDIR}/${PLAYLIST}_${SPECIES}.log"
 
 echo "Log: ${LOG}"
 echo

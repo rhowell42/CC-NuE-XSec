@@ -24,7 +24,9 @@ def get_leaf(tree, branch_name, required=True):
             return leaves.At(0)
 
     if required:
-        raise RuntimeError(f"Could not obtain leaf for branch '{branch_name}'")
+        raise RuntimeError(
+            f"Could not obtain leaf for branch '{branch_name}'"
+        )
 
     return None
 
@@ -82,7 +84,9 @@ def main():
     tree = root_file.Get(args.tree)
 
     if not tree:
-        raise RuntimeError(f"Could not find tree '{args.tree}' in {args.input}")
+        raise RuntimeError(
+            f"Could not find tree '{args.tree}' in {args.input}"
+        )
 
     total_leaf = get_leaf(tree, "mc_cvweight_totalFlux")
     gen1_total_leaf = get_leaf(
@@ -135,9 +139,17 @@ def main():
 
         product = ppfx * horn
 
-        ratio_product = total / product if product != 0.0 else float("nan")
+        ratio_product = (
+            total / product
+            if product != 0.0
+            else float("nan")
+        )
 
-        ratio_ppfx = total / ppfx if ppfx != 0.0 else float("nan")
+        ratio_ppfx = (
+            total / ppfx
+            if ppfx != 0.0
+            else float("nan")
+        )
 
         difference = total - product
 
@@ -189,14 +201,21 @@ def main():
     print("Summary")
 
     if valid:
-        print("Mean |totalFluxCV - ppfxCV*hornCV|: " f"{sum_abs_diff / valid:.12g}")
-        print("Max  |totalFluxCV - ppfxCV*hornCV|: " f"{max_abs_diff:.12g}")
+        print(
+            "Mean |totalFluxCV - ppfxCV*hornCV|: "
+            f"{sum_abs_diff / valid:.12g}"
+        )
+        print(
+            "Max  |totalFluxCV - ppfxCV*hornCV|: "
+            f"{max_abs_diff:.12g}"
+        )
         print(
             "Mean |totalFluxCV/(ppfxCV*hornCV) - 1|: "
             f"{sum_abs_ratio_minus_one / valid:.12g}"
         )
         print(
-            "Max  |totalFluxCV/(ppfxCV*hornCV) - 1|: " f"{max_abs_ratio_minus_one:.12g}"
+            "Max  |totalFluxCV/(ppfxCV*hornCV) - 1|: "
+            f"{max_abs_ratio_minus_one:.12g}"
         )
 
     if gen1_total_leaf and gen1_valid:

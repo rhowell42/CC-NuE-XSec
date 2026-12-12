@@ -1,0 +1,7 @@
+
+__pycache__/
+*.pyc
+*.o
+*.so
+*.pcm
+/FluxDict.cxx

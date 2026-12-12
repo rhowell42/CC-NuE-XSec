@@ -116,9 +116,13 @@ def main():
 
     sigma_key = "sigma_{}".format(args.definition)
 
-    available_species = sorted(set(row["species"] for row in rows))
+    available_species = sorted(
+        set(row["species"] for row in rows)
+    )
 
-    available_parents = sorted(set(row["parent"] for row in rows))
+    available_parents = sorted(
+        set(row["parent"] for row in rows)
+    )
 
     if args.species not in available_species:
         raise RuntimeError(
@@ -128,7 +132,10 @@ def main():
             )
         )
 
-    bad_parents = [p for p in args.parents if p not in available_parents]
+    bad_parents = [
+        p for p in args.parents
+        if p not in available_parents
+    ]
 
     if bad_parents:
         raise RuntimeError(
@@ -154,7 +161,9 @@ def main():
             if row["parent"] != parent:
                 continue
 
-            center = 0.5 * (row["E_low"] + row["E_high"])
+            center = 0.5 * (
+                row["E_low"] + row["E_high"]
+            )
 
             if center < args.xmin:
                 continue
@@ -185,12 +194,22 @@ def main():
         plotted_rows[parent] = sub
 
         if len(sub) == 0:
-            print("[WARN] No usable points for parent '{}'".format(parent))
+            print(
+                "[WARN] No usable points for parent '{}'".format(
+                    parent
+                )
+            )
             continue
 
-        x = [row["E_center"] for row in sub]
+        x = [
+            row["E_center"]
+            for row in sub
+        ]
 
-        y = [row["sigma_percent"] for row in sub]
+        y = [
+            row["sigma_percent"]
+            for row in sub
+        ]
 
         ax.plot(
             x,
@@ -205,9 +224,14 @@ def main():
     latex = SPECIES_LATEX[args.species]
 
     if args.title is None:
-        title = r"BeamFocus uncertainty by parent for ${}$".format(
-            latex
-        ) + "\n{} uncertainty".format(args.definition)
+        title = (
+            r"BeamFocus uncertainty by parent for ${}$".format(
+                latex
+            )
+            + "\n{} uncertainty".format(
+                args.definition
+            )
+        )
     else:
         title = args.title
 
@@ -215,9 +239,13 @@ def main():
     ax.set_xlabel(r"True $E_\nu$ [GeV]")
 
     if args.definition == "centered":
-        ax.set_ylabel("BeamFocus centered fractional uncertainty [%]")
+        ax.set_ylabel(
+            "BeamFocus centered fractional uncertainty [%]"
+        )
     else:
-        ax.set_ylabel("BeamFocus RMS uncertainty from CV [%]")
+        ax.set_ylabel(
+            "BeamFocus RMS uncertainty from CV [%]"
+        )
 
     ax.set_xlim(
         args.xmin,
@@ -230,7 +258,9 @@ def main():
             args.ymax,
         )
     else:
-        ax.set_ylim(bottom=0.0)
+        ax.set_ylim(
+            bottom=0.0
+        )
 
     ax.grid(
         True,
@@ -242,7 +272,9 @@ def main():
     fig.tight_layout()
 
     if args.output is None:
-        base = os.path.splitext(os.path.basename(args.input))[0]
+        base = os.path.splitext(
+            os.path.basename(args.input)
+        )[0]
 
         args.output = "{}_{}_{}.png".format(
             base,

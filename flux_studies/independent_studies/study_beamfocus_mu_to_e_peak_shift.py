@@ -36,7 +36,10 @@ def region_mask(centers, regions):
     mask = np.zeros(len(centers), dtype=bool)
 
     for low, high in regions:
-        mask |= (centers >= low) & (centers < high)
+        mask |= (
+            (centers >= low)
+            & (centers < high)
+        )
 
     return mask
 
@@ -48,7 +51,10 @@ def main():
     edges = data["le_bin_edges"]
     sigma = data["le_sigma_centered"]
 
-    centers = 0.5 * (edges[:-1] + edges[1:])
+    centers = 0.5 * (
+        edges[:-1]
+        + edges[1:]
+    )
 
     # species:
     # 0 = numu
@@ -61,7 +67,11 @@ def main():
     # Restrict to useful range
     # --------------------------------------------------------
 
-    useful = np.isfinite(sigma_mu) & np.isfinite(sigma_e) & (centers < 20.0)
+    useful = (
+        np.isfinite(sigma_mu)
+        & np.isfinite(sigma_e)
+        & (centers < 20.0)
+    )
 
     # --------------------------------------------------------
     # Baselines
@@ -83,14 +93,22 @@ def main():
         & useful
     )
 
-    mu_baseline = np.mean(sigma_mu[mu_base_mask])
+    mu_baseline = np.mean(
+        sigma_mu[mu_base_mask]
+    )
 
-    e_baseline = np.mean(sigma_e[e_base_mask])
+    e_baseline = np.mean(
+        sigma_e[e_base_mask]
+    )
 
     print()
-    print("Muon baseline     = {:.4f}%".format(mu_baseline))
+    print("Muon baseline     = {:.4f}%".format(
+        mu_baseline
+    ))
 
-    print("Electron baseline = {:.4f}%".format(e_baseline))
+    print("Electron baseline = {:.4f}%".format(
+        e_baseline
+    ))
 
     # --------------------------------------------------------
     # Excess over flat baseline
@@ -132,11 +150,15 @@ def main():
     scores = []
 
     compare_mask = (
-        (centers >= COMPARE_REGION[0]) & (centers < COMPARE_REGION[1]) & useful
+        (centers >= COMPARE_REGION[0])
+        & (centers < COMPARE_REGION[1])
+        & useful
     )
 
     x_compare = centers[compare_mask]
-    e_compare = excess_e_positive[compare_mask]
+    e_compare = excess_e_positive[
+        compare_mask
+    ]
 
     for shift in shifts:
 
@@ -148,15 +170,25 @@ def main():
             right=np.nan,
         )
 
-        valid = np.isfinite(shifted_mu) & np.isfinite(e_compare)
+        valid = (
+            np.isfinite(shifted_mu)
+            & np.isfinite(e_compare)
+        )
 
         if np.count_nonzero(valid) < 2:
             scores.append(np.nan)
             continue
 
-        diff = shifted_mu[valid] - e_compare[valid]
+        diff = (
+            shifted_mu[valid]
+            - e_compare[valid]
+        )
 
-        rmse = np.sqrt(np.mean(diff * diff))
+        rmse = np.sqrt(
+            np.mean(
+                diff * diff
+            )
+        )
 
         scores.append(rmse)
 
@@ -167,9 +199,19 @@ def main():
     best_rmse = scores[best_index]
 
     print()
-    print("Best muon -> electron energy shift = " "{:.2f} GeV".format(best_shift))
+    print(
+        "Best muon -> electron energy shift = "
+        "{:.2f} GeV".format(
+            best_shift
+        )
+    )
 
-    print("RMSE of excess-shape comparison    = " "{:.4f}%".format(best_rmse))
+    print(
+        "RMSE of excess-shape comparison    = "
+        "{:.4f}%".format(
+            best_rmse
+        )
+    )
 
     # --------------------------------------------------------
     # Build shifted muon focusing excess
@@ -183,7 +225,10 @@ def main():
         right=0.0,
     )
 
-    predicted_e_sigma = e_baseline + shifted_mu_excess
+    predicted_e_sigma = (
+        e_baseline
+        + shifted_mu_excess
+    )
 
     # --------------------------------------------------------
     # Print useful comparison
@@ -231,7 +276,9 @@ def main():
     # Plot 1: original uncertainty curves
     # ========================================================
 
-    fig, ax = plt.subplots(figsize=(9, 6))
+    fig, ax = plt.subplots(
+        figsize=(9, 6)
+    )
 
     ax.plot(
         centers,
@@ -251,14 +298,18 @@ def main():
         mu_baseline,
         linestyle="--",
         linewidth=1,
-        label=(r"$\nu_\mu$ baseline"),
+        label=(
+            r"$\nu_\mu$ baseline"
+        ),
     )
 
     ax.axhline(
         e_baseline,
         linestyle="--",
         linewidth=1,
-        label=(r"$\nu_e$ baseline"),
+        label=(
+            r"$\nu_e$ baseline"
+        ),
     )
 
     ax.set_xlim(
@@ -266,11 +317,17 @@ def main():
         20.0,
     )
 
-    ax.set_xlabel(r"True $E_\nu$ [GeV]")
+    ax.set_xlabel(
+        r"True $E_\nu$ [GeV]"
+    )
 
-    ax.set_ylabel("BeamFocus fractional uncertainty [%]")
+    ax.set_ylabel(
+        "BeamFocus fractional uncertainty [%]"
+    )
 
-    ax.set_title("FHC BeamFocus uncertainty: muon vs electron")
+    ax.set_title(
+        "FHC BeamFocus uncertainty: muon vs electron"
+    )
 
     ax.grid(
         True,
@@ -292,7 +349,9 @@ def main():
     # Plot 2: excess focusing structure
     # ========================================================
 
-    fig, ax = plt.subplots(figsize=(9, 6))
+    fig, ax = plt.subplots(
+        figsize=(9, 6)
+    )
 
     ax.plot(
         centers,
@@ -305,7 +364,12 @@ def main():
         centers,
         shifted_mu_excess,
         marker="o",
-        label=(r"shifted $\nu_\mu$ excess " + "({:.2f} GeV)".format(best_shift)),
+        label=(
+            r"shifted $\nu_\mu$ excess "
+            + "({:.2f} GeV)".format(
+                best_shift
+            )
+        ),
     )
 
     ax.set_xlim(
@@ -313,11 +377,17 @@ def main():
         14.0,
     )
 
-    ax.set_xlabel(r"True $E_\nu$ [GeV]")
+    ax.set_xlabel(
+        r"True $E_\nu$ [GeV]"
+    )
 
-    ax.set_ylabel("Excess BeamFocus uncertainty above baseline [%]")
+    ax.set_ylabel(
+        "Excess BeamFocus uncertainty above baseline [%]"
+    )
 
-    ax.set_title("FHC focusing-feature alignment")
+    ax.set_title(
+        "FHC focusing-feature alignment"
+    )
 
     ax.grid(
         True,
@@ -339,7 +409,9 @@ def main():
     # Plot 3: actual electron vs simple prediction
     # ========================================================
 
-    fig, ax = plt.subplots(figsize=(9, 6))
+    fig, ax = plt.subplots(
+        figsize=(9, 6)
+    )
 
     ax.plot(
         centers,
@@ -352,7 +424,9 @@ def main():
         centers,
         predicted_e_sigma,
         marker="o",
-        label=(r"flat baseline + shifted $\nu_\mu$ peak"),
+        label=(
+            r"flat baseline + shifted $\nu_\mu$ peak"
+        ),
     )
 
     ax.set_xlim(
@@ -360,11 +434,17 @@ def main():
         14.0,
     )
 
-    ax.set_xlabel(r"True $E_\nu$ [GeV]")
+    ax.set_xlabel(
+        r"True $E_\nu$ [GeV]"
+    )
 
-    ax.set_ylabel("BeamFocus fractional uncertainty [%]")
+    ax.set_ylabel(
+        "BeamFocus fractional uncertainty [%]"
+    )
 
-    ax.set_title("Simple electron BeamFocus model")
+    ax.set_title(
+        "Simple electron BeamFocus model"
+    )
 
     ax.grid(
         True,
@@ -386,7 +466,9 @@ def main():
     # Plot 4: scan score
     # ========================================================
 
-    fig, ax = plt.subplots(figsize=(8, 5))
+    fig, ax = plt.subplots(
+        figsize=(8, 5)
+    )
 
     ax.plot(
         shifts,
@@ -399,11 +481,17 @@ def main():
         linestyle="--",
     )
 
-    ax.set_xlabel(r"Muon-to-electron shift [GeV]")
+    ax.set_xlabel(
+        r"Muon-to-electron shift [GeV]"
+    )
 
-    ax.set_ylabel("RMSE of focusing excess [%]")
+    ax.set_ylabel(
+        "RMSE of focusing excess [%]"
+    )
 
-    ax.set_title("Muon-to-electron focusing-peak shift scan")
+    ax.set_title(
+        "Muon-to-electron focusing-peak shift scan"
+    )
 
     ax.grid(
         True,
