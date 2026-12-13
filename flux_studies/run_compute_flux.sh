@@ -285,6 +285,7 @@ CMD=(
     --use_meta_tree
     --calc_errors
     --n_universes "${NUNIV}"
+    --playlist "${PLAYLIST}"
     --beam_universe_offset "${OFFSET}"
     --output_file "${OUTPUT}"
     --source-pot-csv "${LE_BEAMFOCUS_WEIGHTS}"

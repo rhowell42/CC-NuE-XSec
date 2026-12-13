@@ -21,7 +21,7 @@ import math
 import ROOT
 import numpy as np
 
-ROOT.gSystem.Load("libFluxLoop.so")
+ROOT.gSystem.Load("flux_studies/libFluxLoop.so")
 # import PyCintex
 import PlotUtils.LoadPlotUtilsLib
 
@@ -37,6 +37,8 @@ def read_pulls(path, column, n_universes):
             raise ValueError(f"{path}: universe {u} outside requested range")
         if result[u] is not None:
             raise ValueError(f"{path}: duplicate universe {u}")
+        if column not in data.dtype.names:
+            raise ValueError(f"{path}: missing pull at universe {u}")
         value = float(row[column])
         if not math.isfinite(value):
             raise ValueError(f"{path}: nonfinite pull at universe {u}")
@@ -630,6 +632,7 @@ class FluxCalculator(object):
         xsec_file=None,
         filelist=None,
         pot_per_file=None,
+        playlist=None,
         use_meta_tree=False,
         max_pot_testing=1e19,
         calc_errors=False,
@@ -650,7 +653,7 @@ class FluxCalculator(object):
         self._target_nucleon = nucleon
         self._nu_flavor = nu_flavor
         self._nu_helicity = nu_helicity
-
+        self._playlist = playlist
         self._qgsp = qgsp
         self._testing = testing
 
@@ -662,13 +665,7 @@ class FluxCalculator(object):
             )
 
         self._era = infer_beam_era(self._ntuple_filelist)
-
-        if self._era == "LE":
-            self._flux_binning = LE_FLUX_BINNING
-        elif self._era == "ME":
-            self._flux_binning = ME_FLUX_BINNING
-        else:
-            raise ValueError("Unsupported beam era: {}".format(self._era))
+        self._flux_binning = self.GetBinEdges()
 
         if xsec_file is None:
             self._xsec_filename = XSEC_FILES[self._era]
@@ -710,6 +707,36 @@ class FluxCalculator(object):
 
         self.Validate()
 
+    def GetBinEdges(self):
+        """Gets the bin edges for the flux histogram from the official flux files.  
+        This is used to make sure that the flux histogram has the same binning as 
+        the official flux histograms.
+        """
+        path = "/cvmfs/minerva.opensciencegrid.org/minerva/CentralizedFluxAndReweightFiles/MATFluxAndReweightFiles/flux/"
+        era = self._era.lower()
+
+        playlist = self._playlist[2:].upper()
+        if playlist in ["1G","1L","1M"]:
+            playlist = "1M"
+        elif playlist in ["1N","1O","1P"]:
+            playlist = "1N"
+        elif playlist in ["1A","1B","1C","1D","1E","1F"]:
+            playlist = "1D"
+        elif playlist[0] == "6":
+            playlist = "6A"
+
+        pdg = self.GetIncomingPDG()
+        filename = f"flux-gen2thin-pdg{pdg}-minerva{era}{playlist}.root"
+        official_flux = ROOT.TFile.Open(path + filename, "READ")
+        h = official_flux.Get("flux_E_cvweighted")
+        
+        xaxis = h.GetXaxis()
+        nbins = xaxis.GetNbins()
+
+        # Returns length (nbins + 1), matching numpy.histogram bin_edges
+        edges = [xaxis.GetBinLowEdge(i) for i in range(1, nbins + 2)]
+        return edges
+    
     def GetIncomingPDG(self):
         sign = -1 if self._nu_helicity == NeutrinoHelicity.ANTIPARTICLE else 1
         return sign * self._nu_flavor
@@ -875,24 +902,23 @@ class FluxCalculator(object):
                 "PDG {}".format(incoming_pdg)
             )
 
-        source_column = (
-            "POT"
-            if self._era == "LE" and beamfocus_mode != BEAMFOCUS_FLAT
-            else "POTcounting"
-        )
-        source_pulls = read_pulls(
-            self._source_pot_csv, source_column, self._n_universes
-        )
         target_pulls = read_pulls(
-            self._common_me_pot_csv, "POTcounting", self._n_universes
-        )
-        corrections = replacement_factors(
-            source_pulls,
-            target_pulls,
-            self._beam_universe_offset,
-            self._source_pot_response,
-            self._target_pot_response,
-        )
+                self._common_me_pot_csv, "POTcounting", self._n_universes
+            )
+        if self._era == "LE" and beamfocus_mode != BEAMFOCUS_FLAT:
+            source_pulls = read_pulls(
+                self._source_pot_csv, "POT", self._n_universes
+            )
+            corrections = replacement_factors(
+                source_pulls,
+                target_pulls,
+                self._beam_universe_offset,
+                self._source_pot_response,
+                self._target_pot_response,
+            )
+        else:
+            corrections = pot_factors(target_pulls, self._target_pot_response)
+
         if beamfocus_mode == BEAMFOCUS_RESPONSE:
             rf = ROOT.TFile.Open(self._beamfocus_response_file, "READ")
             rh = rf.Get("responses/POT")
@@ -1732,6 +1758,13 @@ def Bootstrap():
     )
 
     parser.add_option(
+        "--playlist",
+        dest="playlist",
+        help="The playlist for the flux calculation.  Default: '%default'.",
+        default="ME1A",
+    )
+
+    parser.add_option(
         "-n",
         "--no_action",
         dest="nop",
@@ -1755,6 +1788,7 @@ def Bootstrap():
             testing=options.test,
             xsec_file=options.xsec_file,
             filelist=options.filelist,
+            playlist=options.playlist,
             pot_per_file=options.pot,
             use_meta_tree=options.meta,
             max_pot_testing=options.max_pot_testing,
