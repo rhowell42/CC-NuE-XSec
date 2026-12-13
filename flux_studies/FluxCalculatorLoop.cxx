@@ -563,7 +563,8 @@ void FluxCalculatorLoop::EventLoop(
         return
           universeWeights["Flux_BeamFocus"][sourceUniverse] /
           beamCVContr;
-
+      };
+      
     const auto getBeamFocusRelative =
       [&](unsigned int outputUniverse, double energyGeV) -> double {
         return getOriginalBeamFocusRelative(outputUniverse, energyGeV)
