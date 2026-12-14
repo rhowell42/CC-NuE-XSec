@@ -25,7 +25,6 @@ import PlotUtils.LoadPlotUtilsLib
 # Own the generated histograms in Python; keep them out of the open input
 # cross-section TFile's directory to avoid file/Python cleanup collisions.
 ROOT.TH1.AddDirectory(False)
-import json
 from pathlib import Path
 import hashlib
 
@@ -457,7 +456,6 @@ class FluxCalculator(object):
         common_me_pot_csv=None,
         source_pot_response=None,
         target_pot_response=None,
-        pot_test_baseline=False,
     ):
         self._horn_current = hc
         self._int_current = curr
@@ -509,8 +507,6 @@ class FluxCalculator(object):
         self._common_me_pot_csv = common_me_pot_csv
         self._source_pot_response = source_pot_response
         self._target_pot_response = target_pot_response
-        self._pot_report = None
-        self._pot_test_baseline = pot_test_baseline
 
         self._params = {}
 
@@ -751,51 +747,9 @@ class FluxCalculator(object):
                     )
             finally:
                 rf.Close()
-        if self._pot_test_baseline:
-            corrections = [1.0] * self._n_universes
         pot_corrections = ROOT.std.vector("double")()
         for correction in corrections:
             pot_corrections.push_back(correction)
-        self._pot_report = dict(
-            version=2,
-            input_state="original_shifted_beamfocus",
-            baseline=self._pot_test_baseline,
-            filelist_path=str(Path(self._ntuple_filelist).resolve()),
-            filelist_sha256=__import__("hashlib")
-            .sha256(Path(self._ntuple_filelist).read_bytes())
-            .hexdigest(),
-            factor_model="1 + response * Gaussian_pull",
-            source=csv_record(self._source_pot_csv, "POT", self._source_pot_response),
-            target=csv_record(
-                self._common_me_pot_csv, "POTcounting", self._target_pot_response
-            ),
-            offset=self._beam_universe_offset % self._n_universes,
-            n_universes=self._n_universes,
-            era=self._era,
-            beamfocus_mode=beamfocus_mode,
-            incoming_pdg=incoming_pdg,
-            correction_min=min(corrections),
-            correction_max=max(corrections),
-            corrections=corrections,
-            qualification="Validated replacement under the recorded linear source response; native ME response model remains an external assumption",
-        )
-        if beamfocus_mode == BEAMFOCUS_FLAT:
-            flat_path = Path(self._flat_beamfocus_csv).resolve()
-            self._pot_report["flat_source"] = dict(
-                path=str(flat_path),
-                sha256=__import__("hashlib").sha256(flat_path.read_bytes()).hexdigest(),
-                column=FLAT_BEAMFOCUS_COLUMNS[incoming_pdg],
-                source_index="native_ME_unshifted",
-                generator_sha="34d15057cfc09ec5efa622ade2215aa7a7de3274",
-                merger_sha="923e47edea50343e6e8359fd437094df9335fa6c",
-            )
-        print(
-            "POT correction audit:",
-            json.dumps(
-                {k: v for k, v in self._pot_report.items() if k != "corrections"},
-                sort_keys=True,
-            ),
-        )
 
         # step 2: loop over the events to calculate the event rates and error bands.
         # preparatory work: create histograms and error bands.
@@ -1246,7 +1200,6 @@ class FluxCalculator(object):
                 self._target_pot_response,
             )
         )
-        print(("  Baseline control (no replacement):", self._pot_test_baseline))
         print(("  Horn current mode:", HornCurrent[self._horn_current]))
         print(("  Beam era:", self._era))
         print(("  Flux binning:", "{} bins".format(len(self._flux_binning) - 1)))
@@ -1374,12 +1327,6 @@ class FluxCalculator(object):
                 param = ROOT.TObjString(str(val))
             param.Write()
 
-        if self._pot_report is not None:
-            ROOT.TObjString(json.dumps(self._pot_report, sort_keys=True)).Write(
-                "pot_baseline_metadata_json"
-                if self._pot_test_baseline
-                else "pot_correlation_metadata_json"
-            )
         outfile.Write()
         outfile.Close()
 
@@ -1592,13 +1539,6 @@ def Bootstrap():
     )
 
     parser.add_option(
-        "--pot-test-baseline",
-        dest="pot_test_baseline",
-        action="store_true",
-        default=False,
-        help="Test control: use unit replacement factors to reproduce original shifted weights",
-    )
-    parser.add_option(
         "--source-pot-csv",
         dest="source_pot_csv",
         default=None,
@@ -1690,7 +1630,6 @@ def Bootstrap():
             common_me_pot_csv=options.common_me_pot_csv,
             source_pot_response=options.source_pot_response,
             target_pot_response=options.target_pot_response,
-            pot_test_baseline=options.pot_test_baseline,
         )
     except OSError as e:
         print(
