@@ -18,6 +18,14 @@ class TestPotCorrelation(unittest.TestCase):
                 writer.writerow({"universe": universe, column: value})
         return path
 
+    def write_flat_weights(self, path, rows, columns=None):
+        columns = columns or ["nu_mu", "nubar_mu", "nu_e", "nubar_e"]
+        with path.open("w", newline="") as stream:
+            writer = csv.DictWriter(stream, fieldnames=["universe", *columns])
+            writer.writeheader()
+            writer.writerows(rows)
+        return path
+
     def test_read_pulls_requires_complete_sequential_universes(self):
         with tempfile.TemporaryDirectory() as directory:
             path = self.write_pulls(directory, "pulls.csv", "POT", [0.0, 1.0])
@@ -25,6 +33,100 @@ class TestPotCorrelation(unittest.TestCase):
 
             with self.assertRaises(ValueError):
                 compute_flux.read_pulls(path, "POT", 3)
+
+    def test_infer_beam_era_from_filelist_name(self):
+        self.assertEqual(compute_flux.infer_beam_era("/data/playlist_mcle5p8.txt"), "LE")
+        self.assertEqual(compute_flux.infer_beam_era("/data/playlist_datale5.txt"), "LE")
+        self.assertEqual(compute_flux.infer_beam_era("/data/playlist_mcme5A.txt"), "ME")
+        self.assertEqual(compute_flux.infer_beam_era("/data/playlist_datame5.txt"), "ME")
+
+        with self.assertRaises(ValueError):
+            compute_flux.infer_beam_era("/data/playlist_unknown.txt")
+
+    def test_load_flat_beamfocus_weights_selects_species_column(self):
+        with tempfile.TemporaryDirectory() as directory:
+            path = Path(directory) / "flat.csv"
+            self.write_flat_weights(
+                path,
+                [
+                    {
+                        "universe": 0,
+                        "nu_mu": 1.1,
+                        "nubar_mu": 1.2,
+                        "nu_e": 1.3,
+                        "nubar_e": 1.4,
+                    },
+                    {
+                        "universe": 1,
+                        "nu_mu": 2.1,
+                        "nubar_mu": 2.2,
+                        "nu_e": 2.3,
+                        "nubar_e": 2.4,
+                    },
+                ],
+            )
+
+            for pdg, expected in {
+                14: [1.1, 2.1],
+                -14: [1.2, 2.2],
+                12: [1.3, 2.3],
+                -12: [1.4, 2.4],
+            }.items():
+                with self.subTest(pdg=pdg):
+                    weights = compute_flux.load_flat_beamfocus_weights(path, pdg, 2)
+                    self.assertEqual(list(weights), expected)
+
+            with self.assertRaises(ValueError):
+                compute_flux.load_flat_beamfocus_weights(path, 16, 2)
+
+    def test_load_flat_beamfocus_weights_rejects_malformed_inputs(self):
+        base_row = {
+            "universe": 0,
+            "nu_mu": 1.0,
+            "nubar_mu": 1.0,
+            "nu_e": 1.0,
+            "nubar_e": 1.0,
+        }
+        with tempfile.TemporaryDirectory() as directory:
+            directory = Path(directory)
+
+            missing_column = self.write_flat_weights(
+                directory / "missing-column.csv",
+                [{"universe": 0, "nu_mu": 1.0}],
+                ["nu_mu"],
+            )
+            with self.assertRaises(ValueError):
+                compute_flux.load_flat_beamfocus_weights(missing_column, 14, 1)
+
+            missing_universe = self.write_flat_weights(
+                directory / "missing-universe.csv", [base_row]
+            )
+            with self.assertRaises(ValueError):
+                compute_flux.load_flat_beamfocus_weights(missing_universe, 14, 2)
+
+            duplicate_universe = self.write_flat_weights(
+                directory / "duplicate-universe.csv", [base_row, base_row]
+            )
+            with self.assertRaises(ValueError):
+                compute_flux.load_flat_beamfocus_weights(duplicate_universe, 14, 1)
+
+            out_of_range_universe = dict(base_row, universe=1)
+            invalid_universe = self.write_flat_weights(
+                directory / "invalid-universe.csv", [out_of_range_universe]
+            )
+            with self.assertRaises(ValueError):
+                compute_flux.load_flat_beamfocus_weights(invalid_universe, 14, 1)
+
+            for invalid_weight in (0.0, -1.0, float("nan")):
+                with self.subTest(invalid_weight=invalid_weight):
+                    row = dict(base_row, nu_mu=invalid_weight)
+                    invalid_weights = self.write_flat_weights(
+                        directory / "invalid-weight.csv", [row]
+                    )
+                    with self.assertRaises(ValueError):
+                        compute_flux.load_flat_beamfocus_weights(
+                            invalid_weights, 14, 1
+                        )
 
     def test_replacement_factors_use_shifted_source_and_target(self):
         source = [0.0, 1.0, 2.0]
