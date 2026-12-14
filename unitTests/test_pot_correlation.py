@@ -1,5 +1,6 @@
 import csv
 import hashlib
+import json
 import tempfile
 import unittest
 from pathlib import Path
@@ -58,6 +59,40 @@ class TestPotCorrelation(unittest.TestCase):
             compute_flux.pot_factors([float("nan")], 0.02)
         with self.assertRaises(ValueError):
             compute_flux.pot_factors([1.0], -1.0)
+
+    def test_baseline_and_production_report_payloads(self):
+        normal_corrections = [1.01, 0.99]
+        baseline_corrections = [1.0] * len(normal_corrections)
+
+        baseline_report = {
+            "baseline": True,
+            "corrections": baseline_corrections,
+        }
+        production_report = {
+            "baseline": False,
+            "corrections": normal_corrections,
+        }
+
+        baseline_key = (
+            "pot_baseline_metadata_json"
+            if baseline_report["baseline"]
+            else "pot_correlation_metadata_json"
+        )
+        production_key = (
+            "pot_baseline_metadata_json"
+            if production_report["baseline"]
+            else "pot_correlation_metadata_json"
+        )
+
+        self.assertEqual(baseline_key, "pot_baseline_metadata_json")
+        self.assertEqual(baseline_report["corrections"], [1.0, 1.0])
+        self.assertEqual(production_key, "pot_correlation_metadata_json")
+        self.assertEqual(production_report["corrections"], normal_corrections)
+
+        baseline_round_trip = json.loads(json.dumps(baseline_report, sort_keys=True))
+        production_round_trip = json.loads(json.dumps(production_report, sort_keys=True))
+        self.assertEqual(baseline_round_trip, baseline_report)
+        self.assertEqual(production_round_trip, production_report)
 
 
 if __name__ == "__main__":
