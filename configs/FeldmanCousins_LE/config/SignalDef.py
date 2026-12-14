@@ -242,12 +242,6 @@ TRUTH_CATEGORIES["CCOther"] = lambda event: IsCC(event)
 TRUTH_CATEGORIES["NCOther"] = lambda event: IsNC(event)
 
 
-SIGNAL_DEFINITION = [
-    "CCNuEQE",
-    "CCNuEDelta",
-    "CCNuEDIS",
-    "CCNuE",
-    "CCNuE2p2h"
-]
+SIGNAL_DEFINITION = ["CCNuEQE", "CCNuEDelta", "CCNuEDIS", "CCNuE", "CCNuE2p2h"]
 
 EXTRA_OTHER = []

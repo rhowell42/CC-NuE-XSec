@@ -10,6 +10,7 @@ from tools.CutLibrary import CUTS
 from tools import TruthTools
 from configs.CommonSignalFunctions import *
 
+
 # helper functions for signal defination
 def IsFiducial(event):
     return all(
@@ -19,10 +20,12 @@ def IsFiducial(event):
         )
     )
 
+
 def IsInKinematicPhaseSpace(event):
     return all(
         CUTS["True{}".format(cut)].DoesEventPass(event) for cut in KINEMATICS_CUTS
     )
+
 
 # In case a event satisfy multiple definitions, the first takes priority.
 TRUTH_CATEGORIES = OrderedDict()

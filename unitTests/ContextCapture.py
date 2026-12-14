@@ -4,6 +4,7 @@ import sys
 import tempfile
 from contextlib import contextmanager
 
+
 # Context manager to capture C-level stdout and stderr output. This is useful for testing code that writes directly to the C-level file descriptors, bypassing Python's sys.stdout and sys.stderr.
 @contextmanager
 def capture_c_output():

@@ -231,188 +231,10 @@ DefaultFileList = {
 }
 DefaultMeanPOTPerFile = {"FHC": 2.192000e20 / 440, "RHC": 8.975000e20 / 1800}
 
-
-# This is LE flux binning
-LE_FLUX_BINNING = [
-    0.0,
-    0.5,
-    1.0,
-    1.5,
-    2.0,
-    2.5,
-    3.0,
-    3.5,
-    4.0,
-    4.5,
-    5.0,
-    5.5,
-    6.0,
-    6.5,
-    7.0,
-    7.5,
-    8.0,
-    8.5,
-    9.0,
-    9.5,
-    10.0,
-    11.0,
-    12.0,
-    13.0,
-    14.0,
-    15.0,
-    16.0,
-    17.0,
-    18.0,
-    19.0,
-    20.0,
-    30.0,
-    40.0,
-    50.0,
-    60.0,
-    70.0,
-    80.0,
-    90.0,
-    100.0,
-]
-
-# This is ME flux binning
-ME_FLUX_BINNING = [
-    0.0,
-    0.5,
-    1.0,
-    1.5,
-    1.6,
-    1.7,
-    1.8,
-    1.9,
-    2.0,
-    2.1,
-    2.2,
-    2.3,
-    2.4,
-    2.5,
-    2.6,
-    2.7,
-    2.8,
-    2.9,
-    3.0,
-    3.1,
-    3.2,
-    3.3,
-    3.4,
-    3.5,
-    3.6,
-    3.7,
-    3.8,
-    3.9,
-    4.0,
-    4.1,
-    4.2,
-    4.3,
-    4.4,
-    4.5,
-    4.6,
-    4.7,
-    4.8,
-    4.9,
-    5.0,
-    5.1,
-    5.2,
-    5.3,
-    5.4,
-    5.5,
-    5.6,
-    5.7,
-    5.8,
-    5.9,
-    6.0,
-    6.1,
-    6.2,
-    6.3,
-    6.4,
-    6.5,
-    6.6,
-    6.7,
-    6.8,
-    6.9,
-    7.0,
-    7.1,
-    7.2,
-    7.3,
-    7.4,
-    7.5,
-    7.6,
-    7.7,
-    7.8,
-    7.9,
-    8.0,
-    8.1,
-    8.2,
-    8.3,
-    8.4,
-    8.5,
-    8.6,
-    8.7,
-    8.8,
-    8.9,
-    9.0,
-    9.1,
-    9.2,
-    9.3,
-    9.4,
-    9.5,
-    9.6,
-    9.7,
-    9.8,
-    9.9,
-    10.0,
-    10.5,
-    11.0,
-    11.5,
-    12.0,
-    12.5,
-    13.0,
-    13.5,
-    14.0,
-    14.5,
-    15.0,
-    15.5,
-    16.0,
-    16.5,
-    17.0,
-    17.5,
-    18.0,
-    18.5,
-    19.0,
-    19.5,
-    20.0,
-    21.0,
-    22.0,
-    23.0,
-    24.0,
-    25.0,
-    26.0,
-    27.0,
-    28.0,
-    29.0,
-    30.0,
-    35.0,
-    40.0,
-    45.0,
-    50.0,
-    55.0,
-    60.0,
-    70.0,
-    80.0,
-    90.0,
-    100.0,
-]
-
 XSEC_FILES = {
     "LE": "$MPARAMFILES/GENIE/spline_files/gxspl-nuclear-MINERVA_Full_v284.root",
     "ME": "$MPARAMFILES/GENIE/spline_files/gxspl-nuclear-MINERVA_Full_v2126.root",
 }
-
 
 FLAT_BEAMFOCUS_COLUMNS = {
     14: "nu_mu",
@@ -707,7 +529,7 @@ class FluxCalculator(object):
         the official flux histograms.
         """
         path = "/cvmfs/minerva.opensciencegrid.org/minerva/CentralizedFluxAndReweightFiles/MATFluxAndReweightFiles/flux/"
-        era = self._era.lower()
+        era = self._era.lower() if self._era != "LE" else ""
 
         playlist = self._playlist[2:].upper()
         if playlist in ["1G", "1L", "1M"]:
@@ -896,24 +718,23 @@ class FluxCalculator(object):
             )
         if not self._use_ppfx or not self._calc_errors:
             raise ValueError("POT correlation requires --use_ppfx and --calc_errors")
-        source_column = (
-            "POT"
-            if self._era == "LE" and beamfocus_mode != BEAMFOCUS_FLAT
-            else "POTcounting"
-        )
-        source_pulls = read_pulls(
-            self._source_pot_csv, source_column, self._n_universes
-        )
+
         target_pulls = read_pulls(
             self._common_me_pot_csv, "POTcounting", self._n_universes
         )
-        corrections = replacement_factors(
-            source_pulls,
-            target_pulls,
-            self._beam_universe_offset,
-            self._source_pot_response,
-            self._target_pot_response,
-        )
+
+        if self._era == "LE" and beamfocus_mode != BEAMFOCUS_FLAT:
+            source_pulls = read_pulls(self._source_pot_csv, "POT", self._n_universes)
+            corrections = replacement_factors(
+                source_pulls,
+                target_pulls,
+                self._beam_universe_offset,
+                self._source_pot_response,
+                self._target_pot_response,
+            )
+        else:
+            corrections = pot_factors(target_pulls, self._target_pot_response)
+
         if beamfocus_mode == BEAMFOCUS_RESPONSE:
             rf = ROOT.TFile.Open(self._beamfocus_response_file, "READ")
             try:
@@ -944,9 +765,7 @@ class FluxCalculator(object):
             .sha256(Path(self._ntuple_filelist).read_bytes())
             .hexdigest(),
             factor_model="1 + response * Gaussian_pull",
-            source=csv_record(
-                self._source_pot_csv, source_column, self._source_pot_response
-            ),
+            source=csv_record(self._source_pot_csv, "POT", self._source_pot_response),
             target=csv_record(
                 self._common_me_pot_csv, "POTcounting", self._target_pot_response
             ),
@@ -1417,52 +1236,6 @@ class FluxCalculator(object):
             total_pot += oneFile.POT_Used
         return total_pot
 
-    # def GetPOTFromMetaTree(self):
-    #         total_pot = 0.0
-    #         nfiles = 0
-
-    #         filelist = os.path.expandvars(self._ntuple_filelist)
-    #         with open(filelist) as f:
-    #                 for line in f:
-    #                         line = line.strip()
-    #                         if len(line) == 0 or line[0] == '#':
-    #                                 continue
-
-    #                         tf = ROOT.TFile.Open(line)
-    #                         if not tf or tf.IsZombie():
-    #                                 print("WARNING: couldn't open file for POT:", line)
-    #                                 continue
-
-    #                         meta = tf.Get("Meta")
-    #                         if not meta:
-    #                                 print("WARNING: no Meta tree in file:", line)
-    #                                 tf.Close()
-    #                                 continue
-
-    #                         # Re-get the leaf from this tree/file only
-    #                         nentries = meta.GetEntries()
-    #                         file_pot = 0.0
-
-    #                         for i in range(nentries):
-    #                                 got = meta.GetEntry(i)
-    #                                 if got <= 0:
-    #                                         continue
-
-    #                                 leaf = meta.GetLeaf("POT_Total")
-    #                                 if not leaf:
-    #                                         raise RuntimeError("Meta tree in file '%s' has no leaf 'POT_Total'" % line)
-
-    #                                 file_pot += leaf.GetValue()
-
-    #                         total_pot += file_pot
-    #                         nfiles += 1
-    #                         tf.Close()
-
-    #         if nfiles == 0:
-    #                 raise RuntimeError("No valid files with Meta tree/POT_Total were found")
-
-    #         print("Summed POT from %d files" % nfiles)
-    #         return total_pot
     def PrintConfig(self):
         print(("  Source POT pull table:", self._source_pot_csv))
         print(("  Common ME POT pull table:", self._common_me_pot_csv))

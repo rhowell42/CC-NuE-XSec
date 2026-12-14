@@ -11,6 +11,7 @@ from tools import TruthTools
 from configs.CommonSignalFunctions import *
 import math
 
+
 def IsFiducial(event):
     return all(
         map(
@@ -19,10 +20,12 @@ def IsFiducial(event):
         )
     )
 
+
 def IsInKinematicPhaseSpace(event):
     return all(
         CUTS["True{}".format(cut)].DoesEventPass(event) for cut in KINEMATICS_CUTS
     )
+
 
 # In case a event satisfy multiple definations, the first takes priority.
 TRUTH_CATEGORIES = OrderedDict()
