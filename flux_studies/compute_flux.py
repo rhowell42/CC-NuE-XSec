@@ -18,6 +18,7 @@ import optparse
 import csv
 import math
 import ROOT
+from itertools import islice
 
 # import PyCintex
 import PlotUtils.LoadPlotUtilsLib
@@ -54,10 +55,10 @@ def read_pulls(path, column, n_universes):
             raise ValueError(f"{path}: require exact columns universe and {column}")
         if len(reader.fieldnames) != len(set(reader.fieldnames)):
             raise ValueError(f"{path}: duplicate column names")
-        for row in reader:
+        for row in islice(reader, n_universes):
             u = int(row["universe"])
             if not 0 <= u < n_universes:
-                raise ValueError(f"{path}: universe {u} outside requested range")
+                raise ValueError(f"{path}: universe {u} outside requested range {n_universes}")
             if result[u] is not None:
                 raise ValueError(f"{path}: duplicate universe {u}")
             value = float(row[column])
