@@ -11,6 +11,10 @@ import math
 from config import PlotConfig,SignalDef
 from tools import TruthTools,Utilities
 
+# HEAD PlotConfig dropped this alias; keep old plot definitions working unchanged.
+if not hasattr(PlotConfig, "ELECTRON_ANGLE_RESIDUAL_BINNING"):
+    PlotConfig.ELECTRON_ANGLE_RESIDUAL_BINNING = PlotConfig.ELECTRON_ANGLE_BINNING
+
 
 #tags are treated in MyHistograms.MakePlotProcessors
 # sideband: make the plot in sideband sample as well. Default is only signal sample
@@ -1708,6 +1712,73 @@ PLOT_SETTINGS= {
         "value_getter" : [lambda event: event.prong_FracProngFromBestTrueTraj[0],
                           lambda event: (event.kin_cal.reco_visE-event.kin_cal.true_visE)/event.kin_cal.true_visE],
         "tags": reco_tags
+    },
+    "Biased Neutrino Energy": {
+        "name": "EN4",
+        "title": "E_{lep}+E_{avail} (GeV); Neutrino Energy Estimator (GeV); NEvents",
+        # "binning" : PlotConfig.NEUTRINO_ENERGY_BINNING,
+        "binning": [PlotConfig.NEUTRINO4_EE_BINNING],
+        "value_getter": [
+            lambda event: event.kin_cal.reco_E_lep + event.kin_cal.reco_visE
+        ],
+        "tags": reco_tags,
+    },
+
+    "Estimator vs Front dEdX": {
+        "name": "estimator_vs_frontdedx",
+        "title": "Energy Estimator vs dE/dx; Energy_{Estimator} (GeV); Mean Front dE/dx (MeV/cm); NEvents",
+        "binning": [PlotConfig.NEUTRINO4_EE_BINNING, PlotConfig.DEDX_BINNING],
+        "value_getter": [
+            lambda event: event.kin_cal.reco_E_lep + event.kin_cal.reco_visE,
+            lambda event: event.prong_dEdXMeanFrontTracker[0],
+        ],
+        "tags": reco_tags,
+    },
+
+    "True Energy vs Biased Neutrino Energy": {
+        "name": "ETrue_EReco",
+        "title": "E_{l} + E_{avail} vs True E_{#nu}; E_{l} + E_{avail} (GeV); True E_{#nu} (GeV); NEvents",
+        "binning": [PlotConfig.NEUTRINO4_EE_BINNING, PlotConfig.NEUTRINO4_EE_BINNING],
+        "value_getter": [
+            lambda event: event.kin_cal.reco_E_lep + event.kin_cal.reco_visE,
+            lambda event: event.mc_incomingE / 1000,
+        ],
+        "tags": truth_tags,
+    },
+
+    "Reco Energy vs L/E": {
+        "name": "EReco_LE",
+        "title": "Reco E v.s. True L/E; True L/E (km/GeV); E_{e} + E_{avail} GeV; NEvents",
+        "binning": [
+            PlotConfig.NEUTRINO4_LE_BINNING,
+            #  PlotConfig.NEUTRINO4_EE_BINNING_EL_TEMPLATE],
+            PlotConfig.NEUTRINO4_EE_BINNING,
+        ],
+        "value_getter": [
+            lambda event: (
+                0.9825 + event.mc_vtx[2] / 1e6 - event.mc_fr_nuParentDecVtx[2] / 1e6
+            )
+            / (event.mc_incomingE / 1000),
+            lambda event: event.kin_cal.reco_E_lep + event.kin_cal.reco_visE,
+        ],
+        "tags": truth_tags,
+    },
+
+    "True Energy vs L/E": {
+        "name": "E_LE",
+        "title": "True E v.s. True L/E; True L/E (km/GeV); E_{e} + E_{avail} GeV; NEvents",
+        "binning": [
+            PlotConfig.NEUTRINO4_LE_BINNING,
+            PlotConfig.NEUTRINO4_EE_BINNING_EL_TEMPLATE,
+        ],
+        "value_getter": [
+            lambda event: (
+                0.9825 + event.mc_vtx[2] / 1e6 - event.mc_fr_nuParentDecVtx[2] / 1e6
+            )
+            / (event.mc_incomingE / 1000),
+            lambda event: event.mc_incomingE / 1000,
+        ],
+        "tags": truth_tags,
     },
 }
 

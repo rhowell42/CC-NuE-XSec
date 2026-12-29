@@ -9,6 +9,11 @@ from tools.EventClassification import EventClassifier
 from tools.KinematicsCalculator import KinematicsCalculator
 from tools.SystematicsUniverse import GetAllSystematicsUniverses
 
+try:
+    read_input = raw_input
+except NameError:
+    read_input = input
+
 def MakeHist(chain,e,cate=None):
     hist_correlation = ROOT.TH2D("h1{}".format(e),";prev_dEdX;this dEdX;",50,0,10,50,0,10)
     hist_count = ROOT.TH2D("h2{}".format(e),";N-Plane DS(mm);N-Clusters;NEvents",40,0,40,20,0,10)
@@ -85,7 +90,7 @@ def MakeHist(chain,e,cate=None):
         print(e.prong_axis_vertex[0][2]-e.vtx[2] if e.vtx[2]>0 else -1)
         for key in sorted(dEdX_sum):
             print("("+ repr(key)+ ", dEdX:" + repr(dEdX_sum[key]) + ")")
-        input("continue?")
+        read_input("continue?")
         top_hit_counts = len(dEdX_sum)/3
         hit_count = 0
         LLR = [0,0,0]
@@ -257,7 +262,7 @@ if __name__ == "__main__":
         hist_LLR_e,hist_dedx_e,hist_perplane_e,hist_count_e,hist_Exuv_e,hist_Euv_e = MakeHist(chain,"e","signal")
         hist_LLR_g,hist_dedx_g,hist_perplane_g,hist_count_g,hist_Exuv_g,hist_Euv_g= MakeHist(chain,"g","NC")
     else :
-        input("will overwrite hist.root, are you sure?")
+        read_input("will overwrite hist.root, are you sure?")
         f = ROOT.TFile.Open("hist_PC.root","RECREATE")
         chain_e = MakeChain(path_e)
         chain_pi = MakeChain(path_g)

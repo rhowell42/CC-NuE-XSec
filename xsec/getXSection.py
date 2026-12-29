@@ -186,7 +186,7 @@ def DrawModelComparison(data_hist,mc_hist,models=MODELS,band_on_mc=True):
         else:
             _mc_models.append(htmp)
     plotter = lambda mnvplotter,data_hist, *mc_ints : partial(PlotTools.MakeModelVariantPlot,color=_colors,title=_cate)(data_hist, mc_ints)
-    PlotTools.MakeGridPlot(PlotTools.Make2DSlice,plotter,[data_hist,*_mc_models],draw_seperate_legend=True)
+    PlotTools.MakeGridPlot(PlotTools.Make2DSlice,plotter,[data_hist] + _mc_models,draw_seperate_legend=True)
     PlotTools.Print(AnalysisConfig.PlotPath(PLOT_SETTINGS[plot]["name"],playlist,"xsec_models"))
 
 
@@ -212,7 +212,7 @@ if __name__ == "__main__":
         mc_xsec.GetZaxis().SetTitle(ylabel)
         mc_xsec.GetXaxis().SetTitle("Eavail (GeV)") #hard coding for now
 
-        for h in [xsec,mc_xsec,*sig_dep]:
+        for h in [xsec,mc_xsec] + sig_dep:
             h.Scale(1.0,"width")
         for e in warping_errorband:
             xsec.PopVertErrorBand(e)
@@ -238,7 +238,7 @@ if __name__ == "__main__":
         PlotTools.MNVPLOTTER.axis_maximum = -1111
 
         plotter = lambda mnvplotter,data_hist, mc_hist, *mc_ints : partial(PlotTools.MakeSignalDecomposePlot,color=colors,title=titles)(data_hist.GetCVHistoWithError(),mc_hist.GetCVHistoWithStatError(),mc_ints)
-        PlotTools.MakeGridPlot(PlotTools.Make2DSlice,plotter,[xsec,mc_xsec,*sig_dep],draw_seperate_legend=True)
+        PlotTools.MakeGridPlot(PlotTools.Make2DSlice,plotter,[xsec,mc_xsec] + sig_dep,draw_seperate_legend=True)
         PlotTools.Print(AnalysisConfig.PlotPath(PLOT_SETTINGS[plot]["name"],playlist,"xsec_sigdep"))
         DrawModelComparison(xsec,mc_xsec,band_on_mc=True)
         xsec_file.cd()

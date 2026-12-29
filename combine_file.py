@@ -9,6 +9,11 @@ from itertools import chain
 from config.AnalysisConfig import AnalysisConfig
 from tools import Utilities
 
+try:
+    read_input = raw_input
+except NameError:
+    read_input = input
+
 # Get This from Rob. Thanks Rob.
 # This helps python and ROOT not fight over deleting something, by stopping ROOT from trying to own the histogram. Thanks, Phil!
 # Specifically, w/o this, this script seg faults in the case where I try to instantiate FluxReweighterWithWiggleFit w/ nuE constraint set to False for more than one playlist
@@ -46,7 +51,8 @@ def MaddWrapper(output_playlist,input_files,is_data):
     #print (cmd)
     #os.system(cmd)
     print(args)
-    subprocess.run(args,stdout=subprocess.DEVNULL)
+    with open(os.devnull, "w") as devnull:
+        subprocess.call(args, stdout=devnull)
     print (Utilities.getPOTFromFile(AnalysisConfig.SelectionHistoPath(output_playlist,is_data)))
     print ("done")
 
@@ -103,7 +109,7 @@ if __name__ == '__main__':
         print("Do you want to add more special MC sample?")
         print("Type in the path or directory if yes.")
         print("Press Enter if no.")
-        path = input()
+        path = read_input()
         if len(path)==0:
             break
         elif os.path.isdir(path):

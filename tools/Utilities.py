@@ -1,6 +1,7 @@
 import ROOT
 import os
 import json
+import math
 import PlotUtils
 import config
 import inspect
@@ -8,6 +9,38 @@ MACRO_ROOT = os.path.dirname(os.path.abspath(__file__))+"/../"
 POT_FILE = MACRO_ROOT+"configs/POT.json"
 #SCALE_FILE = MACRO_ROOT+"background_fit/scale.json"
 DEFAULT_TREE="MasterAnaDev"
+
+def rotateVector(vector, angle, axis):
+    cosine = math.cos(angle)
+    sine = math.sin(angle)
+    x, y, z = vector.X(), vector.Y(), vector.Z()
+    if axis == "x":
+        y, z = y * cosine - z * sine, y * sine + z * cosine
+    elif axis == "y":
+        x, z = x * cosine + z * sine, -x * sine + z * cosine
+    else:
+        raise ValueError("Unsupported rotation axis: {}".format(axis))
+    return ROOT.Math.XYZVector(x, y, z)
+
+def rotateVectorAroundAxis(vector, axis, angle):
+    axis_x, axis_y, axis_z = axis.X(), axis.Y(), axis.Z()
+    axis_magnitude = math.sqrt(axis_x ** 2 + axis_y ** 2 + axis_z ** 2)
+    if axis_magnitude == 0:
+        raise ValueError("Rotation axis must be non-zero")
+    axis_x /= axis_magnitude
+    axis_y /= axis_magnitude
+    axis_z /= axis_magnitude
+
+    x, y, z = vector.X(), vector.Y(), vector.Z()
+    cosine = math.cos(angle)
+    sine = math.sin(angle)
+    one_minus_cosine = 1 - cosine
+    dot_product = axis_x * x + axis_y * y + axis_z * z
+    return ROOT.Math.XYZVector(
+        x * cosine + (axis_y * z - axis_z * y) * sine + axis_x * dot_product * one_minus_cosine,
+        y * cosine + (axis_z * x - axis_x * z) * sine + axis_y * dot_product * one_minus_cosine,
+        z * cosine + (axis_x * y - axis_y * x) * sine + axis_z * dot_product * one_minus_cosine,
+    )
 
 def loadJSON(path):
     with open(path,"r") as pl:

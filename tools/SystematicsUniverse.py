@@ -4,7 +4,7 @@
 """
 
 import math
-import os,sys
+import os
 import random
 import itertools
 import operator
@@ -26,11 +26,41 @@ M_mu =  105.658 #MeV
 M_e_sqr = M_e**2
 M_mu_sqr = M_mu**2
 
-#Alias:
-#ROOT.PythonMinervaUniverse = PlotUtils.DefaultCVUniverse
+USE_MNVTUNE_V1 = False
+USE_MNVTUNE_V4P3P0 = False
+USE_MNVTUNE_V4P3P1 = True
+USE_MNVTUNE_V4P4P1 = False
 
-#MethodName: UpperCaseCamel
-#universeShortName: lower_case_underscore
+
+V1_ADD_DEUTERIUM = False
+V1_ADD_ZEXP = False
+
+V1_ADD_LOWQ2PI = False
+V1_LOWQ2PI_CHANNEL = None
+
+V1_ADD_COH = False  # ME coherent tune implementation
+V1_ADD_LE_COH = False  # LE coherent tune implementation
+V1_ADD_DIFFCOH = False
+
+
+# MnvTune v4.3.0 and analysis-specific variants
+V4P3P0_ADD_LOWQ2PI = True
+V4P3P0_LOWQ2PI_CHANNEL = "MENU1PI"
+
+V4P3P0_ADD_ME_COH = True
+V4P3P0_ADD_LE_COH = False
+V4P3P0_ADD_DIFFRACTIVE = True
+
+V4P3P0_ADD_GEANT_HADRON = True
+V4P3P0_ADD_MINOS_EFFICIENCY = True
+
+
+# v4.4.1 generator corrections
+V4P4P1_ADD_ZEXP = True
+V4P4P1_ADD_LE_COH = False
+V4P4P1_ADD_ME_COH = False
+V4P4P1_ADD_DIFFRACTIVE = False
+V4P4P1_ADD_ELASTIC_FSI = True
 
 # The base universe, define functions to be used for all universes.
 class CVUniverse(ROOT.PythonMinervaUniverse, object):
@@ -125,14 +155,363 @@ class CVUniverse(ROOT.PythonMinervaUniverse, object):
                 self.weight = 1
             else:
                 self.weight = self.GetModelWeight() if self.is_pc else self.GetStandardWeight()
-        if bkgtuning or self.nsigma is None:
+        if bkgtuning and self.nsigma is None:
             if self.tuning_weight is None:
                 self.tuning_weight = self.pcweighter.GetWeight(self)
             return self.weight *self.tuning_weight
         else:
             return self.weight
 
+    def GetStandardWeightV4p3p0(self):
+        """
+        MINERvA Tune v4.3.0 central-value event weight.
+
+        Generator corrections:
+        - NonResPi reduction
+        - Full deuterium bubble-chamber fit
+        - Valencia QE RPA
+        - LE low-recoil Valencia 2p2h fit
+        - MENU1PI low-Q2 pion correction
+        - ME coherent pion correction
+        - Diffractive correction (hydrogen only)
+
+        No QE z-expansion or elastic-FSI bug-fix weight.
+
+        Detector corrections are controlled separately.
+        """
+
+        weight = 1.0
+
+        # --------------------------------------------------
+        # GENIE CV: NonResPi + full deuterium fit
+        # --------------------------------------------------
+        # Configured through SetNonResPiReweight(True),
+        # SetDeuteriumGeniePiTune(True), and
+        # SetZExpansionFaReweight(False).
+        weight *= self.GetGenieWeight()
+
+        # --------------------------------------------------
+        # Flux CV
+        # --------------------------------------------------
+        pdg = self.mc_incoming
+
+        if SystematicsConfig.USE_SWAPPED:
+            if pdg == 12:
+                pdg = 14
+            elif pdg == -12:
+                pdg = -14
+            elif pdg == 14:
+                pdg = 12
+            elif pdg == -14:
+                pdg = -12
+            else:
+                raise ValueError("Unexpected incoming neutrino PDG: {}".format(pdg))
+
+        weight *= self.GetFluxAndCVWeight(self.mc_incomingE * 1e-3, pdg)
+        # weight *= get_flux_ratio_me_to_le(self.mc_incomingE * 1e-3, self.mc_incoming, "1N")
+
+        if SystematicsConfig.USE_SWAPPED:
+            weight *= get_swapped_flux_ratio(self)
+
+        # Use unity for the 2p2h component when truth kinematics are invalid.
+        w_2p2h = 1.0
+
+        if self.mc_intType == 8 and self.mc_targetZ >= 2:
+
+            q0 = self.Getq0True() * 1e-3
+            q3 = self.Getq3True() * 1e-3
+
+            if math.isfinite(q0) and math.isfinite(q3):
+                w_2p2h = self.GetLowRecoil2p2hWeight()
+
+                if not math.isfinite(w_2p2h):
+                    raise RuntimeError("Nonfinite 2p2h weight with finite q0/q3")
+
+        weight *= w_2p2h
+
+        # --------------------------------------------------
+        # Valencia QE RPA
+        # --------------------------------------------------
+        weight *= self.GetRPAWeight()
+
+        # --------------------------------------------------
+        # Low-Q2 pion correction: Aaron / MENU1PI
+        # --------------------------------------------------
+        if V4P3P0_ADD_LOWQ2PI:
+            weight *= self.GetMyLowQ2PiWeight(V4P3P0_LOWQ2PI_CHANNEL)
+
+        # --------------------------------------------------
+        # Coherent-pion correction: LE or ME prescription
+        # --------------------------------------------------
+        if V4P3P0_ADD_LE_COH and V4P3P0_ADD_ME_COH:
+            raise RuntimeError("Choose either LE or ME coherent weighting, not both.")
+
+        if V4P3P0_ADD_LE_COH:
+            weight *= self.GetLECOHPionWeight()
+
+        if V4P3P0_ADD_ME_COH:
+            weight *= self.GetCOHPionWeight()
+
+        # --------------------------------------------------
+        # Diffractive coherent correction
+        # Hydrogen only
+        # --------------------------------------------------
+        if V4P3P0_ADD_DIFFRACTIVE and self.mc_intType == 4 and self.mc_targetZ == 1:
+            weight *= 1.4368
+
+        # --------------------------------------------------
+        # Detector / reconstruction corrections
+        # --------------------------------------------------
+        if V4P3P0_ADD_GEANT_HADRON:
+            weight *= self.GetGeantHadronWeight()
+
+        if V4P3P0_ADD_MINOS_EFFICIENCY:
+            weight *= self.GetMyMinosEfficiencyWeight()
+
+        return weight
+
+    def GetStandardWeightV4p3p1(self):
+        """
+        MINERvA Tune v4.3.1 central-value event weight.
+
+        v4.3.1 = v4.3.0 + GENIE elastic-FSI bug fix.
+
+        Retains:
+        - NonResPi and full deuterium bubble-chamber fit
+        - Flux CV
+        - Valencia 2p2h, with invalid-kinematics safeguard
+        - Valencia RPA
+        - MENU1PI low-Q2 pion correction
+        - ME coherent pion correction
+        - Hydrogen diffractive correction
+        - Configured GEANT neutron CV and MINOS corrections
+
+        Adds:
+        - GENIE elastic-FSI correction
+        """
+
+        weight = self.GetStandardWeightV4p3p0()
+
+        # GENIE elastic-FSI bug fix
+        if self.mc_intType in (1, 2, 8):
+            weight *= self.GetFSIWeight(1)
+
+        return weight
+
+    def GetStandardWeightV4p4p1(self):
+        """
+        MINERvA Tune v4.4.1 central-value weight.
+
+        Core corrections:
+        - NonResPi reduction
+        - Full deuterium bubble-chamber tune
+        - QE axial form factor z-expansion
+        - GENIE elastic-FSI bug fix
+        - Valencia RPA
+        - LE low-recoil Valencia 2p2h fit
+
+        Optional corrections are controlled by the
+        V4P4P1_ADD_* configuration flags.
+        """
+
+        weight = 1.0
+
+        # --------------------------------------------------
+        # GENIE CV
+        # NonResPi + deuterium + z-expansion
+        # --------------------------------------------------
+        # Switches configured in GetAllSystematicsUniverses().
+        weight *= self.GetGenieWeight()
+
+        # --------------------------------------------------
+        # GENIE elastic-FSI bug fix
+        # iWeight=1: elastic correction only
+        # --------------------------------------------------
+        if V4P4P1_ADD_ELASTIC_FSI:
+            weight *= self.GetFSIWeight(1)
+
+        # --------------------------------------------------
+        # Flux CV
+        # --------------------------------------------------
+        pdg = self.mc_incoming
+
+        if SystematicsConfig.USE_SWAPPED:
+            if pdg == 12:
+                pdg = 14
+            elif pdg == -12:
+                pdg = -14
+            elif pdg == 14:
+                pdg = 12
+            elif pdg == -14:
+                pdg = -12
+            else:
+                raise ValueError("Unexpected incoming neutrino PDG: {}".format(pdg))
+
+        weight *= self.GetFluxAndCVWeight(self.mc_incomingE * 1e-3, pdg)
+        # weight *= get_flux_ratio_me_to_le(self.mc_incomingE * 1e-3, self.mc_incoming, "1N")
+
+        if SystematicsConfig.USE_SWAPPED:
+            weight *= get_swapped_flux_ratio(self)
+
+        # Use unity for the 2p2h component when truth kinematics are invalid.
+        w_2p2h = 1.0
+
+        if self.mc_intType == 8 and self.mc_targetZ >= 2:
+
+            q0 = self.Getq0True() * 1e-3
+            q3 = self.Getq3True() * 1e-3
+
+            if math.isfinite(q0) and math.isfinite(q3):
+                w_2p2h = self.GetLowRecoil2p2hWeight()
+
+                if not math.isfinite(w_2p2h):
+                    raise RuntimeError("Nonfinite 2p2h weight with finite q0/q3")
+
+        weight *= w_2p2h
+
+        # --------------------------------------------------
+        # Valencia RPA
+        # --------------------------------------------------
+        weight *= self.GetRPAWeight()
+
+        # --------------------------------------------------
+        # Optional coherent pion corrections
+        # --------------------------------------------------
+        if V4P4P1_ADD_LE_COH and V4P4P1_ADD_ME_COH:
+            raise RuntimeError("Choose either LE or ME coherent weighting, not both.")
+
+        if V4P4P1_ADD_LE_COH:
+            weight *= self.GetLECOHPionWeight()
+
+        if V4P4P1_ADD_ME_COH:
+            weight *= self.GetCOHPionWeight()
+
+        # --------------------------------------------------
+        # Optional diffractive correction
+        # Hydrogen only
+        # --------------------------------------------------
+        if V4P4P1_ADD_DIFFRACTIVE and self.mc_intType == 4 and self.mc_targetZ == 1:
+            weight *= 1.4368
+
+        # --------------------------------------------------
+        # Detector / reconstruction corrections
+        # --------------------------------------------------
+        weight *= self.GetGeantHadronWeight()
+        weight *= self.GetMyMinosEfficiencyWeight()
+
+        return weight
+
+    def GetStandardWeightV1(self):
+
+        weight = 1.0
+
+        # ------------------------------------------------------------
+        # GENIE / V1 pion tune
+        # ------------------------------------------------------------
+
+        if V1_ADD_DEUTERIUM:
+            # With:
+            #   NonResPi = ON
+            #   Deuterium = ON
+            #   z-exp = OFF
+            #
+            # GetGenieWeight() is exactly:
+            #   NonResPi * Deuterium
+            weight *= self.GetGenieWeight()
+
+        else:
+            # Original validated V1 baseline:
+            # Non-resonant pion suppression only.
+            rvn1pi = self.GetVecElem("truth_genie_wgt_Rvn1pi", 2)
+            rvp1pi = self.GetVecElem("truth_genie_wgt_Rvp1pi", 2)
+
+            is_nonrespi = (rvn1pi < 1.0) or (rvp1pi < 1.0)
+            weight *= 0.43 if is_nonrespi else 1.0
+
+        # --------------------------------------------------
+        # Flux CV
+        # --------------------------------------------------
+        pdg = self.mc_incoming
+
+        if SystematicsConfig.USE_SWAPPED:
+            if pdg == 12:
+                pdg = 14
+            elif pdg == -12:
+                pdg = -14
+            elif pdg == 14:
+                pdg = 12
+            elif pdg == -14:
+                pdg = -12
+            else:
+                raise ValueError("Unexpected incoming neutrino PDG: {}".format(pdg))
+
+        weight *= self.GetFluxAndCVWeight(self.mc_incomingE * 1e-3, pdg)
+        # weight *= get_flux_ratio_me_to_le(self.mc_incomingE * 1e-3, self.mc_incoming, "1N")
+
+        if SystematicsConfig.USE_SWAPPED:
+            weight *= get_swapped_flux_ratio(self)
+
+        # Use unity for the 2p2h component when truth kinematics are invalid.
+        w_2p2h = 1.0
+
+        if self.mc_intType == 8 and self.mc_targetZ >= 2:
+
+            q0 = self.Getq0True() * 1e-3
+            q3 = self.Getq3True() * 1e-3
+
+            if math.isfinite(q0) and math.isfinite(q3):
+                w_2p2h = self.GetLowRecoil2p2hWeight()
+
+                if not math.isfinite(w_2p2h):
+                    raise RuntimeError("Nonfinite 2p2h weight with finite q0/q3")
+
+        weight *= w_2p2h
+
+        # ------------------------------------------------------------
+        # RPA
+        # ------------------------------------------------------------
+        weight *= self.GetRPAWeight()
+
+        # ------------------------------------------------------------
+        # Optional later tune components
+        # ------------------------------------------------------------
+        if V1_ADD_LOWQ2PI:
+            weight *= self.GetMyLowQ2PiWeight(V1_LOWQ2PI_CHANNEL)
+
+        if V1_ADD_COH and V1_ADD_LE_COH:
+            raise RuntimeError(
+                "Choose either ME coherent weighting or LE coherent weighting, not both."
+            )
+
+        if V1_ADD_COH:
+            # ME theta_pi x E_pi coherent correction
+            weight *= self.GetCOHPionWeight()
+
+        if V1_ADD_LE_COH:
+            # LE prescription
+            weight *= self.GetLECOHPionWeight()
+
+        if V1_ADD_DIFFCOH and self.mc_intType == 4:
+            weight *= 1.4368
+
+        # ------------------------------------------------------------
+        # Detector / reconstruction corrections
+        # ------------------------------------------------------------
+        weight *= self.GetGeantHadronWeight()
+        weight *= self.GetMyMinosEfficiencyWeight()
+
+        return weight
+
     def GetStandardWeight(self):
+        if USE_MNVTUNE_V1:
+            return self.GetStandardWeightV1()
+        elif USE_MNVTUNE_V4P3P0:
+            return self.GetStandardWeightV4p3p0()
+        elif USE_MNVTUNE_V4P3P1:
+            return self.GetStandardWeightV4p3p1()
+        elif USE_MNVTUNE_V4P4P1:
+            return self.GetStandardWeightV4p4p1()
+
         weight = 1.0
         weight *=self.GetGenieWeight()
         weight *=self.GetFluxAndCVWeight()
@@ -158,6 +537,87 @@ class CVUniverse(ROOT.PythonMinervaUniverse, object):
         w = pcweight.GetModelWeight(self, 'Eel',"Pi0") # (Ee, Theta, ETh), (PCElectron, PCPhoton, PCPi0)
         return w
 
+    def GetMyMinosEfficiencyWeight(self):
+        if self.chain.GetTree().GetName() == "Truth":
+            return 1.0
+
+        if self.HasNoBackExitingTracks:
+            return 1.0
+
+        return self.GetMinosEfficiencyWeight()
+
+    def GetLECOHPionWeight(self):
+        if self.mc_intType != 4:
+            return 1.0
+
+        for i in range(self.mc_nFSPart):
+            pdg = self.mc_FSPartPDG[i]
+            if abs(pdg) != 211:
+                continue
+
+            if self.mc_FSPartE[i] / 1000.0 < 0.5:
+                return 0.5
+
+            return 1.0
+
+        return 1.0
+
+    def GetCOHPionWeight(self):
+        if self.mc_intType != 4:
+            return 1.0
+
+        npi = self.mc_FSPartPDG.count(211)
+        if npi == 0:
+            return 1.0
+
+        pion_energy = -1.0
+        pion_ke = -1.0
+        for i in range(self.mc_nFSPart):
+            pdg = self.mc_FSPartPDG[i]
+            if pdg != 211:
+                continue
+
+            energy = self.mc_FSPartE[i]
+            kinetic_energy = energy - 139.569
+            if kinetic_energy >= pion_ke:
+                pion_ke = kinetic_energy
+                pion_energy = energy
+
+        pion_angle = -9999.0
+        pion_ke = 0.0
+        for i in range(self.mc_nFSPart):
+            pdg = self.mc_FSPartPDG[i]
+            if pdg != 211:
+                continue
+
+            energy = self.mc_FSPartE[i]
+            kinetic_energy = energy - 139.569
+            if kinetic_energy >= pion_ke:
+                pion_ke = kinetic_energy
+                momentum = ROOT.TVector3(
+                    self.mc_FSPartPx[i],
+                    self.mc_FSPartPy[i],
+                    self.mc_FSPartPz[i],
+                )
+                pion_angle = ROOT.Math.RotationX(SystematicsConfig.BEAM_ANGLE)(
+                    momentum
+                ).Theta()
+
+        if pion_angle < 0.0:
+            pion_angle = -pion_angle
+        if pion_angle > math.pi:
+            pion_angle = 2.0 * math.pi - pion_angle
+
+        pion_angle_degrees = pion_angle * 180.0 / math.pi
+        pion_energy_gev = pion_energy / 1000.0
+        if pion_energy_gev < 0.0:
+            return 1.0
+
+        return self.GetCoherentPiWeight(
+            pion_angle_degrees,
+            pion_energy_gev,
+        )
+
 
 
     #################### functions to be overide in systematics shift universes #################
@@ -174,11 +634,7 @@ class CVUniverse(ROOT.PythonMinervaUniverse, object):
         #print([allp[0][i] for i in range(4)])
         scale = self.GetEMEnergyShift()/allp[0][3] if (allp[0][3]>0) else 0
         p = ROOT.Math.XYZVector(*tuple(list(allp[0])[:3]))*(1+scale)
-        r = ROOT.Math.RotationX(SystematicsConfig.BEAM_ANGLE)
-        s=r(p)
-        if s is None:
-            print (p,r,tuple(list(allp[0])[:3]))
-        return s
+        return Utilities.rotateVector(p, SystematicsConfig.BEAM_ANGLE, "x")
 
     def ElectronTheta(self):
         return self.ElectronP3D().Theta()
@@ -421,11 +877,14 @@ class LowQ2PionUniverse(ROOT.PlotUtils.LowQ2PionUniverse(ROOT.PythonMinervaUnive
         super(ROOT.PlotUtils.LowQ2PionUniverse(ROOT.PythonMinervaUniverse),self).InitWithoutSuper(chain,nsigma)
         self.channel = channel.upper() if channel is not None else None
 
-    def GetMyLowQ2PiWeight(self):
-        if self.nsigma == 0 or self.channel is None:
+    def GetMyLowQ2PiWeight(self, channel=None):
+        if channel is None:
+            channel = self.channel
+
+        if self.nsigma == 0 or channel is None:
             return 1
-        else :
-            return super(LowQ2PionUniverse,self).GetLowQ2PiWeight(self.channel)
+
+        return super(LowQ2PionUniverse, self).GetLowQ2PiWeight(channel.upper())
 
     @staticmethod
     def GetSystematicsUniverses(chain):
@@ -444,7 +903,7 @@ class LowQ2PionUniverseAlt(CVUniverse,object):
         return "Low Q2 Pion Suppression Channel {}".format(self.channel)
 
     def GetMyLowQ2PiWeight(self):
-        return super(LowQ2PionUniverseAlt,self).GetMyLowQ2PiWeight(self.channel)
+        return super(LowQ2PionUniverseAlt, self).GetMyLowQ2PiWeight(self.channel)
 
     def IsVerticalOnly(self):
         return True
@@ -499,7 +958,7 @@ class ElectronAngleShiftUniverse(CVUniverse):
     def __init__(self,chain, nsigma):
         super(ElectronAngleShiftUniverse,self).__init__(chain, nsigma)
         self.axis_angle = random.random()*math.pi
-        self.shift_angle = random.gauss(0,self.nsigma*SystematicsConfig.ELECTRON_ANGLE_UNCERTAINTY)
+        self.shift_angle = random.gauss(0,self.nsigma*SystematicsConfig.LEPTON_ANGLE_UNCERTAINTY)
 
     def ShortName(self):
         return "eltheta"
@@ -509,14 +968,17 @@ class ElectronAngleShiftUniverse(CVUniverse):
 
     def ElectronP3D(self):
         p = super(ElectronAngleShiftUniverse,self).ElectronP3D()
+        if p.R() == 0:
+            return p
         unit_3_vector = p/p.R()
         normal_vector1 = p.Cross(ROOT.Math.XYZVector(1.0,0,0))
-        if normal_vector1.R() != 0:
-            normal_vector1 *= 1.0/normal_vector1.R()
-        r1 = ROOT.Math.AxisAngle(unit_3_vector,self.axis_angle)
-        rotation_axis = r1(normal_vector1)
-        r2 = ROOT.Math.AxisAngle(rotation_axis,self.shift_angle)
-        return r2(p)
+        if normal_vector1.R() == 0:
+            normal_vector1 = p.Cross(ROOT.Math.XYZVector(0,1.0,0))
+        normal_vector1 *= 1.0/normal_vector1.R()
+        rotation_axis = Utilities.rotateVectorAroundAxis(
+            normal_vector1, unit_3_vector, self.axis_angle
+        )
+        return Utilities.rotateVectorAroundAxis(p, rotation_axis, self.shift_angle)
 
     def ElectronTheta2(self):
         theta = super(ElectronAngleShiftUniverse,self).ElectronTheta()
@@ -559,7 +1021,12 @@ class BirksShiftUniverse(CVUniverse):
 class BeamAngleShiftUniverse(CVUniverse):
     def __init__(self,chain, nsigma, x):
         super(BeamAngleShiftUniverse,self).__init__(chain, nsigma)
-        self.rotation =  ROOT.Math.RotationX(SystematicsConfig.BEAM_XANGLE_UNCERTAINTY*nsigma) if x else ROOT.Math.RotationY(SystematicsConfig.BEAM_YANGLE_UNCERTAINTY*nsigma)
+        self.rotation_axis = "x" if x else "y"
+        self.rotation_angle = (
+            SystematicsConfig.BEAM_XANGLE_UNCERTAINTY * nsigma
+            if x
+            else SystematicsConfig.BEAM_YANGLE_UNCERTAINTY * nsigma
+        )
 
     def ShortName(self):
         return "beam_angle"
@@ -569,7 +1036,7 @@ class BeamAngleShiftUniverse(CVUniverse):
 
     def ElectronP3D(self):
         p = super(BeamAngleShiftUniverse,self).ElectronP3D()
-        return self.rotation(p)
+        return Utilities.rotateVector(p, self.rotation_angle, self.rotation_axis)
 
     @staticmethod
     def GetSystematicsUniverses(chain ):
@@ -745,11 +1212,22 @@ def GetAllSystematicsUniverses(chain,is_data,is_pc =False,exclude=None,playlist=
         #Set nu_type
         CVUniverse.SetAnalysisNuPDG(SystematicsConfig.AnaNuPDG)
 
-        #Set NonResPi weight
-        CVUniverse.SetNonResPiReweight(SystematicsConfig.NonResPi)
-        CVUniverse.SetDeuteriumGeniePiTune(False)
-        CVUniverse.SetZExpansionFaReweight(bool(SystematicsConfig.NumZExpansionUniverses))
+        CVUniverse.SetNonResPiReweight(True)
+
+        if USE_MNVTUNE_V1:
+            use_deuterium = V1_ADD_DEUTERIUM
+            use_zexp = V1_ADD_ZEXP
+        elif USE_MNVTUNE_V4P3P0 or USE_MNVTUNE_V4P3P1:
+            use_deuterium = True
+            use_zexp = False
+        else:
+            use_deuterium = True
+            use_zexp = V4P4P1_ADD_ZEXP
+
+        CVUniverse.SetDeuteriumGeniePiTune(use_deuterium)
+        CVUniverse.SetZExpansionFaReweight(use_zexp)
         CVUniverse.SetNFluxUniverses(SystematicsConfig.NUM_FLUX_UNIVERSE)
+        CVUniverse.RPAMaterials(True)
 
         if chain.GetTree().GetName() == "Truth":
             CVUniverse.SetTruth(True)
@@ -772,7 +1250,6 @@ def GetAllSystematicsUniverses(chain,is_data,is_pc =False,exclude=None,playlist=
 
             #LowQ2PionUniverse
             universes.extend(LowQ2PionUniverse.GetSystematicsUniverses(chain ))
-            universes.extend(LowQ2PionUniverseAlt.GetSystematicsUniverses(chain ))
 
             # #birk shift universe
             # #universes.extend(BirksShiftUniverse.GetSystematicsUniverses(chain ))
@@ -781,7 +1258,8 @@ def GetAllSystematicsUniverses(chain,is_data,is_pc =False,exclude=None,playlist=
             universes.extend(MKModelUniverse.GetSystematicsUniverses(chain ))
 
             #FSIWeighUniverse
-            universes.extend(FSIWeightUniverse.GetSystematicsUniverses(chain ))
+            if USE_MNVTUNE_V1 or USE_MNVTUNE_V4P3P0:
+                universes.extend(FSIWeightUniverse.GetSystematicsUniverses(chain ))
 
             #SuSAValenciaUniverse
             universes.extend(SusaValenciaUniverse.GetSystematicsUniverses(chain ))
@@ -790,7 +1268,7 @@ def GetAllSystematicsUniverses(chain,is_data,is_pc =False,exclude=None,playlist=
             universes.extend(GeantHadronUniverse.GetSystematicsUniverses(chain ))
 
             #bkgtune universe
-            universes.extend(BkgTuneUniverse.GetSystematicsUniverses(chain ))
+            #universes.extend(BkgTuneUniverse.GetSystematicsUniverses(chain ))
 
             #target mass universe
             universes.extend(TargetMassUniverse.GetSystematicsUniverses(chain ))

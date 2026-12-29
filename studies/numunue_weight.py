@@ -137,7 +137,7 @@ def MakeCompPlot():
         POT = Utilities.getPOTFromFile(filename)
         f = ROOT.TFile.Open(filename)
         return f,POT
-    def Draw(mnvplotter,*args,canvas=PlotTools.CANVAS):
+    def Draw(mnvplotter,*args):
         mc_hist1 = args[0]
         mc_hist2 = args[1]
         data_hist1 = args[2] if len(args)>2 else None

@@ -11,7 +11,7 @@
 import ROOT
 from config.CutConfig import SAMPLE_CUTS,KINEMATICS_CUTS
 from tools.CutLibrary import CUTS
-from config.SignalDef import SIGNAL_DEFINATION,TRUTH_CATEGORIES,EXTRA_OTHER
+from config.SignalDef import SIGNAL_DEFINITION,TRUTH_CATEGORIES,EXTRA_OTHER
 from array import array
 import math
 
@@ -183,7 +183,7 @@ class EventClassifier(object):
         if self.truth_class in EXTRA_OTHER:
             self.truth_class = "Other"
 
-        self.is_true_signal = self.truth_class in SIGNAL_DEFINATION
+        self.is_true_signal = self.truth_class in SIGNAL_DEFINITION
         return True
 
 

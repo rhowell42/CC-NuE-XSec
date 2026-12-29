@@ -3,366 +3,485 @@ from collections import OrderedDict
 from config import PlotConfig
 from tools.PlotLibrary import HistHolder
 from tools import PlotTools
-from config.SystematicsConfig import CONSOLIDATED_ERROR_GROUPS,DETAILED_ERROR_GROUPS
+from config.SystematicsConfig import CONSOLIDATED_ERROR_GROUPS, DETAILED_ERROR_GROUPS
 
 
-
-Default_Plot_Type="stacked"
-Default_Scale = lambda histHolder:histHolder.POTScale(True)
+Default_Plot_Type = "stacked"
+Default_Scale = lambda histHolder: histHolder.POTScale(False)
 DefaultSlicer = PlotTools.PrepareSlicer
 
 
 # the order and color of each band in stacked plots defined here.
-COLORS=ROOT.MnvColors.GetColors()
+COLORS = ROOT.MnvColors.GetColors(ROOT.MnvColors.k36Palette)
+COLORS1 = ROOT.MnvColors.GetColors()
 Categories = OrderedDict()
-Categories["ExcessModel"] = {
-    "title":"NC DFR",
-    "color" : COLORS[2]
-}
-Categories["CCNuE"]={
-    "title" : "CC #nu_{e}",
-    "cate":{"CCNuEQE","CCNuEDelta","CCNuEDIS","CCNuE","CCNuE2p2h"},
-    "color": COLORS[0]
+
+Categories["CCNuE"] = {
+    "title": "CC Anti#nu_{e}",
+    "cate": {"CCNuEQE", "CCNuEDelta", "CCNuE2p2h", "CCNuEDIS", "CCNuE"},
+    "color": COLORS[0],
 }
 
-# Categories["2p2h"]={
-#     "title": "CC #nu_{e} 2p2h",
-#     "cate" :{"CCNuE2p2h"},
-#     "color": COLORS[1]
+# Categories["CCQElike"]={
+#    "title" : "CCQElike #bar#nu_{e}",
+#   #"cate":{"CCNuEQE","CCNuEDelta","CCNuEDIS","CCNuE2p2h","CCNuE","NonPhaseSpace"},
+#    "color": COLORS[0]
 # }
-Categories["CCDIS"]= {
-    "title": "CC #nu_{#mu} #pi^{0}",
-    "color" : COLORS[3]
+# Categories["notCCQElike"]= {
+#    "title": "notCCQElike #bar{#nu}_{e}",
+#    #"cate" : {"CCPi0","CCOther"},
+#    "color" : COLORS[1]
+# }
+Categories["NCDiff"] = {"title": "NC Diffractive #pi^{0}", "color": COLORS[2]}
+Categories["CCPi0Proton"] = {
+    "title": "#nu_{#mu} CC #pi^{0} + Proton",
+    "color": COLORS[10],
 }
-Categories["NCCOH"]= {
-    "title": "NC coh",
-    "color" : COLORS[4]
+Categories["NCPi0Proton"] = {
+    "title": "#nu_{#mu} NC #pi^{0} + Proton",
+    "color": COLORS[11],
 }
+Categories["NCPi0"] = {"title": "NC #pi^{0}", "color": COLORS[5]}
+Categories["CCPi0"] = {"title": "#nu_{#mu} CC #pi^{0}", "color": COLORS[3]}
+Categories["NCCohPi0"] = {"title": "NC Coh #pi^{0}", "color": COLORS[4]}
+Categories["NCPi"] = {"title": "NC #pi+-", "color": COLORS[8]}
+Categories["CCPi"] = {"title": "CC #pi+-", "color": COLORS[9]}
+Categories["NuEElastic"] = {"title": "#nu + e elastic", "color": COLORS[6]}
+Categories["NCOther"] = {"title": "NCOthers", "color": COLORS[7]}
+Categories["CCOther"] = {"title": "CCOthers", "color": COLORS[10]}
 
-Categories["NCDIS"]= {
-    "title": "NC #pi^{0}",
-    "color" : COLORS[5]
-}
+# Categories["NueOther"] = {
+#    "title":"NueOthers",
+#    "color" : COLORS[0]
+# }
 
-Categories["CCNuEAntiNu"] = {
-    "title":"Wrong Sign",
-    "color" : COLORS[6]
-}
-Categories["NuEElastic"] = {
-    "title":"#nu+e",
-    "color" : COLORS[1]
-}
-
-Categories["Other"] = {
-    "title":"Others",
-    "cate" : {"Other","NCOther","CCOther","NonPhaseSpace","NonFiducial"},
-    "color" : COLORS[7]
-}
-
+# Categories["ExcessModel"] = {
+#    "title":"Ad hoc excess model",
+#    "color" : COLORS[2]
+# }
 
 SignalDecomposition = {
-    "CCNuEQE" :
-    {
-        "title" : "CC #nu_{e}-QE",
-        "color": COLORS[0]
+    "CCNuEQE": {"title": "CC #nu_{e}-QE", "color": COLORS[5]},
+    "CCNuE2p2h": {"title": "CC #nu_{e}-2p2h", "color": COLORS[6]},
+    "CCNuEDelta": {"title": "CC #nu_{e}-Delta Res", "color": COLORS[1]},
+    "CCNuE": {"title": "CC #nu_{e} Others", "color": COLORS[4]},
+    "CCNuEDIS": {"title": "CC #nu_{e}-DIS", "color": COLORS[2]},
+    "CCNuEWrongSign": {"title": "CC #nu_{e} wrong sign", "color": COLORS[7]},
+    "Background": {
+        "title": "Backgrounds",
+        "cate": {
+            "NonPhaseSpace",
+            "NCDiff",
+            "CCPi0",
+            "NCPi0",
+            "NCCohPi0",
+            "NuEElastic",
+            "CCPi0Proton",
+            "NCPi0Proton",
+            "CCPi",
+            "NCPi",
+            "CCOther",
+            "NCOther",
+            "Other",
+        },
+        "color": COLORS[8],
     },
-    "CCNuEDelta" : {
-        "title" : "CC #nu_{e}-Delta",
-        "color": COLORS[1]
-    },
-    "CCNuEDIS" : {
-        "title" : "CC #nu_{e}-DIS",
-        "color": COLORS[2]
-    },
-    "CCNuE2p2h" : {
-        "title" : "CC #nu_{e}-2p2h",
-        "color": COLORS[5]
-    },
-    "CCNuE": {
-        "title" : "CC #nu_{e}-Other",
-        "color": COLORS[3]
-    },
-    "Background" : {
-        "title" : "Backgrounds",
-        "cate": {"ExcessModel","NonFiducial","CCDIS","CCOther","NCCOH","NCRES","NCDIS","NCOther","NuEElastic","Other","CCNuEAntiNu","NonPhaseSpace"},
-        "color": COLORS[4]
-    }
-    # "CCNuEAntiNu" : {
-    #     "title" : "CC #bar{#nu_{e}}",
-    #     "color": COLORS[4]
-    # }
 }
 
-SignalBackground = {
-    "Signal" :
-    {
-        "title" : "CC #nu_{e}",
-        "cate": {
-            "CCNuEQE","CCNuEDelta","CCNuEDIS","CCNuE2p2h","CCNuE"
-        },
-        "color": COLORS[0]
+SignalOnly = {
+    "CCNuEQE": {"title": "CC #nu_{e}-QE", "color": COLORS[5]},
+    "CCNuE2p2h": {"title": "CC #nu_{e}-2p2h", "color": COLORS[6]},
+    "CCNuEDelta": {"title": "CC #nu_{e}-Delta Res", "color": COLORS[1]},
+    "CCNuE": {"title": "CC #nu_{e}-Res", "color": COLORS[4]},
+    "CCNuEDIS": {"title": "CC #nu_{e}-DIS", "color": COLORS[2]},
+    "CCNuEWrongSign": {"title": "CC #nu_{e} wrong sign", "color": COLORS[7]},
+}
+ThesisCategories = {
+    "Signal": {
+        "title": "CC #nu_{e}",
+        "cate": {"CCNu", "CCNuEQE", "CCNuEDelta", "CCNuE2p2h", "CCNuEDIS", "CCNuE"},
+        "color": COLORS1[0],
     },
-    "Background" : {
-        "title" : "Backgrounds",
-        "cate": {"ExcessModel","NonFiducial","CCDIS","CCOther","NCCOH","NCRES","NCDIS","NCOther","NuEElastic","Other","CCNuEAntiNu","NonPhaseSpace"},
-        "color": COLORS[4]
-    }
+    "NCDiff": {"title": "NC Diffractive", "color": COLORS1[2]},
+    "NuEElastic": {"title": "#nu + e", "color": COLORS1[1]},
+    "CCPi0": {
+        "title": "CC #nu_{#mu} #pi^{0}",
+        "cate": {"CCPi0", "CCPi0Proton"},
+        "color": COLORS1[3],
+    },
+    "NCPi0": {
+        "title": "NC #pi^{0}",
+        "cate": {"NCPi0", "NCPi0Proton"},
+        "color": COLORS1[5],
+    },
+    "CCOther": {
+        "title": "CC #nu_{#mu} other",
+        "cate": {"CCPi", "CCOther"},
+        "color": COLORS1[7],
+    },
+    "NCOther": {
+        "title": "NC #nu_{#mu} other",
+        "cate": {"NCPi", "NCOther"},
+        "color": COLORS1[6],
+    },
+    "NCCohPi0": {"title": "NC Coh #pi^{0}", "color": COLORS1[4]},
+}
+
+DiagnosticCategories = {
+    "CCNuEQE": {"title": "CC #nu_{e}-QE", "cate": {"CCNuEQE"}, "color": COLORS[3]},
+    "CCNuEOthers": {
+        "title": "CC #nu_{e} Others",
+        "cate": {"CCNuEDelta", "CCNuE2p2h", "CCNuEDIS", "CCNuE"},
+        "color": COLORS[4],
+    },
+    "CCNuEWrongSign": {
+        "title": "CC #nu_{e} wrong sign",
+        "cate": {"CCNuEWrongSign"},
+        "color": COLORS[2],
+    },
+    "NCDiff": {"title": "NC Diffractive", "color": COLORS[9]},
+    "NuEElastic": {"title": "#nu + e", "color": COLORS[1]},
+    "CCPi0": {"title": "CC #nu_{#mu} #pi^{0}", "cate": {"CCPi0"}, "color": COLORS[6]},
+    "NCPi0": {"title": "NC #pi^{0}", "cate": {"NCPi0"}, "color": COLORS[5]},
+    "CCOther": {
+        "title": "CC #nu_{#mu} other",
+        "cate": {"CCPi", "CCOther"},
+        "color": COLORS[7],
+    },
+    "NCOther": {
+        "title": "NC #nu_{#mu} other",
+        "cate": {"NCPi", "NCOther"},
+        "color": COLORS[8],
+    },
+    "NCCohPi0": {"title": "NC Coh #pi^{0}", "color": COLORS[12]},
+}
+
+BackgroundDecomposition = {
+    "NCDiff": {"title": "NC Diffractive", "color": COLORS[11]},
+    # "NuEElastic" : {
+    #    "title" : "#nu + e",
+    #    "color": COLORS[1]
+    # },
+    "CCPi0Proton": {"title": "CC #pi^{0} + proton", "color": COLORS[2]},
+    "CCPi0": {"title": "CC #pi^{0}", "color": COLORS[3]},
+    "NCPi0Proton": {"title": "NC #pi^{0} + proton", "color": COLORS[4]},
+    "NCPi0": {"title": "NC #pi^{0}", "color": COLORS[5]},
+    "CCPi": {"title": "CC #pi", "color": COLORS[6]},
+    "NCPi": {"title": "NC #pi", "color": COLORS[7]},
+    "NCCohPi0": {"title": "NC Coh #pi^{0}", "color": COLORS[8]},
+    "NCOther": {"title": "NCOther", "color": COLORS[9]},
+    "CCOther": {"title": "CCOther", "color": COLORS[10]},
+}
+
+# SignalDecomposition = {
+#    "CCnumu" :
+#    {
+#        "title" : "#nu_{#mu}",
+#        "color": COLORS[1]
+#    },
+#    "CCnue" :
+#    {
+#        "title" : "#nu_{e}",
+#        "color": COLORS[0]
+#    },
+# "CCantinue" :
+# {
+#    "title" : "anti #nu_{e}",
+#    "color": COLORS[2]
+# },
+# "CCantinumu" :
+# {
+#    "title" : "anti #nu_{#mu}",
+#    "color": COLORS[3]
+# }
+# }
+# }
+
+
+# SignalDecomposition = {
+#    "CCNuE" :
+#    {
+#        "title" : "Signal",
+#        "color": COLORS[0]
+#    },
+#    "Background" : {
+#        "title" : "Backgrounds",
+#        "cate": {"NCDiff", "NuEElastic", "NonPhaseSpace", "NonFiducial", "CCPi0", "NCCohPi0", "NCPi0", "NCOther"},
+#        "color": COLORS[2]
+#    }
+# }
+
+SignalBackground = {
+    "Signal": {
+        "title": "CC #nu_{e}",
+        "cate": {"CCNuEQE", "CCNuEDelta", "CCNuE2p2h", "CCNuEDIS", "CCNuE"},
+        "color": COLORS[0],
+    },
+    "Background": {
+        "title": "Backgrounds",
+        # "cate": {"CCPi0","Other","NCDiff","NuEElastic","NonPhaseSpace","NonFiducial","NCCohPi0","NCPi0","CCNu"},
+        # "cate": {"CCPi0","Other","NCDiff","NuEElastic","NCCohPi0","NCPi0","CCNu"},
+        "cate": {
+            "CCPi0",
+            "CCPi0Proton",
+            "NCOther",
+            "CCOther",
+            "NCDiff",
+            "NuEElastic",
+            "NCCohPi0",
+            "NCPi0",
+            "NCPi0Proton",
+            "CCPi",
+            "NCPi",
+        },
+        "color": COLORS[4],
+    },
+}
+
+SignalChargedBackground = {
+    "Signal": {
+        "title": "CC #nu_{e}",
+        "cate": {"CCNuEQE", "CCNuEDelta", "CCNuE2p2h", "CCNuEDIS", "CCNuE"},
+        "color": COLORS[0],
+    },
+    "CCBackground": {
+        "title": "Charged Current Backgrounds",
+        "cate": {"CCPi0", "CCPi0Proton", "CCOther", "CCPi"},
+        "color": COLORS[1],
+    },
+    "NCBackground": {
+        "title": "Neutral Current Backgrounds",
+        "cate": {
+            "NCOther",
+            "NCDiff",
+            "NuEElastic",
+            "NCCohPi0",
+            "NCPi0",
+            "NCPi0Proton",
+            "NCPi",
+        },
+        "color": COLORS[2],
+    },
+}
+
+CCnueNuEElasticOthers = {
+    "CCnue": {
+        "title": "CC #nu_{e}",
+        "cate": {"CCNuEQE", "CCNuEDelta", "CCNuE2p2h", "CCNuEDIS", "CCNuE"},
+        "color": COLORS[0],
+    },
+    "NuEElastic": {"title": "#nu+e", "cate": {"NuEElastic"}, "color": COLORS[2]},
+    "Others": {
+        "title": "Others",
+        "cate": {
+            "CCPi0",
+            "CCPi0Proton",
+            "CCOther",
+            "CCPi",
+            "NCOther",
+            "NCDiff",
+            "NCCohPi0",
+            "NCPi0",
+            "NCPi0Proton",
+            "NCPi",
+        },
+        "color": COLORS[1],
+    },
+}
+
+ChargedBackground = {
+    "CCBackground": {
+        "title": "Charged Current Backgrounds",
+        "cate": {"CCPi0", "CCPi0Proton", "CCOther", "CCPi"},
+        "color": COLORS[1],
+    },
+    "NCBackground": {
+        "title": "Neutral Current Backgrounds",
+        "cate": {
+            "NCOther",
+            "NCDiff",
+            "NuEElastic",
+            "NCCohPi0",
+            "NCPi0",
+            "NCPi0Proton",
+            "NCPi",
+        },
+        "color": COLORS[2],
+    },
 }
 
 NuEElasticCategory = {
-    "Nu+e" :{
-        "title": "nu+e",
-        "cate" :{"NuEElastic"},
-        "color":COLORS[1]
+    "Nu+e": {"title": "nu+e", "cate": {"NuEElastic"}, "color": COLORS[1]},
+    "CCNuE": {
+        "title": "CC #nu_{e}",
+        "cate": {"CCNuEQE", "CCNuEDelta", "CCNuEDIS", "CCNuE2p2h", "CCNuE"},
+        "color": COLORS[0],
     },
-    "CCNuE":
-    {
-        "title" : "CC #nu_{e}",
+    "NCCOH": {"title": "NCCoh", "color": COLORS[3]},
+    "ExcessModel": {"title": "NC Diffractive", "color": COLORS[2]},
+    "Other": {
+        "title": "Others",
+        # "cate": {"ExcessModel","NonFiducial","CCDIS","CCOther","NCRES","NCDIS","NCOther","Other","CCNuEAntiNu"},
         "cate": {
-            "CCNuEQE","CCNuEDelta","CCNuEDIS","CCNuE2p2h","CCNuE"
+            "ExcessModel",
+            "CCDIS",
+            "CCOther",
+            "NCRES",
+            "NCDIS",
+            "NCOther",
+            "Other",
+            "CCNuEAntiNu",
         },
-        "color": COLORS[0]
+        "color": COLORS[4],
     },
-    "NCCOH":{
-        "title" : "NCCoh",
-        "color": COLORS[3]
-    },
-    "ExcessModel": {
-        "title": "NC Diffractive",
-        "color":COLORS[2]
-    },
-    "Other":{
-        "title" : "Others",
-        "cate": {"ExcessModel","NonFiducial","CCDIS","CCOther","NCRES","NCDIS","NCOther","Other","CCNuEAntiNu","NonPhaseSpace"},
-        "color": COLORS[4]
-    }
 }
 
 
-DefaultPlotters={
-    "comp":{"func": PlotTools.PrepareComp},
-    "ratio":{"func": PlotTools.PrepareRatio},
-    "err": {"func": PlotTools.PrepareErr,
-            "args":(True,False,CONSOLIDATED_ERROR_GROUPS)},
-    "stacked":{"func":PlotTools.PrepareStack,
-               "args": (Categories,)},
-    "diff":{"func":PlotTools.PrepareDiff},
-    "migration":{"func":PlotTools.PrepareMigration},
-    "sigdep":{"func":PlotTools.PrepareSignalDecompose,
-              "args": (SignalDecomposition,True,False)},
-    "errband":{"func":PlotTools.PrepareErrorBand},
-
+MODELS = {
+    "MnvTune v1": {"errorband": (None, None), "color": COLORS[0]},
+    "2p2h Tune (QE)": {"errorband": ("Low_Recoil_2p2h_Tune", 2), "color": COLORS[1]},
+    "SuSA 2p2h": {"errorband": ("SuSA_Valencia_Weight", 0), "color": COLORS[2]},
+    "MK model": {"errorband": ("MK_model", 0), "color": COLORS[7]},
+    "Low Q2 Pion Joint": {"errorband": ("LowQ2Pi_Joint", 0), "color": COLORS[5]},
+    "Low Q2 Pion NuPi0": {"errorband": ("LowQ2Pi_NUPI0", 0), "color": COLORS[6]},
 }
 
-PLOTS_TO_MAKE = [
-    # {"variables":["Visible Energy","Lepton Pt"],
-    #   "plot_type":"errband",
-    #   "args":("Leakage_Uncertainty",),
-    #   },
-    # {"name":"Lepton Energy",
-    #  "plot_type":"stacked"},
-    {"name":"Neutrino Energy",
-      "plot_type":"stacked"},
-    {"variables":["Neutrino Energy QE"],
-      "plot_type":"stacked"},
+DefaultPlotters = {
+    "comp": {"func": PlotTools.PrepareComp},
+    "ratio": {"func": PlotTools.PrepareRatio},
+    "bkgratio": {"func": PlotTools.PrepareBkgRatio},
+    "err": {
+        "func": PlotTools.PrepareErr,
+        "args": (SignalDecomposition, True, False, CONSOLIDATED_ERROR_GROUPS),
+    },
+    "stacked": {"func": PlotTools.PrepareStack, "args": (DiagnosticCategories,)},
+    "stackedSignalDecomp": {
+        "func": PlotTools.PrepareStack,
+        "args": (SignalDecomposition,),
+    },
+    # "2Dstacked":{"func":PlotTools.Prepare2DStack,
+    #            "args": (SignalDecomposition,)},
+    "2Dstacked": {"func": PlotTools.Prepare2DStack, "args": (ThesisCategories,)},
+    "rebin_stacked": {"func": PlotTools.RebinPrepareStack, "args": (Categories,)},
+    "hist2d": {"func": PlotTools.PrepareHist2D, "args": (SignalDecomposition,)},
+    "diff": {"func": PlotTools.PrepareDiff},
+    "migration": {"func": PlotTools.PrepareMigration, "args": (SignalOnly,)},
+    "category_hist": {"func": PlotTools.CategoryHist, "args": (CCnueNuEElasticOthers,)},
+    "profileX": {"func": PlotTools.CategoryProfileX, "args": (CCnueNuEElasticOthers,)},
+    "sigdep": {
+        "func": PlotTools.PrepareSignalDecompose,
+        "args": (ChargedBackground, True, False),
+    },
+    "sigdepratio": {
+        "func": PlotTools.PrepareSignalDecomposeRatio,
+        "args": (SignalDecomposition, True),
+    },
+    "errband": {"func": PlotTools.PrepareErrorBand},
+    "model": {},
+    "model_ratio": {},
+    # "sigdep":{},
+}
 
-    # {"name":"Neutrino Energy",
-    #   "sideband_group": ("ex_and_pi0",("Excess","Pi0"))},
-    # {"name":"Visible Energy",
-    #   "sideband_group": ("ex_and_pi0",("Excess","Pi0"))},
-    # {"name": "Lepton Theta"},
-    # {"name": "Lepton Theta"},
-    # {"name": "Psi"},
-    {"name":"Q0"},
-    {"name":"Q3"},
-    {"name":"Visible Energy",
-      "plot_type" : "comp",},
-    # {"name":"Q3",
-    #  "plot_type" : "sigdep",},
-    {"name":"Visible Energy",
-     "plot_type" : "err",},
-    {"variables":["Leading Pi0 E","PsiEe"],
-     "slicer":lambda hist: PlotTools.Make2DSlice(hist,True,interval=2),
-     "sideband_group": ("Excess",("Excess_High_Inline","Excess_Low_Inline")),
-     },
-
-    {"variables":["Lepton Energy","Q3"],
-      "slicer": lambda hist: [hist.ProjectionX("{}_px".format(hist.GetName()),0,6)]},
-    {"variables":["Lepton Energy"]},
-    {"variables":["Biased Neutrino Energy","Q3"],
-     "slicer": lambda hist: [hist.ProjectionX("{}_px".format(hist.GetName()),0,6)]},
-    {"variables":["Biased Neutrino Energy"]},
-    {"variables":["Lepton Energy","Lepton Pt"]},
-    {"variables":["Biased Neutrino Energy","Lepton Pt"]},
- 
-    {"variables":["Visible Energy","Lepton Energy"]},
-    # {"variables":["PsiEe","Lepton Energy"],
-    #  "slicer": PlotTools.ProjectionY},
-    #  {"variables":["PsiEe","Lepton Energy"],
-    #  },
-    #  {"variables":["Visible Energy","Lepton Energy"],
-    #  },
-    # {"variables": ["Inline Upstream Energy","Lepton Energy"],
-    #  },
-    #  {"name":"Lepton Theta"},
-    #   {"name":"Lepton Theta",
-    #    "plot_type":"diff"},
-    # {"variables": ["Vertex Difference","Lepton Energy"],
-    #  },
-    # {"variables": ["UIE Mean Pos","Lepton Energy"],
-    #  },
-    # {"variables": ["Shower Width","Lepton Energy"],
-    #  },
-    # {"variables": ["UIE Pos RMS","Lepton Energy"],
-    #  },
-    #  # {"variables": ["Rock Muon Removed","Lepton Energy"],
-    #  #  "slicer": lambda hist: PlotTools.Make2DSlice(hist,interval=5),
-    #  #  },
-    #    {"variables": ["Vertex Energy","Lepton Energy"],
-    #   "slicer": lambda hist: PlotTools.Make2DSlice(hist,interval=5),
-    #   },
-    # {"name":"Q0",
-    #  "plot_type" : "err",},
-    # {"name":"Q3",
-    #  "plot_type" : "err",},
-    # {"name":"Q3 Migration",
-    #  "plot_type":"migration",
-    #  "canvasconfig":PlotTools.Logz},
-    # {"name":"Lepton Pt Migration",
-    #  "plot_type":"migration"},
-    #  {"name":"Visible Energy Migration",
-    #   "plot_type":"migration"},
-    # {"name":"Visible Energy vs q3 Migration",
-    #  "plot_type":"migration"},
-    # {"name":"Lepton Energy Migration",
-    #  "plot_type":"migration"},
-    # {"name":"Lepton Energy Resolution",
-    #  "plot_type":"comp"},
-    # {"name":"Lepton Theta Resolution",
-    #  "plot_type":"comp"},
-    # {"name":"Lepton Theta Migration",
-    #  "plot_type":"migration"},
-    # {"name":"Visible Energy vs Lepton Pt Migration",
-    #  "plot_type":"migration"},
-    {"name":"Visible Energy vs q3"},
-    {"name":"Visible Energy vs q3",
-     "plot_type":"comp"},
-     {"name":"Visible Energy vs q3",
-     "plot_type":"err"},
-    {"variables":["Q0","True Visible Energy"],
-     "scale":lambda hist:hist.AreaScale(True),
-     "slicer":lambda hist: PlotTools.Make2DSlice(hist,True),
-     "plot_type":"comp",
-     "args":(True,False,True),
-     },
-
-
-    # {"name":"True Signal Visible Energy vs q3"
-    #  "plot_type":"err"},
-    # {"name":"Visible Energy vs q3",
-    #  "plot_type" : "comp"},
-    # {"name":"Visible Energy vs q3",
-    #  "plot_type" : "ratio"},
-    # {"name":"Visible Energy vs q3",
-    #  "plot_type" : "err"},
-    # {"name":"Visible Energy vs q3",
-    #  "plot_type" : "sigdep",},
-    # {"name":"q0 vs q3",
-    #  "plot_type" : "sigdep",},
-    # {"name":"Visible Energy"},
-    {"variables":["Visible Zoomin","Lepton Energy"],
-     "slicer": lambda hist: PlotTools.Make2DSlice(hist,interval=1),
-     "args":(NuEElasticCategory,),
-     "scale":lambda histHolder:histHolder.POTScale(False)},
-    # {"name":"FrontdEdX_position" },
-    # {"name":"Front dEdX" },
-    # {"name":"Inline Upstream Energy Weighted Position",
-    #  "canvasconfig":PlotTools.Logy},
-    # {"name":"Inline Upstream Energy",
-    #  "canvasconfig":PlotTools.Logx,
-    #  "scale" : lambda histHolder:histHolder.POTScale(False)},
-    {"variables":["Visible Energy","Lepton Pt"]},
-    {"variables":["Visible Energy","Lepton Pt"],
-     "plot_type":"comp"},
-     {"variables":["Visible Energy","Lepton Pt"],
-     "plot_type":"err"},
-    # {"variables":["Visible Energy","Lepton Pt"],
-    #  "slicer": PlotTools.IdentitySlicer,
-    #  "scale":lambda histHolder:histHolder.POTScale(False),
-    #  "plot_type":"diff"},
-    # {"variables":["Visible Energy","Lepton Pt"],
-    #  "sideband_group": ("Excess",("Excess_High_Inline","Excess_Low_Inline")),
-    #  "slicer": PlotTools.IdentitySlicer,
-    #  "scale":lambda histHolder:histHolder.POTScale(False),
-    #  "plot_type":"diff"},
-    {"variables":["Visible Energy","Lepton Pt"],
-     "sideband_group": ("Excess",("Excess_High_Inline","Excess_Low_Inline"))},
-    {"name":"Visible Energy vs q3",
-     "sideband_group": ("Excess",("Excess_High_Inline","Excess_Low_Inline"))},
-    #  {"variables":["Lepton Energy"],
-    #  "sideband_group": ("Excess",("Excess_High_Inline","Excess_Low_Inline"))},
-    # {"variables":["Sum Visible Energy","Lepton Pt"],
-    #  "sideband_group": ("Excess",("Excess_High_Inline","Excess_Low_Inline")),
-    #  "slicer":PlotTools.ProjectionX},
-    # {"variables":["Sum Visible Energy","Lepton Pt"],
-    #  "slicer":PlotTools.ProjectionX},
-    {"variables":["Visible Energy","Lepton Pt"],
-     "plot_type":"err"},
-    {"name":"Lepton Pt"},
-    # {"variables":["Lepton Pt"],
-    #  "plot_type":"err"},
-    # {"variables":["Visible Energy","Lepton Energy"]},
-    # {"variables":["N_EMLike_prongs"]},
-    # {"variables":["Proton Angle"]},
-    # {"variables":["Proton Angle Residual"],
-    #  "plot_type":"sigdep"},
-    # {"variables":["Proton Angle Residual"]},
-    # {"name":"Lepton Energy Low Inline",
-    #  "plot_type" : "comp"},
-    # {"name":"Lepton Energy High Inline",
-    #  "plot_type" : "comp"},
-    #  {"name":"Lepton Energy Low Inline",
-    #  "plot_type" : "err"},
-    # {"name":"Lepton Energy High Inline",
-    #  "plot_type" : "err"},
-    # {"name":"Pseudo q3"},
-    # {"name":"Psi"},
-    # {"variables":["W"]},
-    # {"variables":["Qsquare"]},
-    #{"variables":["Vertex Multiplicity"]},
-    #{"variables":["Start Multiplicity"]},
-    #{"variables":["Lepton Visible Energy"],
-    # },
-    #{"variables":["Sum Visible Energy"],
-    # },
-
-    {"variables":["Exuv"]},
-    {"variables":["Euv"]},
-    # {"name":"True Signal Visible Energy vs q3",
-    #  "plot_type":"comp"},
-    #{"variables":["Visible Energy","Lepton Visible Energy"],
-    # "plot_type":"comp"},
-    # {"variables":["Sum Visible Energy"],
-    #  "plot_type":"stacked",
-    #  },
-    # {"name":"Sum Visible Energy low inline"},
-    # {"name":"Sum Visible Energy high inline"},
-    # {"variables":["Front dEdX", "Visible Energy"],
-    #  "sideband_group": ("Merged",("Signal","Excess","Pi0"))},
-    #  {"variables":["Front dEdX", "Q3"],
-    #  "sideband_group": ("Merged",("Signal","Excess","Pi0"))},
-    # {"variables":["Front dEdX", "Lepton Pt"],
-    #  "sideband_group": ("Merged",("Signal","Excess","Pi0"))},
-    # {"variables":["Front dEdX", "Sum Visible Energy"],
-    #  "sideband_group": ("Merged",("Signal","Excess","Pi0"))},
-
-    # {"variables":["Lepton Visible Energy","Visible Energy"]},
-    # {"variables":["Sum Visible Energy","Visible Energy"]},
-    # #  {"variables":["Front dEdX", "Q3"],
-    # # "sideband_group": ("Merged",("Excess","Pi0","Signal"))},
-    # {"variables":["Vertex Apothem","Visible Energy"]},
-    #  #"sideband_group": ("Merged",("Signal","Excess","Pi0"))},
-    # {"variables":["Vertex Y","Visible Energy"]},
-    # {"variables":["Vertex Z","Visible Energy"]}
+PROB_PLOTS = [
+    {"name": "True Energy vs Neutrino Length Travelled"},
+    {"name": ["Biased Neutrino Energy"]},
+    {"name": "True Energy Inverse vs Biased Neutrino Energy", "plot_type": "migration"},
 ]
 
+
+def ScaleEN4WithGenericTitle(holder):
+    Default_Scale(holder)
+
+    h = holder.GetHist()
+    if h:
+        h.SetTitle("")
+        h.GetXaxis().SetTitle("Neutrino Energy Estimator (GeV)")
+        h.GetYaxis().SetTitle("NEvents/GeV")
+
+
+PLOTS_TO_MAKE = [
+    ###### ME STERILE PAPER PLOTS ########
+    {
+        "name": "Estimator vs Front dEdX",
+        "plot_type": "2Dstacked",
+        "args": (ThesisCategories,),
+    },
+    {
+        "name": "Estimator vs Front dEdX",
+        "plot_type": "2Dstacked",
+        "args": (SignalDecomposition,),
+    },
+    {"name": "True Energy vs Biased Neutrino Energy", "plot_type": "category_hist"},
+    {"name": "True Energy vs L/E", "plot_type": "category_hist"},
+    {"name": "Biased Neutrino Energy"},
+    # ------- Paper Plots -------
+    # {"name":"Estimator vs Front dEdX",
+    #    "plot_type":"2Dstacked"},
+    # {"name":"Estimator vs Front dEdX",
+    # "slicer": lambda hist: PlotTools.Make2DSlice(hist,interval=5),},
+    # {"name":"Estimator vs Front dEdX",
+    #    "plot_type":"ratio",
+    # "slicer": lambda hist: PlotTools.Make2DSlice(hist,interval=5),},
+    # {"name":"Biased Neutrino Energy"},
+    # {"name":"Biased Neutrino Energy",
+    #     "plot_type" : "err"},
+    # {"name":"Q2"},
+    # {"name":"Available Energy vs True W"},
+    # {"name":"Available Energy vs Lepton Pt"},
+    # {"name":"Front dEdX"},
+    # {"name":"True Energy vs Biased Neutrino Energy",
+    #    "plot_type" : "migration"},
+    # {"name":"E Theta Squared",
+    #     "plot_type" : "stacked"},
+    # {"name":"Visible Energy",
+    #     "plot_type" : "stacked"},
+    # {"name":"Lepton Pt",
+    #     "plot_type" : "stacked"},
+    # {"name":"Q2",
+    #     "plot_type" : "stacked"},
+    # {"name":"Available Energy vs True W"},
+    # {"name":"Available Energy vs Lepton Pt"},
+    # {"name":"Front dEdX"},
+    # {"name":"Proton Length"},
+    # {"name":"Proton Electron Angle"},
+    # {"name":"True Energy vs Biased Neutrino Energy",
+    #        "plot_type" : 'migration'},
+    # {"name":"Reco Energy vs L/E",
+    #    "plot_type" : "migration"},
+    # {"name":"Estimator vs Proton Length"},
+    # {"name":"Estimator vs Proton Length",
+    #        "plot_type" : "2Dstacked"},
+    # {"name":"Proton Electron Angle"},
+    # {"name":"Reco Energy vs L/E",
+    #        "plot_type" : "migration"},
+    # {"name":"Biased Neutrino Energy"},
+    # {"name":"Estimator vs Front dEdX"},
+    # {"name":"Estimator vs Front dEdX",
+    #        "plot_type" : "2Dstacked"},
+    # {"name":"Estimator vs Lepton Pt"},
+    # {"name":"Estimator vs Lepton Pt",
+    #        "plot_type" : "2Dstacked"},
+    # {"name":"True Energy vs Biased Neutrino Energy",
+    #        "plot_type" : 'migration'},
+    # {"name":"Estimator vs Available Energy"},
+    # {"name":"Estimator vs Available Energy",
+    #        "plot_type" : "2Dstacked"},
+    # {"name":"Biased Neutrino Energy",
+    #     "plot_type" : "sigdepratio"},
+    # {"name":"Biased Neutrino Energy",
+    #     "plot_type" : "err"},
+    # {"name":"Delta Phi"},
+    # {"name":"Q2"},
+    # {"name":"Front dEdX"},
+    # {"name":"Front dEdX",
+    #    "plot_type" : "sigdepratio"},
+    # {"name":"Biased Neutrino Energy",
+    #     "plot_type" : "bkgratio"},
+    # {"name":"Biased Neutrino Energy",
+    #     "plot_type" : "sigdepratio"},
+    # {"name":"Front dEdX"},
+    # {"name":"Front dEdX",
+    #     "plot_type" : "bkgratio"},
+    # {"name":"Front dEdX",
+    #     "plot_type" : "sigdepratio"},
+]

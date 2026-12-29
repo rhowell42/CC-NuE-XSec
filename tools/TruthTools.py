@@ -2,6 +2,7 @@ import ROOT
 import math
 from operator import itemgetter
 import random
+from tools import Utilities
 
 def GetIndexlistFromPDG(event,PDG,include_anti_particle):
     cond = (lambda x,y : abs(x)==abs(y)) if include_anti_particle else (lambda x,y :x==y)
@@ -53,7 +54,8 @@ def EnergyofParticle(event,PDG,anti_particle=True):
 def FindThetaFromIndex(event,index):
     if index is None:
         return None
-    p = ROOT.Math.RotationX(math.radians(-3.3))*ROOT.Math.PxPyPzEVector(event.mc_FSPartPx[index],event.mc_FSPartPy[index],event.mc_FSPartPz[index],event.mc_FSPartE[index])
+    p = ROOT.Math.XYZVector(event.mc_FSPartPx[index], event.mc_FSPartPy[index], event.mc_FSPartPz[index])
+    p = Utilities.rotateVector(p, math.radians(-3.3), "x")
     return math.degrees(p.Theta())
 
 def TransverseMomentum(event, PDG,anti_particle=True): 
@@ -66,8 +68,9 @@ def TransverseMomentum(event, PDG,anti_particle=True):
         return None
     elif len(particle_index) == 1: 
         index = particle_index[0]
-        p = ROOT.Math.RotationX(math.radians(-3.3))*ROOT.Math.PxPyPzEVector(event.mc_FSPartPx[index],event.mc_FSPartPy[index],event.mc_FSPartPz[index],event.mc_FSPartE[index])
-        Pt = math.sqrt((p.Px())**2 + (p.Py())**2)/1e3 #assuming beam is in z for beam coordinates 
+        p = ROOT.Math.XYZVector(event.mc_FSPartPx[index], event.mc_FSPartPy[index], event.mc_FSPartPz[index])
+        p = Utilities.rotateVector(p, math.radians(-3.3), "x")
+        Pt = math.sqrt(p.X() ** 2 + p.Y() ** 2) / 1e3  # assuming beam is in z for beam coordinates
         return Pt
 
 def TotalKEProtons(event,PDG,anti_particle=True):
