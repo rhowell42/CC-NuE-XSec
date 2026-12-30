@@ -9,18 +9,12 @@ AnalysisConfig.py:
                   January 2014
 """
 
-import ROOT
 
-ROOT.PyConfig.IgnoreCommandLineOptions = True
-# ROOT.gErrorIgnoreLevel = ROOT.kWarning
-ROOT.gROOT.SetBatch()
-
-import math
 import argparse
 import os
 import sys
-import pprint
-import re
+
+from configs.CommonAnalysisConfig import _AnalysisConfig
 
 BLUEARC = "/exp/minerva/data/users/{}/surfaces/".format(os.environ["USER"])
 GIRDOUTPUT = "/pnfs/minerva/persistent/"
@@ -28,220 +22,7 @@ GIRDOUTPUT = "/pnfs/minerva/persistent/"
 
 SIDEBANDS = ["dEdX"]
 # SIDEBANDS=["Excess_High_Inline","Excess_Low_Inline","High_PsiEe_and_dEdX","Pi0","dEdX","ETheta2","True_Electron","True_Muon"]
-# SIDEBANDS=["Excess_High_Inline","Excess_Low_Inline","High_Psi_and_dEdX"]
-
-
-class _AnalysisConfig(object):
-    Defaults = {
-        "data_types": [
-            "data",
-            "mc",
-        ],
-    }
-    ALLOWED_HELICITIES = ["FHC", "RHC"]
-
-    def __init__(self, **kwargs):
-        params = _AnalysisConfig.Defaults.copy()
-        params.update(kwargs)
-
-        self._config_keys = set()
-        for key, value in params.items():
-            self._config_keys.add(key)
-            setattr(self, key, value)
-
-        retained_dts = []
-        for dt in self.data_types:
-            if (self.mc_only and "data" in dt.lower()) or (
-                self.data_only and "mc" in dt.lower()
-            ):
-                continue
-            retained_dts.append(dt)
-
-        self.data_types = retained_dts
-
-    def __repr__(self):
-        my_dict = dict(
-            [(k, getattr(AnalysisConfig, k)) for k in AnalysisConfig._config_keys]
-        )
-        return pprint.pformat(my_dict)
-
-    ####  properties ####
-    # @property
-    # def bknd_constraint_method(self):
-    #    return BKND_CONSTRAINT_METHOD
-
-    @property
-    def helicity(self):
-        return self._helicity
-
-    @helicity.setter
-    def helicity(self, value):
-        value_upper = value.upper()
-        if value_upper not in _AnalysisConfig.ALLOWED_HELICITIES:
-            raise NameError(
-                "Allowed helicities are '%s', not '%s'"
-                % (value, _AnalysisConfig.ALLOWED_HELICITIES)
-            )
-
-        if "helicity" not in self._config_keys:
-            self._config_keys.add("helicity")
-        self._helicity = value_upper
-
-    # @property
-    # def POT(self):
-    #    if self.processing_pass == "Resurrection":
-    #        return POT
-    #    else:
-    #        raise Exception("Don't have POT data for processings other than Resurrection!")
-
-    # @property
-    # def POT_string(self, precision=2):
-    #    exponent = int(math.log10(self.POT["data"]))
-    #    mantissa = self.POT["data"] / 10**exponent
-    #    fmt_string = "%%.%(precision)df #times 10^{%%d} P.O.T." % {"precision": precision}
-    #    return fmt_string% (mantissa, exponent)
-
-    # @property
-    # def data_MC_POT_ratio(self):
-    #     return self.POT["data"] / self.POT["MC"]
-
-    # @property
-    # def processing_pass(self):
-    #     return self._processing_pass
-
-    # @processing_pass.setter
-    # def processing_pass(self, value):
-    #     value_cap = value.lower().capitalize()
-    #     if value_cap not in _AnalysisConfig.ALLOWED_PROCESSING_PASSES:
-    #         raise NameError("Allowed processing passes are '%s', not '%s'" % (value, _AnalysisConfig.ALLOWED_PROCESSING_PASSES))
-    #     if "processing_pass" not in self._config_keys:
-    #         self._config_keys.add("processing_pass")
-    #     self._processing_pass = value_cap
-
-    @property
-    def right_sign_electron_pdg(self):
-        """Sign of the PDG code for "right sign" in this configuration"""
-        return 1 if self.helicity == "FHC" else -1  # electron is +11; positron is -11
-
-    #### public interface ####
-    def DataTypeNtupleList(self):
-        filename_config = {
-            "proc_pass": self.processing_pass,
-            "helicity": self.helicity,
-        }
-        for dt in self.data_types:
-            filename_config.update({"data_type": dt})
-            filename = NTUPLE_FILENAME_FORMAT % filename_config
-            #           print "  searching for filename:", filename
-            fullpaths = []
-            #           print "looking here:", NTUPLE_PATH
-            for root, dirs, files in os.walk(NTUPLE_PATH):
-                #               print "considering filenames:", files
-                if filename in files:
-                    fullpaths.append(os.path.join(root, filename))
-            if len(fullpaths) == 1:
-                #               print "Found ntuple list for specification '%s':" % dt, fullpaths[-1]
-                yield dt, fullpaths[-1]
-            elif len(fullpaths) > 1:
-                raise Exception(
-                    "Multiple matches for data type specification '%s': %s"
-                    % (dt, fullpaths)
-                )
-            else:
-                continue
-
-    def FilePath(self, top_dir, tier_tag, playlist, data_tag, type_tag):
-        return "{}/{}_{}{}_{}".format(top_dir, tier_tag, data_tag, playlist, type_tag)
-
-    #        print signal_defn
-    #         signal_defn = signal_defn if signal_defn is not None else self.signal_defn
-    #         signal_defn = SIGNAL_DEFN_TEXT[signal_defn]
-    #        print signal_defn
-
-    #         path = os.path.join(TOP_DIR, signal_defn, dirname)
-    #         if subdir:
-    #             path = os.path.join(path, subdir)
-    #         if helicity:
-    #             path = os.path.join(path, self.helicity)
-    #         return path
-
-    def SelectionHistoPath(self, playlist, is_data, is_output=True):
-        return self.FilePath(
-            self.output_dir if is_output else self.input_dir,
-            "kin_dist" + ("test" if self.testing else ""),
-            playlist,
-            "data" if is_data else "mc",
-            self.selection_tag
-            + "_"
-            + self.ntuple_tag
-            + ("_" + str(self.count[0]) if self.count[0] is not None else "")
-            + ".root",
-        )
-
-    def CutStudyPath(self, playlist, is_data, is_output=True):
-        return self.FilePath(
-            self.output_dir if is_output else self.input_dir,
-            "cut_study" + ("test" if self.testing else ""),
-            playlist,
-            "data" if is_data else "mc",
-            self.selection_tag
-            + "_"
-            + self.ntuple_tag
-            + ("_" + str(self.count[0]) if self.count[0] is not None else "")
-            + ".root",
-        )
-
-    def TruthHistoPath(self, playlist, is_output=True):
-        return self.FilePath(
-            self.output_dir if is_output else self.input_dir,
-            "truth_dist" + ("test" if self.testing else ""),
-            playlist,
-            "mc",
-            self.selection_tag
-            + "_"
-            + self.ntuple_tag
-            + ("_" + str(self.count[0]) if self.count[0] is not None else "")
-            + ".root",
-        )
-
-    def UnfoldedHistoPath(self, playlist, tag, is_output=True):
-        return self.FilePath(
-            self.output_dir if is_output else self.input_dir,
-            "unfolded" + ("test" if self.testing else ""),
-            playlist,
-            "",
-            self.selection_tag + "_" + self.ntuple_tag + "_" + tag + ".root",
-        )
-
-    def XSecHistoPath(self, playlist, is_output=True):
-        return self.FilePath(
-            self.output_dir if is_output else self.input_dir,
-            "xsec" + ("test" if self.testing else ""),
-            playlist,
-            "",
-            self.selection_tag + "_" + self.ntuple_tag + ".root",
-        )
-
-    def BackgroundFitPath(self, playlist, tag, is_output=True):
-        return self.FilePath(
-            self.output_dir if is_output else self.input_dir,
-            "bkgfit",
-            playlist,
-            "",
-            tag + "_" + self.selection_tag + "_" + self.ntuple_tag + ".root",
-        )
-
-    def PlotPath(self, plot_name, sideband, tag=""):
-        return self.FilePath(
-            self.output_dir,
-            "plot/" + plot_name,
-            sideband,
-            "",
-            self.selection_tag + "_" + tag,
-        )
-
-
-#### entry point ####
+# SIDEBANDS=["Excess_High_Inline","Excess_Low_Inline","High_Psi_and_dEdX"]#### entry point ####
 
 parser = argparse.ArgumentParser(formatter_class=argparse.ArgumentDefaultsHelpFormatter)
 
@@ -599,7 +380,7 @@ if not options.run_reco:
 if options.testing:
     options.count = [0, 1]
 
-AnalysisConfig = _AnalysisConfig(**vars(options))
+AnalysisConfig = _AnalysisConfig(plot_tag_in_plot_path=False, **vars(options))
 
 print("Using analysis configuration:")
 print(AnalysisConfig)

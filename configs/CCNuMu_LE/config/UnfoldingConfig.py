@@ -1,12 +1,4 @@
-HISTOGRAMS_TO_UNFOLD = [
-    "Visible Energy vs q3",
-    "Visible Energy vs Lepton Pt",
-    # "q0 vs q3",
-    # "Electron Theta vs q3",
-    # "Electron Energy vs q3",
-    # "Front dEdX vs q3",
-    # "Psi vs q3"
-]
+from configs.CommonUnfoldingConfig import HISTOGRAMS_TO_UNFOLD_NUMU as HISTOGRAMS_TO_UNFOLD
 
 REGULATION_PARAMETER = 4
 PLOT_RECO = True
